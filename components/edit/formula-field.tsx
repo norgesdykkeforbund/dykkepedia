@@ -70,7 +70,7 @@ export function FormulaField({ formula, autoFocus, onSubmit }: { formula: Formul
       />
       <span aria-live="polite" className="mt-2 flex min-h-11 items-center overflow-x-auto rounded-md bg-muted/60 px-3 py-2 text-base text-foreground">
         {empty ? (
-          <span className="text-xs text-muted-foreground">Formelen vises her slik den blir på siden.</span>
+          <span className="text-xs text-muted-foreground">Forhåndsvisning</span>
         ) : !formula.ready ? (
           <span className="text-xs text-muted-foreground">Laster …</span>
         ) : formula.node ? (

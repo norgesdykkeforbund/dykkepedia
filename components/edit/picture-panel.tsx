@@ -83,11 +83,9 @@ const TITLE: Record<PictureTarget["kind"], string> = {
   main: "Hovedbilde",
 };
 
-const HINT: Record<PictureTarget["kind"], string> = {
-  insert: "Ett bilde settes inn der du skrev, flere som et galleri.",
-  gallery: "Bildene legges til sist i galleriet.",
-  replace: "Bildeteksten blir stående.",
-  main: "Bildet øverst på siden, og på kortet i kartet og listene. Det blir en del av siden når du lagrer.",
+const HINT: Partial<Record<PictureTarget["kind"], string>> = {
+  replace: "Bildeteksten beholdes.",
+  main: "Vises også på kartet og i oversikten.",
 };
 
 const ACTION: Record<PictureTarget["kind"], string> = { insert: "Sett inn", gallery: "Legg til", replace: "Bytt", main: "Bruk bildet" };
@@ -129,9 +127,7 @@ function PicturePanel({ slug, uploads, target, onClose }: { slug: string | null;
               <h2 id={ids.title} className="font-display text-xl font-bold text-ink">
                 {TITLE[target.kind]}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {HINT[target.kind]} {single ? null : "De blir en del av siden når du lagrer."}
-              </p>
+              {HINT[target.kind] && <p className="mt-1 text-sm text-muted-foreground">{HINT[target.kind]}</p>}
             </div>
             <button type="button" onClick={onClose} disabled={busy} className="-m-1 grid size-9 shrink-0 place-items-center rounded-lg hover:bg-muted disabled:opacity-40" aria-label="Lukk">
               <X className="size-4" aria-hidden />
@@ -192,7 +188,7 @@ function ArchiveTab({ slug, single, action, onDone, onCancel }: { slug: string |
         <ArchivePicker slug={slug} multiple={!single} chosen={chosen} onChange={setChosen} />
       </div>
       <Footer>
-        {chosen.length > 1 ? <span className="mr-auto text-sm text-muted-foreground">{chosen.length} bilder valgt, som et galleri</span> : null}
+        {chosen.length > 1 ? <span className="mr-auto text-sm text-muted-foreground">Galleri · {chosen.length} bilder</span> : null}
         <button type="button" onClick={onCancel} className={cancelClass}>
           Avbryt
         </button>

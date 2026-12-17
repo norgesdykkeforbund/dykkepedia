@@ -14,7 +14,7 @@ import { EDITABLE, LineField, useEdit } from "@/components/edit/edit-context";
 import { TextEditor } from "@/components/edit/text-editor";
 import { usePictures } from "@/components/edit/picture-panel";
 
-const TALK_PLACEHOLDER = "Skriv det første innlegget her.";
+const TALK_PLACEHOLDER = "Første innlegg …";
 
 /**
  * The page's text, one editor per section under its fixed heading, styled as
@@ -94,7 +94,7 @@ export function HeroEditor() {
         </div>
       ) : (
         <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-card/50 p-4 text-center">
-          {removed ? <p className="text-sm font-semibold text-ink">Bildet fjernes når du lagrer.</p> : <p className="text-sm text-muted-foreground">Ingen hovedbilde</p>}
+          {removed ? <p className="text-sm font-semibold text-ink">Bildet fjernes når du lagrer.</p> : null}
           {choose ? (
             <button type="button" onClick={choose} className={HERO_BUTTON}>
               <ImagePlus className="size-3.5" aria-hidden />

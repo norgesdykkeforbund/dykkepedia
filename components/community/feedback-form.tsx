@@ -108,7 +108,7 @@ export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: strin
             className="h-10 rounded-lg border border-border bg-card px-3 text-sm focus:border-ring focus:outline-none sm:max-w-sm"
           />
           <p id={ids.emailHint} className="text-xs text-muted-foreground">
-            Brukes bare til å svare deg, og vises ikke for andre.
+            Privat. Brukes bare til svar.
           </p>
         </div>
         <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">

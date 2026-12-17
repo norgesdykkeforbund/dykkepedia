@@ -298,7 +298,6 @@ export function Toolbar({ editor, kind, line, titles, onPicture, className }: { 
         <ToolButton label="Gjør om (⇧⌘Z)" disabled={!state?.redo} onClick={run((e) => e.chain().focus().redo().run())}>
           <Redo2 className="size-4" aria-hidden />
         </ToolButton>
-        {off ? <span className="ml-2 whitespace-nowrap text-xs text-muted-foreground">Klikk i en tekst for å formatere</span> : null}
       </div>
 
       {state?.table && !line ? (
@@ -344,7 +343,7 @@ export function Toolbar({ editor, kind, line, titles, onPicture, className }: { 
           }}
         >
           <label htmlFor={ids.input} className="block text-xs font-semibold text-ink">
-            {panel === "link" ? "Lenke til en side på Dykkepedia, eller en nettadresse" : panel === "note" ? "Kilde: bok, nettside eller person" : "Adresse til videoen eller 3D-modellen"}
+            {panel === "link" ? "Side eller nettadresse" : panel === "note" ? "Kilde" : "Lenke til video eller 3D-modell"}
           </label>
           <div className="mt-1 flex flex-wrap gap-2">
             <input
@@ -382,8 +381,6 @@ export function Toolbar({ editor, kind, line, titles, onPicture, className }: { 
             </p>
           ) : target ? (
             <p className={cn("mt-1 text-xs", target.hint.startsWith("Ingen") ? "text-warn-ink" : "text-muted-foreground")}>{target.hint}</p>
-          ) : panel === "note" ? (
-            <p className="mt-1 text-xs text-muted-foreground">Kilden settes inn der markøren står, og vises nederst på siden.</p>
           ) : null}
         </form>
       ) : null}

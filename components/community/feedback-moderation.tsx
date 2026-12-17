@@ -45,7 +45,6 @@ export function FeedbackModeration() {
       <h2 id="tilbakemeldinger" className="font-display text-2xl font-bold tracking-tight text-ink">
         Tilbakemeldinger
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Bare administratorer kan lese meldingene.</p>
       {items === null ? (
         error ? null : <p className="mt-4 text-sm text-muted-foreground">Henter tilbakemeldinger …</p>
       ) : items.length === 0 ? (

@@ -39,7 +39,7 @@ export function ClaimReview() {
   }
   return (
     <section className="my-8">
-      <h2 className="font-display text-2xl font-bold text-ink">Tidligere profiler</h2>
+      <h2 className="font-display text-2xl font-bold text-ink">Profilsøknader</h2>
       {error && (
         <p role="alert" className="text-danger-ink">
           {error}

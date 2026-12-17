@@ -29,21 +29,6 @@ export type KnownPlace = {
   lon: number | null;
 };
 
-/** Said only where the name alone leaves room for doubt. */
-const KIND_HINT: Partial<Record<PageKind, string>> = {
-  wreck: "Et skip, fly eller annet vrak under vann.",
-  shop: "En dykkebutikk, et dykkesenter eller en fyllestasjon.",
-  article: "En artikkel om dykking: teknikk, utstyr, sikkerhet.",
-};
-
-const POSITION_HINT: Record<PageKind, string> = {
-  dive_site: "Der man går i vannet.",
-  wreck: "Der vraket ligger.",
-  club: "Der klubben holder til.",
-  shop: "Der butikken holder til.",
-  article: "",
-};
-
 const EXAMPLE_NAME: Record<PageKind, string> = {
   dive_site: "Gravdalsneset",
   wreck: "D/S Hansa",
@@ -70,7 +55,7 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
   const place = kind !== "article";
   const name = cleanTitle(title);
   const taken = name ? titles.find((page) => key(page.title) === key(name)) : undefined;
-  const problem = titleProblem(title) ?? (taken ? "taken" : null) ?? (NEEDS_POSITION.has(kind) && !position ? "Klikk i kartet der stedet er." : null);
+  const problem = titleProblem(title) ?? (taken ? "taken" : null) ?? (NEEDS_POSITION.has(kind) && !position ? "Marker posisjonen på kartet." : null);
 
   const similar = useMemo(() => {
     const wanted = key(name);
@@ -141,8 +126,8 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Legg til en side</h1>
 
-      <fieldset className="mt-8">
-        <legend className="text-sm font-semibold text-ink">Hva vil du legge til?</legend>
+      <fieldset className="mt-6">
+        <legend className="sr-only">Sidetype</legend>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {NEW_KINDS.map((option) => (
             <label
@@ -158,7 +143,6 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
             </label>
           ))}
         </div>
-        {KIND_HINT[kind] ? <p className="mt-2 text-xs text-muted-foreground">{KIND_HINT[kind]}</p> : null}
       </fieldset>
 
       <div className="mt-6">
@@ -175,16 +159,16 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
         />
         {taken ? (
           <p className="mt-1 text-sm text-danger-ink">
-            Det finnes allerede en side som heter{" "}
+            Siden{" "}
             <Link href={`/wiki/${encodeURIComponent(taken.slug)}`} className="font-semibold underline">
               {taken.title}
-            </Link>
-            . Rett den, eller velg et annet navn.
+            </Link>{" "}
+            finnes allerede.
           </p>
         ) : tried && titleProblem(title) ? (
           <p className="mt-1 text-sm text-danger-ink">{titleProblem(title)}</p>
         ) : (
-          <p className="mt-1 text-xs text-muted-foreground">Navnet blir adressen til siden og kan ikke endres etterpå.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Navnet kan ikke endres senere.</p>
         )}
         {similar.length > 0 && !taken ? (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -204,10 +188,10 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
       {place ? (
         <div className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-sm font-semibold text-ink">Posisjon</p>
-              <p className="text-xs text-muted-foreground">{POSITION_HINT[kind]}</p>
-            </div>
+            <p className="text-sm font-semibold text-ink">
+              {kind === "dive_site" ? "Hvor går du i vannet?" : kind === "wreck" ? "Vrakposisjon" : "Posisjon"}
+              {!NEEDS_POSITION.has(kind) && " (valgfritt)"}
+            </p>
             <button
               type="button"
               onClick={locate}
@@ -221,17 +205,14 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
           <div className="mt-2">
             <PositionMap lat={position?.lat ?? null} lon={position?.lon ?? null} onChange={(lat, lon) => setPosition({ lat, lon })} />
           </div>
-          <p className={cn("mt-1 text-xs tabular", tried && NEEDS_POSITION.has(kind) && !position ? "text-danger-ink" : "text-muted-foreground")}>
-            {locating ??
-              (position
-                ? `${position.lat.toFixed(5)} N, ${position.lon.toFixed(5)} Ø`
-                : NEEDS_POSITION.has(kind)
-                  ? "Ingen posisjon valgt ennå."
-                  : "Ingen posisjon valgt (valgfritt).")}
-          </p>
+          {(locating || position) && (
+            <p className="mt-1 text-xs text-muted-foreground tabular">
+              {locating ?? (position && `${position.lat.toFixed(5)} N, ${position.lon.toFixed(5)} Ø`)}
+            </p>
+          )}
           {nearby.length > 0 ? (
             <div className="mt-3 rounded-xl border border-warn/40 bg-warn-soft p-3 text-sm">
-              <p className="font-semibold text-warn-ink">Finnes det allerede? Disse er under 500 m unna:</p>
+              <p className="font-semibold text-warn-ink">Steder innen 500 m</p>
               <ul className="mt-1.5 space-y-1">
                 {nearby.map(({ item, km }) => (
                   <li key={item.slug} className="flex items-center gap-2">
@@ -243,7 +224,6 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-xs text-warn-ink">Er det samme sted, rett heller den siden.</p>
             </div>
           ) : null}
         </div>

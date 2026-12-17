@@ -64,7 +64,6 @@ export function Moderation() {
       <ClaimReview />
       {comments !== null ? <FeedbackModeration /> : null}
       {comments !== null ? <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Kommentarer</h2> : null}
-      <p className="mt-2 text-sm text-muted-foreground">De nyeste kommentarene. Skjulte kommentarer og bilder vises ikke på sidene, men kan vises igjen.</p>
 
       {comments === null ? null : comments.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">Ingen kommentarer ennå.</p>
@@ -114,8 +113,7 @@ export function Moderation() {
 function PagePictures({ pictures, onToggle }: { pictures: ModeratedPagePicture[]; onToggle: (picture: ModeratedPagePicture) => void }) {
   return (
     <section>
-      <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Bilder i sidene</h2>
-      <p className="mt-2 text-sm text-muted-foreground">De nyeste bildene lagt inn i sidene. Et skjult bilde forsvinner fra siden. Vises det igjen, kommer det tilbake, så sant ingen har lagret siden i mellomtiden.</p>
+      <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Bilder på sider</h2>
       {pictures.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">Ingen bilder ennå.</p>
       ) : (
@@ -173,7 +171,9 @@ function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPho
         {photo.gpsKept ? <span className="block">Med GPS-posisjon</span> : null}
         <span className="mt-1 flex items-center gap-2">
           {photo.hidden ? <span className="rounded bg-muted px-1.5 font-semibold text-ink">Skjult</span> : null}
-          <button type="button" onClick={onToggle} className="h-7 rounded-md border border-border bg-card px-2 font-semibold text-ink hover:bg-muted">
+          <button type="button" onClick={() => {
+            if (!page || photo.hidden || window.confirm("Skjul bildet? Hvis siden lagres uten bildet, må det legges inn på nytt.")) onToggle();
+          }} className="h-7 rounded-md border border-border bg-card px-2 font-semibold text-ink hover:bg-muted">
             {photo.hidden ? "Vis bildet" : "Skjul bildet"}
           </button>
         </span>

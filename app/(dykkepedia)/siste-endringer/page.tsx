@@ -60,7 +60,6 @@ export default async function RecentChangesPage({ searchParams }: Props) {
       <main id="innhold" className="flex-1">
         <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Siste endringer</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Alle endringer på sidene, nyeste først, også fra forrige versjon av Dykkepedia.</p>
           <div className="mt-6">{pager}</div>
           {days.map((group) => (
             <section key={group.label} className="mt-6">

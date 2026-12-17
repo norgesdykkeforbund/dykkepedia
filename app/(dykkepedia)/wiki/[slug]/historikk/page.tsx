@@ -116,8 +116,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
           </nav>
           <h1 className="mt-4 text-balance break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Historikk for {title}</h1>
           <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
-            Nyeste først. <strong className="font-semibold text-ink">Gjenopprett</strong> lager en ny versjon, så ingenting slettes. Endringer fra forrige versjon av Dykkepedia kan
-            sammenlignes, men ikke gjenopprettes.
+            Gjenoppretting lager en ny versjon. Historikken beholdes.
           </p>
         </div>
       </header>

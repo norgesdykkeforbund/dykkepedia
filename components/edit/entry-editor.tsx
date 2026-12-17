@@ -90,7 +90,7 @@ export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: 
       body={
         <>
           <section aria-label="Beskrivelse">
-            {bodyKind !== "article" ? <p className="mb-4 text-xs text-muted-foreground">Overskriftene er faste. Tomme deler vises ikke på siden.</p> : null}
+            {bodyKind !== "article" ? <p className="mb-4 text-xs text-muted-foreground">Tomme seksjoner skjules.</p> : null}
             <SectionsEditor />
           </section>
           <FactTablesEditor kind={kind} />
@@ -188,7 +188,6 @@ function KeyFactsEditor({ summary }: { summary: EntrySummary | null }) {
         "Nivå",
         <>
           <p className="text-sm font-semibold text-ink">Nivå</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">Velg flere hvis deler av stedet er for andre nivåer.</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {LEVEL_ORDER.map((item) => (
               <Chip key={item} active={draft.level?.levels.includes(item) ?? false} onClick={() => toggleLevel(item)} title={CMAS_LEVELS[item].description ?? undefined}>

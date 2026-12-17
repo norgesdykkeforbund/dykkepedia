@@ -29,7 +29,7 @@ async function post(action: string, data: object = {}) {
   return result;
 }
 
-export function AccountPanel({ requested }: { requested: string }) {
+export function AccountPanel({ requested, claiming }: { requested: string; claiming: boolean }) {
   const [state, setState] = useState<State>();
   const [mode, setMode] = useState<"login" | "register" | "request" | "recover">("login");
   const [busy, setBusy] = useState(false);
@@ -93,11 +93,61 @@ export function AccountPanel({ requested }: { requested: string }) {
       <input required className={field} name="value" autoComplete="one-time-code" spellCheck={false} />
     </label>
   );
+  const accountTitle = {
+    register: claiming ? "Opprett konto" : "Opprett profil",
+    login: claiming ? "Knytt til tidligere profil" : "Logg inn",
+    request: "Få tilgang igjen",
+    recover: "Få tilgang igjen",
+  };
+  const previousName = (
+    <label>
+      Tidligere brukernavn
+      <input
+        required={Boolean(user)}
+        autoComplete="off"
+        className={field}
+        value={oldName}
+        onChange={(e) => setOldName(e.target.value)}
+        maxLength={100}
+      />
+    </label>
+  );
+  const application = (
+    <section className={card}>
+      <h2 className={title}>
+        <UserRound size={19} /> {claim ? "Tidligere profil" : "Knytt til tidligere profil"}
+      </h2>
+      {claim && (
+        <p>
+          <a href={wikiHref(claim.slug)} className={link}>
+            {claim.slug.replaceAll("_", " ")}
+          </a>{" "}
+          · {{ pending: "Til vurdering", approved: "Tilknyttet", rejected: "Avslått", revoked: "Kobling fjernet" }[claim.status]}
+        </p>
+      )}
+      {claim?.status === "pending" && <p className="break-all text-muted-foreground">Referanse {claim.id}</p>}
+      {claim?.status !== "pending" && claim?.status !== "approved" && (
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run("claim", oldName, String(new FormData(e.currentTarget).get("evidence")));
+          }}
+        >
+          {previousName}
+          <label>
+            Hvordan kan vi bekrefte at profilen er din?
+            <textarea required name="evidence" className={field} rows={3} minLength={10} maxLength={1000} />
+          </label>
+          <p className="text-muted-foreground">Søknaden er privat. Godkjente koblinger er offentlige. Ikke send passord eller legitimasjon.</p>
+          <button className={primary}>Send søknad</button>
+        </form>
+      )}
+    </section>
+  );
   return (
     <fieldset disabled={busy} className="min-w-0 space-y-5">
-      <h1 className="break-words font-display text-3xl font-bold tracking-tight text-ink">
-        {user ? user.name : mode === "register" ? "Opprett profil" : mode === "login" ? "Logg inn" : "Få tilgang igjen"}
-      </h1>
+      <h1 className="break-words font-display text-3xl font-bold tracking-tight text-ink">{user?.name ?? accountTitle[mode]}</h1>
       {error && (
         <p ref={alert} role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger-ink">
           {error}
@@ -105,7 +155,6 @@ export function AccountPanel({ requested }: { requested: string }) {
       )}
       {!state ? null : !user ? (
         <>
-          {requested && <p className="text-sm">Logg inn eller opprett en ny profil for å knytte til {requested}.</p>}
           <form
             key={mode}
             className={card}
@@ -114,10 +163,11 @@ export function AccountPanel({ requested }: { requested: string }) {
               void run(mode, String(new FormData(e.currentTarget).get("value") ?? ""));
             }}
           >
+            {claiming && mode === "login" && previousName}
             {mode === "register" && (
               <>
                 <label>
-                  Brukernavn
+                  {claiming ? "Nytt brukernavn" : "Brukernavn"}
                   <input required className={field} name="value" autoComplete="username" minLength={3} maxLength={32} />
                 </label>
                 <p className="text-muted-foreground">Navnet vises i historikken. Tidligere brukernavn er reservert.</p>
@@ -132,12 +182,12 @@ export function AccountPanel({ requested }: { requested: string }) {
             )}
             <button className={primary}>
               {mode === "request" ? <Mail size={17} /> : <KeyRound size={17} />}
-              {{ login: "Logg inn med passnøkkel", register: "Opprett passnøkkel", request: "Send kode", recover: "Lag ny passnøkkel" }[mode]}
+              {{ login: claiming ? "Logg inn for å søke" : "Logg inn med passnøkkel", register: "Opprett passnøkkel", request: "Send kode", recover: "Lag ny passnøkkel" }[mode]}
             </button>
             {mode === "login" ? (
               <div className="flex flex-wrap justify-between gap-3">
                 <button type="button" className={link} onClick={() => choose("register")}>
-                  Opprett profil
+                  {accountTitle.register}
                 </button>
                 <button type="button" className={link} onClick={() => choose("request")}>
                   Mistet passnøkkelen?
@@ -149,7 +199,11 @@ export function AccountPanel({ requested }: { requested: string }) {
               </button>
             )}
           </form>
-          <p className="text-center text-sm text-muted-foreground">Du kan også redigere anonymt.</p>
+          {mode === "login" && !claiming && (
+            <a className={link + " flex items-center justify-center gap-2 py-2"} href="/konto?profil=1">
+              <UserRound size={17} aria-hidden /> Knytt til tidligere profil
+            </a>
+          )}
         </>
       ) : (
         <>
@@ -166,6 +220,13 @@ export function AccountPanel({ requested }: { requested: string }) {
               Logg ut
             </button>
           </div>
+          {claiming || claim ? (
+            application
+          ) : (
+            <a className={link + " flex items-center gap-2"} href="/konto?profil=1">
+              <UserRound size={17} aria-hidden /> Knytt til tidligere profil
+            </a>
+          )}
           <section className={card}>
             <h2 className={title}>
               <KeyRound size={19} /> Passnøkler
@@ -185,7 +246,7 @@ export function AccountPanel({ requested }: { requested: string }) {
             <button className={primary} onClick={() => run("add")}>
               Legg til passnøkkel
             </button>
-            {user.admin && <p>Administratorer bruker bare passnøkler. Oppbevar en ekstra på en annen enhet.</p>}
+            {user.admin && <p>Administratorer trenger en reservepassnøkkel på en annen enhet.</p>}
           </section>
           {!user.admin && (
             <form
@@ -197,13 +258,9 @@ export function AccountPanel({ requested }: { requested: string }) {
               }}
             >
               <h2 className={title}>
-                <Mail size={19} /> Gjenoppretting
+                <Mail size={19} /> Gjenoppretting {user.email ? null : "(valgfritt)"}
               </h2>
-              {user.email ? (
-                <p className="break-all">{user.email} · Bekreftet</p>
-              ) : (
-                <p>Valgfritt. Uten e-post trenger du en ekstra passnøkkel hvis du mister den første.</p>
-              )}
+              {user.email ? <p className="break-all">{user.email} · Bekreftet</p> : <p>Uten e-post trenger du en reservepassnøkkel.</p>}
               {verifying ? (
                 <>
                   {code}
@@ -226,43 +283,10 @@ export function AccountPanel({ requested }: { requested: string }) {
               )}
             </form>
           )}
-          <section className={card}>
-            <h2 className={title}>
-              <UserRound size={19} /> Tidligere profil
-            </h2>
-            {claim && (
-              <p>
-                <a href={wikiHref(claim.slug)} className={link}>
-                  {claim.slug.replaceAll("_", " ")}
-                </a>{" "}
-                · {{ pending: "Til vurdering", approved: "Tilknyttet", rejected: "Avslått", revoked: "Kobling fjernet" }[claim.status]}
-              </p>
-            )}
-            {claim?.status === "pending" && <p className="break-all text-muted-foreground">Referanse {claim.id}</p>}
-            {claim?.status !== "pending" && claim?.status !== "approved" && (
-              <form
-                className="grid gap-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void run("claim", oldName, String(new FormData(e.currentTarget).get("evidence")));
-                }}
-              >
-                <label>
-                  Tidligere brukernavn
-                  <input required className={field} value={oldName} onChange={(e) => setOldName(e.target.value)} maxLength={100} />
-                </label>
-                <label>
-                  Hvordan kan vi bekrefte at profilen er din?
-                  <textarea required name="evidence" className={field} rows={3} minLength={10} maxLength={1000} />
-                </label>
-                <p className="text-muted-foreground">
-                  Bare administratorer ser søknaden. Ikke send passord eller legitimasjon. Koblingen blir offentlig når den godkjennes.
-                </p>
-                <button className={primary}>Søk om tilknytning</button>
-              </form>
-            )}
-          </section>
-          <p className="break-all text-xs text-muted-foreground">Konto-ID {user.id}</p>
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">Konto-ID</summary>
+            <p className="mt-2 break-all">{user.id}</p>
+          </details>
         </>
       )}
     </fieldset>

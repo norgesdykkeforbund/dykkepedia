@@ -96,7 +96,7 @@ export function ArchivePicker({ slug, multiple, chosen, onChange }: { slug: stri
         />
       </label>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {query.trim() ? `${matches.length.toLocaleString("nb-NO")} treff` : own.length ? `${own.length} av bildene hører til denne siden og står først.` : `${entries.length.toLocaleString("nb-NO")} bilder, de nyeste først.`}
+        {query.trim() ? `${matches.length.toLocaleString("nb-NO")} treff` : own.length ? `${own.length} ${own.length === 1 ? "bilde" : "bilder"} fra denne siden` : `${entries.length.toLocaleString("nb-NO")} bilder`}
       </p>
       {matches.length === 0 ? <p className="py-4 text-sm text-muted-foreground">Ingen bilder passer søket.</p> : null}
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">

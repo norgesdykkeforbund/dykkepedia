@@ -54,7 +54,7 @@ type Props = {
   talk?: TalkOf;
 };
 
-const TALK_HINT = "Skriv nye innlegg nederst, med navnet ditt og datoen under.";
+const TALK_HINT = "Nye innlegg nederst, med navn og dato.";
 const LEAVE_WARNING = "Endringene dine er ikke lagret. Vil du forlate siden likevel?";
 
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "stale"; message: string };

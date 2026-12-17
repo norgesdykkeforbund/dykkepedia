@@ -22,8 +22,9 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
    and check that all previous sessions and keys have stopped working.
 3. Save signed and anonymous edits. Check history, recent changes and the
    public profile. Only signed revisions should link to the profile.
-4. From an archived profile select «Er dette profilen din?». Apply from the
-   new account. Test approval and revocation with a different admin account.
+4. Choose «Knytt til tidligere profil» from the login screen or account
+   settings. From an archived profile, «Er dette profilen din?» fills in
+   the name. Check that signup preserves it. Apply from the new account. Test approval and revocation with a different admin account.
    Check the links in both directions. Neither evidence nor email is public.
 
 ## Local moderation
@@ -52,6 +53,8 @@ order, a display name or a profile claim.
 
 ## Decisions and evidence · 2026-12-17
 
+- The owner could not find profile claims below the recovery settings. The
+  direct link `/konto?profil=1` puts the application before key management.
 - The owner chose optional passkey sign-in and optional verified recovery
   email. Require user verification, a discoverable key and a single-use
   five-minute challenge. Store public keys and session digests. Sessions last

@@ -115,7 +115,6 @@ export function Comments({ slug, checkins = false, pictures = [] }: Props) {
         <h2 id="kommentarer" className="scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold tracking-tight text-ink">
           Kommentarer{comments && comments.length > 0 ? <span className="ml-2 text-base font-semibold text-muted-foreground tabular">{comments.length}</span> : null}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Ferske erfaringer som sikt og forhold. Varig informasjon hører hjemme i teksten over.</p>
 
         {comments === null ? (
           <p className="mt-4 text-sm text-muted-foreground">Henter kommentarer …</p>
@@ -146,7 +145,7 @@ export function Comments({ slug, checkins = false, pictures = [] }: Props) {
 
         <form onSubmit={send} className="mt-6 grid gap-3">
           <div className="grid gap-1">
-            <label htmlFor={ids.body} className="text-sm font-semibold text-ink">
+            <label htmlFor={ids.body} className="sr-only">
               Skriv en kommentar
             </label>
             <textarea
@@ -155,7 +154,7 @@ export function Comments({ slug, checkins = false, pictures = [] }: Props) {
               onChange={(event) => setBody(event.target.value)}
               rows={3}
               maxLength={MAX_BODY}
-              placeholder="Dykket her i går: 8 m sikt, mye sei ved kanten."
+              placeholder={checkins ? "Hvordan var dykket?" : "Skriv en kommentar …"}
               className="resize-y rounded-lg border border-border bg-card p-3 text-[15px] focus:border-ring focus:outline-none"
             />
             {body.length > MAX_BODY - 200 ? <p className="text-right text-xs text-muted-foreground tabular">{MAX_BODY - body.length} tegn igjen</p> : null}
