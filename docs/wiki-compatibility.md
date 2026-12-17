@@ -40,3 +40,21 @@ The owner chose structured facts and a free body, starting with Spring only. Kee
 The 5 December archive has 137 accounts and 226 public contributor profiles. Only 25 profile names exactly match an account name. The 2023 reinstall broke continuity. The local user export has neither verified contact addresses nor login secrets. Spesial:Versjon did not list OAuth on 17 December.
 
 The local pilot uses manual review and reversible profile links. A future automated claim flow could use these checks. Reserve imported names and keep the archived credit separate from the editable profile. While MediaWiki runs, verify control of a current account via a server-checked challenge tied to its user ID. For earlier contributions require independent evidence of continuity and maintainer review. A reused name alone proves nothing. Use expiring, single-use challenges, limit attempts, log decisions privately, allow disputes and reversal, and leave unverifiable attribution untouched. Never put private recovery material into the public dump.
+
+## Live release checks
+
+2026-12-17. Released `499a416` to scuba-smoky.vercel.app. No DNS change
+or schema migration. The Turso CLI was signed out. Compared the public
+editor document with the reviewed parent and confirmed revision 6.
+The hybrid preview matched the reconciled document. Checked 277 tests,
+type checking, lint and the 1,283-page content check.
+
+- Spring had all 16 original fragment targets and the saved gallery order.
+  Viktig cleared the sticky header at 390 and 1280 px. Seven widths from
+  313 to 1280 px kept search within the header without horizontal overflow.
+- Both hover surfaces ignored pointer events. A touch opened Spring from its
+  map card. Header and full search returned Dykkepedia Team, which opened.
+- History, editor, new page, recent changes, feedback, images and the Om
+  alias loaded. The account page, account API and claims API returned 404.
+  Moderation requested a key. Private moderation and feedback returned 401
+  when signed out. No live visitor data was submitted or modified.
