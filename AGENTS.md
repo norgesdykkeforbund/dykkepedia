@@ -3,21 +3,33 @@
 Dykkepedia v2 continues the Norwegian diving wiki started in 2008. See the
 [README](README.md) for local setup, architecture and data sources.
 
-## Working with the owner
+## Working independently
 
-- Start with the [roadmap](docs/roadmap-2026-12.md). Group questions at the
-  start of a batch. Work through independent steps without waiting for a reply.
-- Ask before deleting files, tables, rows or backups, force-pushing, merging
-  any branch (including a worktree branch), or making a costly decision the
-  owner hasn't settled. Ask before changing anything outside this repository
-  except deploys and database writes covered by the agreed batch.
-- Track new work and completion criteria in the roadmap. For multi-step work,
-  write one short note in `docs/` with the goal, checks, dated decisions,
-  reasons and evidence. Keep progress in commits. The `execplan*.md` files
-  are historical records.
-- Answer the question directly. For completed work, lead with the result.
-  Use headings only when they help. If something is blocked, say what
-  remains and ask for a specific decision only if the owner needs to make it.
+- Check the [roadmap](docs/roadmap-2026-12.md) for decisions and release holds.
+  Carry agreed work through implementation, verification and cleanup. Choose
+  sensible defaults for reversible details. Investigate failures, fix their
+  causes and follow CI through to completion.
+- Ask only for decisions that need the owner. Group related questions and
+  keep working on independent tasks. Reuse approvals within their scope.
+- Get approval before discarding someone else's work, deleting durable data
+  or backups, merging branches, force-pushing, incurring costs or changing
+  external systems beyond the agreed scope. Preserve unknown files.
+- Record lasting decisions and outstanding release work in the roadmap or
+  the relevant feature note. Keep routine progress in commits.
+- Answer directly. Mention material assumptions, verification gaps and any
+  decision still needed. Use headings when they help.
+
+## Generated files
+
+- Install locked dependencies, run local services and create isolated test
+  workspaces as needed. Clean up disposable builds, dependencies, caches and
+  synthetic fixtures you created, including in system temporary directories.
+  These steps need no confirmation. Keep requested previews running.
+- Verify ownership and exact paths before cleanup. Never use a blanket clean.
+  Ignored paths can also hold secrets, uploads, databases and backups.
+  Keep those and any active workspace intact.
+- Keep generated output out of Git and deployment inputs. When a build
+  dirties the checkout, fix the tracking or ignore rule and test a clean build.
 
 ## Writing and editing
 
@@ -40,8 +52,7 @@ Dykkepedia v2 continues the Norwegian diving wiki started in 2008. See the
   workflow in [CONTRIBUTING](CONTRIBUTING.md) is for external contributors.
 - Run the [repository checks](README.md#checks). Review the diff, fix issues
   that would block a merge, and report anything unverified and where you looked.
-- Stage explicit paths. Never use `git add -A`. Leave incidental changes to
-  `next-env.d.ts` out of commits.
+- Stage explicit paths. Never use `git add -A`.
 - Never commit secrets, databases, raw archives, private data or large files.
   The `backup` remote contains history removed for privacy. Never push from
   it to `origin`.

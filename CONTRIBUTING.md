@@ -29,9 +29,9 @@ Tests live in `tests/` (Vitest).
 
 ## Commits
 
-- Small commits, each about one thing. Stage files by explicit path
-  (`git add path/to/file`), not `git add -A`. Leave `next-env.d.ts` out unless
-  you mean to change it.
+- Make small, focused commits. Stage files by explicit path with
+  `git add path/to/file`. Next.js regenerates `next-env.d.ts` during
+  type checking, development and builds. Keep it out of Git.
 - Subject: a lower-case type, a colon, and what the change does in plain
   words, as in the history: `feat:`, `fix:`, `docs:`, `refactor:`, `style:`,
   `perf:`, `test:`, `chore:`. For example

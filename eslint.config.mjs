@@ -2,7 +2,10 @@ import nextPlugin from "@next/eslint-plugin-next";
 import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: [".claude/**", ".next/**", ".next-check/**", "node_modules/**", "coverage/**", "data/**", "next-env.d.ts"] },
+  { ignores: [
+    ".claude/**", ".next/**", ".next-*/**", "out/**", "dist/**", "build/**", "node_modules/**",
+    "coverage/**", "playwright-report/**", "test-results/**", "data/**", "next-env.d.ts",
+  ] },
   ...tseslint.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],

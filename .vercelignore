@@ -4,11 +4,15 @@ node_modules/
 
 # local build output (.next-check/ is the local production build: thousands of files)
 .next/
-.next-check/
+.next-*/
+next-env.d.ts
+*.tsbuildinfo
 out/
 build/
 dist/
 coverage/
+playwright-report/
+test-results/
 
 # project-specific large assets not needed at build time
 /images/
