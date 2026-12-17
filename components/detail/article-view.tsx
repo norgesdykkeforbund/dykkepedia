@@ -1,3 +1,4 @@
+import { ContentsMenu, TocList, contentsHeadings } from "@/components/detail/contents";
 import { Pencil } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
 import type { ArticleSummary, EntryDetail } from "@/lib/content/types";
@@ -24,7 +25,7 @@ type Props = {
 };
 
 export function ArticleView({ page, summary, preview = false, changes, versions, talk = null }: Props) {
-  const headings = page.blocks.flatMap((block) => (block.type === "heading" && block.level <= 3 && block.diff !== "del" ? [{ id: block.id, text: block.text, level: block.level }] : []));
+  const headings = contentsHeadings(page.blocks);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const showToc = headings.length >= 3;
 
@@ -61,12 +62,7 @@ export function ArticleView({ page, summary, preview = false, changes, versions,
         ) : null
       }
     >
-      {showToc ? (
-        <details className="mb-8 rounded-xl border border-border bg-card px-4 py-3 lg:hidden">
-          <summary className="cursor-pointer text-sm font-semibold text-ink">Innhold</summary>
-          <TocList headings={headings} />
-        </details>
-      ) : null}
+      {showToc ? <ContentsMenu headings={headings} className="mb-8 lg:hidden" /> : null}
       {changes ? <ChangedFacts changes={changes} className="mb-8" /> : null}
       {/* The picture is at the top; not again in the text. */}
       <WikiContent blocks={withoutImage(page.blocks, page.image)} className="[&>h2:first-child]:mt-0" />
@@ -76,19 +72,5 @@ export function ArticleView({ page, summary, preview = false, changes, versions,
         </div>
       )}
     </ArticleShell>
-  );
-}
-
-function TocList({ headings }: { headings: Array<{ id: string; text: string; level: number }> }) {
-  return (
-    <ol className="mt-2 space-y-1.5 text-sm">
-      {headings.map((heading) => (
-        <li key={heading.id} className={heading.level === 3 ? "pl-3" : undefined}>
-          <a href={`#${heading.id}`} className="text-muted-foreground hover:text-foreground hover:underline">
-            {heading.text}
-          </a>
-        </li>
-      ))}
-    </ol>
   );
 }

@@ -48,9 +48,7 @@ export default async function SearchPage({ searchParams }: Props) {
           </form>
 
           {words.length === 0 ? (
-            <p className="mt-6 text-sm text-muted-foreground">
-              {q ? "Skriv minst to bokstaver." : "Finn sider der ordene står i tittelen eller teksten, også i fakta og bildetekster."}
-            </p>
+            q ? <p className="mt-6 text-sm text-muted-foreground">Skriv minst to bokstaver.</p> : null
           ) : total === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               {words.length > 1

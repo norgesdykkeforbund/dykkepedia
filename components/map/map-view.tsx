@@ -197,7 +197,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
                   onClose={hovered ? undefined : () => setTapped(null)}
                   // A hovered card goes when the pointer leaves, so it is never clicked: it lets the pointer through to
                   // the map, where it may cover the hovered name (components/map/explore-map.tsx).
-                  className={cn("min-h-0", hovered && "pointer-events-none")}
+                  className={cn("min-h-0", !hovered && "pointer-events-auto")}
                 />
               ) : null
             }

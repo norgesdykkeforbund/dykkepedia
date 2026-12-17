@@ -305,7 +305,7 @@ export function ExploreMap({ entries, selected, card, cardFor, onHover, onTap, o
       {card ? (
         <div
           ref={cardBox}
-          className="absolute inset-x-2 bottom-2 z-[600] flex max-h-[60%] flex-col sm:bottom-auto sm:left-0 sm:right-auto sm:top-0 sm:max-h-[calc(100%-1rem)] sm:w-[320px] sm:[&:not([data-placed])]:invisible"
+          className="pointer-events-none absolute inset-x-2 bottom-2 z-[600] flex max-h-[60%] flex-col sm:bottom-auto sm:left-0 sm:right-auto sm:top-0 sm:max-h-[calc(100%-1rem)] sm:w-[320px] sm:[&:not([data-placed])]:invisible"
         >
           {card}
         </div>

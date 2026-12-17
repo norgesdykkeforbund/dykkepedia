@@ -8,9 +8,10 @@
  * newest version's id, and only when it is higher than the last one seen
  * reads the pages saved since. Versions are never changed or deleted, so
  * nothing else can make the index stale. Like the title search, it holds the
- * places, clubs, shops and articles; discussions and the old front page are
- * left out.
+ * places, clubs, shops, articles and four public project pages. Profiles,
+ * discussions and the earlier front page are left out.
  */
+import { projectArticles } from "@/lib/content/archive";
 import { isEnglishClubPage } from "@/lib/club-sites";
 import { enrichEntry, getArticles, getEntry, getImportedDoc, getPageSlugs } from "@/lib/content/load";
 import type { EntrySummary } from "@/lib/content/types";
@@ -40,7 +41,9 @@ function pageIndex(): PageIndex {
   if (index) return index;
   const started = performance.now();
   const articles = new Set(getArticles().map((article) => article.slug));
-  const pages: IndexedPage[] = [];
+  const pages: IndexedPage[] = projectArticles().map(({ slug, title, doc }) => ({
+    slug, title, kind: "article", place: null, text: pageText(doc),
+  }));
   for (const slug of getPageSlugs()) {
     const doc = getImportedDoc(slug)?.doc;
     const page = doc ? indexed(slug, doc, getEntry(slug), articles.has(slug)) : null;

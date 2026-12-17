@@ -122,6 +122,15 @@ export function getArchivedTalk(slug: string): ArchivedPage | null {
   return load().talk.pages[slug] ?? null;
 }
 
+/** Only the public project pages belong in search. Profiles and discussions stay out. */
+export function projectArticles() {
+  return Object.entries(load().project.pages).map(([slug, { doc }]) => ({
+    slug,
+    title: slug === "Dykkepedia:Om" ? "Om Dykkepedia" : doc.title,
+    doc,
+  }));
+}
+
 export function getProjectPage(slug: string): ArchivedPage | null {
   return load().project.pages[slug] ?? null;
 }

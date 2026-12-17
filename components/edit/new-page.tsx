@@ -206,7 +206,7 @@ export function NewPage({ places, titles, canSave, initial }: { places: KnownPla
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="text-sm font-semibold text-ink">Posisjon</p>
-              <p className="text-xs text-muted-foreground">{POSITION_HINT[kind]} Søk etter en adresse, eller zoom inn og klikk i kartet.</p>
+              <p className="text-xs text-muted-foreground">{POSITION_HINT[kind]}</p>
             </div>
             <button
               type="button"

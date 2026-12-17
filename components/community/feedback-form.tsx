@@ -62,7 +62,6 @@ export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: strin
         <Heading ref={thanks} tabIndex={-1} className={`${heading} focus:outline-none`}>
           Takk for tilbakemeldingen
         </Heading>
-        <p className="mt-3 text-[15px] leading-7">Meldingen er sendt.</p>
         {inPopover ? (
           <button type="button" onClick={onClose} className="mt-5 h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             Lukk
@@ -77,7 +76,6 @@ export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: strin
   return (
     <div>
       <Heading className={heading}>Gi tilbakemelding</Heading>
-      <p className={`mt-2 text-muted-foreground ${inPopover ? "text-sm" : ""}`}>Fant du en feil, eller har du et forslag? Skriv det her.</p>
 
       <form onSubmit={send} className={`grid gap-4 ${inPopover ? "mt-4" : "mt-6"}`}>
         {back ? <p className="text-sm text-muted-foreground">Sendes fra {back}</p> : null}

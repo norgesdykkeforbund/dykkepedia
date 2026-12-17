@@ -141,7 +141,8 @@ html {
   font-size: 11px;
 }
 /* The hover label never takes the pointer: under it, it would end the hover that shows it (components/map/site-map-canvas.tsx). */
-.dk-hover {
+.dk-hover,
+.dk-hover .maplibregl-popup-content {
   pointer-events: none;
 }
 .dk-hover .maplibregl-popup-content {

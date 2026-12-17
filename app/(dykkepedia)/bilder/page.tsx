@@ -108,8 +108,7 @@ export default async function PictureArchivePage({ searchParams }: { searchParam
           <header className="max-w-3xl">
             <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Bildearkiv</h1>
             <p className="mt-4 leading-7 text-muted-foreground">
-              Alle {pictures.length.toLocaleString("nb-NO")} bildene på Dykkepedia, også de som ikke står på noen side nå. Trykk på et bilde for å se det stort, med hvem som
-              lastet det opp og når.
+              {pictures.length.toLocaleString("nb-NO")} bilder
             </p>
           </header>
 

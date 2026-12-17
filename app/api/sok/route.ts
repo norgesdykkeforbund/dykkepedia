@@ -9,6 +9,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import type { PageKind } from "@/lib/content/types";
+import { projectArticles } from "@/lib/content/archive";
 import { clubSiteOfPage } from "@/lib/club-sites";
 import { getLiveArticles, getLiveEntries } from "@/lib/content/live";
 
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   if (q.length < 2) return NextResponse.json([]);
   const [entries, allArticles] = await Promise.all([getLiveEntries(), getLiveArticles()]);
   // A club's own pages are read in tabs at /klubb/… (lib/club-sites.ts).
-  const articles = allArticles.filter((article) => !clubSiteOfPage(article.slug));
+  const articles = [...allArticles.filter((article) => !clubSiteOfPage(article.slug)), ...projectArticles()];
   const pages: PageHit[] = [
     ...entries.map((entry) => ({
       slug: entry.slug,

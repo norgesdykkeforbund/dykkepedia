@@ -1,3 +1,4 @@
+import { ContentsMenu, contentsHeadings } from "@/components/detail/contents";
 import { Check, Globe, History, LayoutPanelTop, Mail, Map as MapIcon, MapPinOff, Navigation, Pencil, Phone, X } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
 import { clubHref, clubSiteOfClub } from "@/lib/club-sites";
@@ -80,6 +81,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const freshwater = page.tags.includes("freshwater") || page.tags.includes("altitude");
   const infoTags = page.tags.filter((tag) => !WARNING_TAGS.includes(tag) && !(page.gas && GAS_TAGS.includes(tag)));
   const blocks = withoutImage(page.blocks, page.image);
+  const headings = contentsHeadings(blocks);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const changed = new Map((changes ?? []).map((change) => [change.key, change]));
   const tagChange = changed.get("tags");
@@ -123,6 +125,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               ))}
             </ul>
           ) : null}
+          {headings.length >= 3 ? <ContentsMenu headings={headings} /> : null}
         </>
       }
       aside={
