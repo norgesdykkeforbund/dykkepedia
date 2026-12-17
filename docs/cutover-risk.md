@@ -10,7 +10,7 @@ available from Norway.
 
 The first comparison found working MediaWiki pages that returned 404, 403
 or the latest article in place of a historical version on the earlier v2
-release. The candidate resolves those URLs locally from published data.
+release. The staging release resolves those URLs from published data.
 Its runtime has no dependency on the [earlier host](https://dykkepedia.com/wiki/Forside).
 
 | Local production replay | Cases | What was checked |
@@ -58,13 +58,13 @@ unknown.
 
 ## Hosting and publication
 
-Check the exact host and response headers for
-[/mediawiki/index.php?title=Spring&oldid=1139](https://scuba-smoky.vercel.app/mediawiki/index.php?title=Spring&oldid=1139).
-The previous deployment returned 403 with `x-vercel-mitigated: deny`.
-An application redirect cannot fix a refusal before the request reaches
-Next.js. Verify the configured edge redirects and the final host before
-switching. A remaining edge block requires a scoped hosting rule or an
-upstream redirect preserving the path and query.
+On 17 December the explicit script redirects in `c54b85c` fixed the
+staging 403 (`x-vercel-mitigated: deny`). The
+[Spring revision link](https://scuba-smoky.vercel.app/mediawiki/index.php?title=Spring&oldid=1139)
+now reaches the imported version. All five script entry points, including
+PATH_INFO, passed the [staging checks](wiki-compatibility.md#live-release-checks).
+Repeat on the intended host. Even identical application code can see different
+edge filtering and redirect behaviour on a new domain or reverse proxy.
 
 Before opening indexing, verify certificates for the apex and www, mail
 and verification records, and a path-preserving www redirect. Configure
@@ -83,6 +83,14 @@ independently reviewed claims. Real mail, production admin access and
 spare passkeys need testing before enabling accounts. Keep the current
 moderation credential until then. Check the [private backup procedures](maintenance.md)
 and restrict access to claim evidence and recovery data.
+
+On 17 December a local browser rehearsal used virtual passkeys and synthetic
+data. An online SQLite backup restored into a fresh database with all rows
+and image bytes identical across 11 durable tables. The two transient
+tables started empty. Integrity and foreign key checks passed. An existing
+session, an unused invitation and a revoked key failed. Fresh member and
+admin sign-in, the revoked profile link, moderation access, history credits,
+a new edit and visibility of moderated comments and pictures all passed.
 
 Before switching, verify an isolated restore of the production visitor
 tables, revision ownership, moderation state and uploaded pictures.

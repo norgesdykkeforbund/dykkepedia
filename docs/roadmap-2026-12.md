@@ -24,8 +24,10 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Recover missing notices, captions and organisation tables. Show access and depth qualifications and avoid inferred maxima from ambiguous descriptions.
 - [x] Gate registration behind one-time invitations and test overlapping signups, role changes, private recovery, claims and anonymous edits.
 - [x] Check the public dump for invitations, account data, feedback, hidden and unclaimed uploads. Stop on unreviewed visitor columns.
-- [ ] Publish the checked candidate to scuba-smoky only and verify historical URLs, media, the editor and disabled indexing and accounts.
-- [ ] Rehearse restoring visitor data in isolation and check fresh sign-in, revocations, media and edits.
+- [x] Publish the checked candidate to scuba-smoky only and verify historical URLs, media, the editor and disabled indexing and accounts. See [live checks](wiki-compatibility.md#live-release-checks).
+- [x] Rehearse restoring visitor data in isolation and check fresh sign-in, revocations, media and edits. Used synthetic visitor data in a fresh SQLite database.
+- [ ] Measure the MediaWiki compatibility code, data and release size. Build and smoke-test a portable Linux release in CI without deployment credentials or a copy of production. Keep hosting and DNS unchanged.
+- [ ] Patch the dependency advisories found during the hosting review. Recheck the standard and standalone servers against the archive and confirm the patched version on scuba-smoky.
 - [x] The owner requires a passkey for everyone with an account. Verified email can only recover member access. Anonymous edits remain open.
 - [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.

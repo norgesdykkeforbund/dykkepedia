@@ -52,6 +52,24 @@ The local pilot uses manual review and reversible profile links. A future automa
 
 ## Live release checks
 
+2026-12-17. Released `c54b85c` to scuba-smoky.vercel.app only. No DNS,
+production account, indexing or database configuration changes. All 54
+sampled HTTP cases had the expected outcomes, including intentional errors.
+The full [13,434-case replay](cutover-risk.md) ran locally.
+
+- The previous 403s cleared. Checked /mediawiki/index.php, /index.php,
+  /w/index.php, /wiki/index.php and /index.php5 with titles, IDs, a revision,
+  a path suffix and both XML feeds. Checked file credits, original and
+  thumbnail links, Unicode, slash titles, diffs, missing versions and 410.
+- At 390 and 1280 px all 27 tested Spring IDs existed. The important notice
+  cleared the header at both sizes. The title, facts, main image and first
+  notice kept their measured positions and widths on entering edit mode.
+  Also checked the historical Spring fragment, Helleneset, two access
+  notices, Om, Dykkepedia Team, a file page and a missing PDF.
+- The account page, account API and claim queue returned 404. Private
+  moderation and feedback returned 401. Crawling was disallowed and the
+  sitemap empty. No live submissions. Writes were tested in isolation.
+
 2026-12-17. Released `499a416` to scuba-smoky.vercel.app. No DNS change
 or schema migration. The Turso CLI was signed out. Compared the public
 editor document with the reviewed parent and confirmed revision 6.

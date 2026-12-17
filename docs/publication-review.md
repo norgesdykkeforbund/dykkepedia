@@ -289,18 +289,16 @@ and an AADI data server), a private network address in an early
 `content/archive/` has none (`scripts/wiki/archive.ts` fails if any output
 holds one). Keep.
 
-### 11. Pictures keep their camera metadata on the site
+### 11. Metadata in the original pictures
 
-Not about git, but found here: `/media/...` serves the earlier version's
-originals as uploaded, with the camera metadata of finding 1 (names, work
-e-mail addresses, a phone number, positions, serial numbers). Display copies
-and new uploads are stripped (`lib/upload/`). Owner decision, later and
-outside this review: strip personal fields from the originals served, or keep
-them as uploaded. The public data dump (2026-12-05) has them stripped
-(`lib/upload/strip-metadata.ts`). On 17 December the candidate started applying
-the same filter to public media responses. The archive database keeps the
-originals. Invalidate stale CDN responses when releasing and repeat the check
-on the public host. Previously downloaded files cannot be recalled.
+The original `/media/...` responses once included the camera metadata of
+finding 1. On 17 December `c54b85c` applied the public data dump's filter
+(`lib/upload/strip-metadata.ts`) before serving them. All 2,097 originals
+passed the local replay. Three staging responses matched the filtered bytes,
+including a decomposed Unicode path and the largest original (28,995,504
+bytes in the private archive, 28,981,583 served). The archive database keeps
+the originals. Check caches again on the intended host. Previously downloaded
+files cannot be recalled.
 
 ### 12. Large files
 
