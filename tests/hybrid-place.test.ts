@@ -5,7 +5,7 @@ import { sectionAliases } from "@/lib/content/section-aliases";
 import { diffDocs } from "@/lib/doc/diff";
 import { finishEditing, startEditing } from "@/lib/doc/edit-state";
 import { orderedRevision } from "@/lib/content/imported-layout";
-import { bodyKind, buildFromDoc, fixedSections, newDoc } from "@/lib/doc/page-doc";
+import { bodyKind, buildFromDoc, editorAnchors, fixedSections, newDoc } from "@/lib/doc/page-doc";
 import { validateDoc } from "@/lib/doc/validate";
 import { pageText } from "@/lib/search";
 import { importDoc } from "../scripts/wiki/lib/import-doc";
@@ -77,11 +77,23 @@ describe("ordered imports", () => {
     expect(orderedRevision(saved, source).sections[0].blocks.map(b => b.type)).toEqual(["paragraph", "gallery", "heading", "list", "heading"]);
   });
 
+  it("uses the same anchors across multiple fixed editor sections and the reader", () => {
+    const doc = newDoc("wreck", "Test");
+    for (const section of doc.sections.slice(0, 2)) {
+      section.blocks.push({ type: "heading", level: 3, id: "", text: "Fakta" });
+    }
+    const anchors = Object.values(editorAnchors(doc)).flatMap(section => [section.title, ...section.headings]);
+    const { blocks } = buildFromDoc("Test", doc, null).detail;
+    expect(anchors).toEqual(blocks.flatMap(block => block.type === "heading" ? [block.id] : []));
+    expect(anchors).not.toContain("fakta");
+  });
+
   it("keeps repeated and numbered MediaWiki headings distinct from interface anchors", () => {
     const doc = newDoc("article", "Eksempel");
     doc.sections[0].blocks = ["Bilder", "Bilder", "Bilder 2"].map(text => ({ type: "heading", level: 2, id: "", text }));
     const { blocks } = buildFromDoc("Eksempel", doc, null).detail;
     const ids = blocks.flatMap(b => b.type === "heading" ? [b.id] : []);
+    expect(editorAnchors(doc).tekst.headings).toEqual(ids);
     expect(new Set(ids).size).toBe(3);
     expect(ids).not.toContain("bilder");
     expect(sectionAliases("article", blocks).get(ids[1])).toContain("Bilder_2");

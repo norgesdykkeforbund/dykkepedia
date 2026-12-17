@@ -79,7 +79,7 @@ export function TextEditor({
       scrollThreshold: { top: 110, right: 0, bottom: 110, left: 0 },
       attributes: {
         class: cn(
-          "tiptap prose prose-slate max-w-none focus:outline-none prose-headings:text-ink prose-p:leading-7",
+          "tiptap prose prose-slate max-w-none focus:outline-none prose-headings:scroll-mt-[calc(var(--sticky-top)+1rem)] prose-headings:text-ink prose-p:leading-7",
           variant === "section" ? "min-h-[3.25rem] px-3 py-2" : "px-2 py-1 prose-p:my-0 [&_p]:leading-6",
           className
         ),

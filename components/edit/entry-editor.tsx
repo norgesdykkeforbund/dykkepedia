@@ -34,7 +34,8 @@ import {
   groupKeys,
   levelValue,
 } from "@/components/detail/entry-layout";
-import { SectionHeading, heroFit } from "@/components/detail/parts";
+import { FactsPanel } from "@/components/detail/facts-panel";
+import { heroFit } from "@/components/detail/parts";
 import { Check, EDITABLE, LineField, NumberField, TextField, inputClass, useEdit } from "@/components/edit/edit-context";
 import { HeroEditor, SectionsEditor } from "@/components/edit/page-parts";
 import { AddressSearch } from "@/components/edit/address-search";
@@ -71,16 +72,14 @@ export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: 
       summary={summary}
       hero={<HeroEditor />}
       heroFit={draft.image ? heroFit(draft.image) : "framed"}
-      asideLabel="Posisjon og kontakt"
+      asideLabel="Posisjon, fakta og kontakt"
       top={<EntryFields kind={kind} summary={summary} />}
       aside={<PositionFields kind={kind} />}
+      facts={<FactsPanel><FactTablesEditor kind={kind} /></FactsPanel>}
       body={
-        <>
-          <section aria-label="Beskrivelse">
-            <SectionsEditor />
-          </section>
-          <FactTablesEditor kind={kind} />
-        </>
+        <section aria-label="Beskrivelse">
+          <SectionsEditor />
+        </section>
       }
     />
   );
@@ -386,24 +385,19 @@ export function FactTablesEditor({ kind }: { kind: EntryKind }) {
   };
 
   return (
-    <section aria-labelledby="fakta">
-      <SectionHeading id="fakta" className="mb-4">
-        Fakta
-      </SectionHeading>
-      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-        {groups.map((group) => (
-          <FactTableEditor
-            key={group}
-            title={FACT_GROUP_TITLE(group, kind)}
-            rows={rowsOf(group)}
-            suggestions={suggestions.filter((item) => factGroup(item.key, kind) === group)}
-            focusId={added}
-            onAdd={() => add(group)}
-          />
-        ))}
-        {showLife ? <LifeEditor /> : null}
-      </div>
-    </section>
+    <div className="grid min-w-0 grid-cols-1 gap-6">
+      {groups.map((group) => (
+        <FactTableEditor
+          key={group}
+          title={FACT_GROUP_TITLE(group, kind)}
+          rows={rowsOf(group)}
+          suggestions={suggestions.filter((item) => factGroup(item.key, kind) === group)}
+          focusId={added}
+          onAdd={() => add(group)}
+        />
+      ))}
+      {showLife ? <LifeEditor /> : null}
+    </div>
   );
 }
 

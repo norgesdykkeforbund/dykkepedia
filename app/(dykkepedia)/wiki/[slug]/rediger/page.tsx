@@ -1,3 +1,4 @@
+import { editorAnchors } from "@/lib/doc/page-doc";
 import { EditArea, type RenderArea } from "@/components/edit/edit-area";
 import { AboutView } from "@/components/detail/about-view";
 import { ProjectView } from "@/components/detail/archive-views";
@@ -46,7 +47,7 @@ export default async function EditPage({ params }: Props) {
   const titles = [...entries, ...articles].map(({ slug, title }) => ({ slug, title }));
   const { page, entry } = live;
   const edit: RenderArea = (area, content, className) => (
-    <EditArea area={area} summary={area === "facts" ? entry : undefined} className={className}>
+    <EditArea area={area} anchors={area === "text" ? editorAnchors(live.doc) : undefined} summary={area === "facts" ? entry : undefined} className={className}>
       {content}
     </EditArea>
   );

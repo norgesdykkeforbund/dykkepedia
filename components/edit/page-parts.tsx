@@ -5,7 +5,7 @@
  * sections, and the page's picture with its caption.
  */
 import { ImageOff, ImagePlus, RotateCcw } from "lucide-react";
-import { SECTION_OUTLINES } from "@/lib/doc/page-doc";
+import { SECTION_OUTLINES, type SectionAnchors } from "@/lib/doc/page-doc";
 import { imageSource } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { MediaImage } from "@/components/media-image";
@@ -21,7 +21,7 @@ const TALK_PLACEHOLDER = "Første innlegg …";
  * the page shows it. An empty section's heading is greyed: it is left out of
  * the page until something is written in it.
  */
-export function SectionsEditor({ talk = false, lead = false, className }: { talk?: boolean; lead?: boolean; className?: string }) {
+export function SectionsEditor({ talk = false, lead = false, className, anchors }: { talk?: boolean; lead?: boolean; className?: string; anchors?: Record<string, SectionAnchors> }) {
   const { bodyKind: kind, initial, registry, empty } = useEdit();
   const outline = lead ? [{ key: "lead", title: "", hint: "Innledning" }] : SECTION_OUTLINES[kind];
   return (
@@ -32,7 +32,7 @@ export function SectionsEditor({ talk = false, lead = false, className }: { talk
         return (
           <section key={section.key} aria-label={section.title || (talk ? "Diskusjon" : "Tekst")}>
             {section.title ? (
-              <h2 className={cn("mb-3 font-display text-2xl font-bold leading-tight tracking-[-0.015em]", isEmpty ? "text-muted-foreground/70" : "text-ink")}>{section.title}</h2>
+              <h2 id={anchors?.[section.key]?.title} className={cn("mb-3 scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold leading-tight tracking-[-0.015em]", isEmpty ? "text-muted-foreground/70" : "text-ink")}>{section.title}</h2>
             ) : null}
             <div className={cn(EDITABLE, "-mx-3")}>
               <TextEditor

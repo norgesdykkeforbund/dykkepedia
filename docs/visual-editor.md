@@ -32,6 +32,24 @@ and 38% on larger screens. Helleneset measures 122 px wide at 390 px
 and 220 px at 1280 px in both modes. Its facts start at 395 and 458 px
 respectively after this change.
 
+## Place facts · 2026-12-17
+
+The owner wanted the old infobox information within reach while keeping
+Rediger stationary. One facts panel holds all visible groups and marine
+life. It sits below the desktop map and folds below key facts on smaller
+screens. The slug layout shares its state across route changes. Keep the
+fields mounted when folded to preserve pending edits. Pages without
+visible rows omit the panel.
+
+Browser checks at 390 and 1280 px covered Spring, Alverstraumen,
+Herdlesundet, Arendal Undervannsklubb, Ålesund Dykkersenter and the
+empty cases Helleneset and Bounty. On Spring, follow #fakta, enter
+Rediger, type in a fact and fold and expand the panel. Check Innhold
+after activating the article editor. ProseMirror decorations track
+saved heading targets without persisting IDs. A review of 14 pages also
+found the clipped Butikker chip. All four map filters fit at the tested
+widths from 320 to 768 px.
+
 ## Checks
 
 - `bun run typecheck`, `bun run lint`, `bun run test` (`tests/edit-state.test.ts`: fact row ids are stable and unique, and the round trip is unchanged), `bun run content:check` (1287 pages, 0 differences through the save check).

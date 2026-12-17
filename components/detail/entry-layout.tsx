@@ -38,9 +38,9 @@ export function placeBreadcrumbs(kind: PageKind, summary: EntrySummary | null): 
 
 /**
  * The page: the title band (with the page's picture), then two columns on
- * wide screens (the key facts and the text on the left, the map, conditions
- * and contact on the right); one column on phones, the right column after
- * the key facts.
+ * wide screens (the key facts and the text on the left, the map, detailed
+ * facts and conditions on the right). On phones the facts follow the key
+ * information and the map follows the introduction.
  */
 export function EntryShell({
   kind,
@@ -52,8 +52,11 @@ export function EntryShell({
   hero,
   heroFit,
   top,
+  intro,
   aside,
-  asideLabel = "Kart, forhold og kontakt",
+  facts,
+  conditions,
+  asideLabel = "Kart, fakta, forhold og kontakt",
   body,
   className,
 }: {
@@ -68,7 +71,10 @@ export function EntryShell({
   /** How the picture sits in the band (`heroFit`). */
   heroFit?: HeroFit | null;
   top: ReactNode;
+  intro?: ReactNode;
   aside: ReactNode;
+  facts?: ReactNode;
+  conditions?: ReactNode;
   asideLabel?: string;
   body: ReactNode;
   className?: string;
@@ -91,13 +97,19 @@ export function EntryShell({
         {actions ? <div className={cn("mt-5 flex flex-wrap items-start gap-2", compact && heroFit === "framed" && "max-sm:[&_a]:px-1.5 max-sm:[&_button]:px-1.5")}>{actions}</div> : null}
       </TitleBand>
 
-      {/* The second row takes the sidebar's extra height, so the text starts right under the key facts. */}
+      {/* The sidebar spans both desktop rows so its height never pushes down the article.
+          On phones the same facts panel follows the key facts, before the introduction. */}
       <div className="mx-auto mt-8 grid w-full max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-x-12">
-        <div className="min-w-0 space-y-8 lg:col-start-1">{top}</div>
-        <aside className="min-w-0 space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label={asideLabel}>
-          {aside}
+        <div className="min-w-0 space-y-8 empty:hidden lg:col-start-1">{top}</div>
+        <aside className="contents min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-6" aria-label={asideLabel}>
+          {facts && <div className="min-w-0 max-lg:order-1">{facts}</div>}
+          <div className="min-w-0 space-y-6 empty:hidden max-lg:order-3 lg:order-first">{aside}</div>
+          {conditions && <div className="min-w-0 max-lg:order-4">{conditions}</div>}
         </aside>
-        <div className="min-w-0 space-y-12 lg:col-start-1">{body}</div>
+        <div className="contents min-w-0 lg:col-start-1 lg:flex lg:flex-col lg:gap-8">
+          {intro && <div className="min-w-0 space-y-8 empty:hidden max-lg:order-2">{intro}</div>}
+          <div className="min-w-0 space-y-12 max-lg:order-5">{body}</div>
+        </div>
       </div>
     </article>
   );

@@ -428,16 +428,36 @@ export function buildFromDoc(slug: string, doc: PageDoc, updatedAt: string | nul
 // of the same name. The contents menu links to the unique author heading.
 export const PAGE_ANCHORS = ["innhold", "bilder", "kommentarer", "kontakt", "fakta"];
 
-function assignHeadingIds(blocks: Block[]) {
+function headingIds() {
   const used = new Set(PAGE_ANCHORS);
-  for (const block of blocks) {
-    if (block.type !== "heading") continue;
-    const base = slugifyHeading(block.text);
+  return (text: string) => {
+    const base = slugifyHeading(text);
     let id = base;
     for (let n = 2; used.has(id); n++) id = base + "-" + n;
     used.add(id);
-    block.id = id;
+    return id;
+  };
+}
+
+function assignHeadingIds(blocks: Block[]) {
+  const next = headingIds();
+  for (const block of blocks) if (block.type === "heading") block.id = next(block.text);
+}
+
+export type SectionAnchors = { title?: string; headings: string[] };
+
+/** Allocate the reader's anchors across the separate Tiptap fields. */
+export function editorAnchors(doc: PageDoc) {
+  const next = headingIds();
+  const anchors: Record<string, SectionAnchors> = {};
+  for (const def of SECTION_OUTLINES[bodyKind(doc)]) {
+    const section = doc.sections.find(item => item.key === def.key);
+    if (!section?.blocks.length) continue;
+    const title = def.title ? next(def.title) : undefined;
+    const headings = section.blocks.flatMap(block => block.type === "heading" ? [next(block.text)] : []);
+    anchors[def.key] = { title, headings };
   }
+  return anchors;
 }
 
 /** Gas tags follow the gas fields, so ticking Nitrox in the form is enough. */

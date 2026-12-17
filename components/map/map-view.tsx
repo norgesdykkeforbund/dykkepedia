@@ -217,7 +217,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
 
         {/* Mobile chips and filters (the search is in the site header) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-start gap-2 p-3 lg:hidden">
-          <KindChips filters={filters} onChange={setFilters} className="pointer-events-auto min-w-0 flex-1 [&>button]:shadow-sm" />
+          <KindChips filters={filters} onChange={setFilters} className="pointer-events-auto min-w-0 flex-1 flex-wrap overflow-visible [&>button]:shadow-sm max-[460px]:gap-1 max-[460px]:[&>button]:gap-1 max-[460px]:[&>button]:px-1.5 max-[460px]:[&>button]:text-xs max-[460px]:[&>button>span]:size-1.5 max-[375px]:grid max-[375px]:grid-cols-2" />
           <button
             type="button"
             onClick={() => setSheetOpen(true)}

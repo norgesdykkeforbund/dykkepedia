@@ -1,8 +1,11 @@
 "use client";
 
+import { Plugin } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { Pencil } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import type { SectionAnchors } from "@/lib/doc/page-doc";
 import type { EntrySummary } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 import { useEdit } from "./edit-context";
@@ -22,9 +25,35 @@ const labels = {
 export type Area = keyof typeof labels;
 export type RenderArea = (area: Area, content?: ReactNode, className?: string) => ReactNode;
 
+// The contents menu describes the saved version. Follow its heading nodes
+// through edits without writing DOM IDs into the document or clipboard.
+function headingAnchors(ids: string[]) {
+  return new Plugin<DecorationSet>({
+    state: {
+      init(_, state) {
+        const marks: Decoration[] = [];
+        state.doc.forEach((node, pos) => {
+          if (node.type.name !== "heading") return;
+          const id = ids[marks.length];
+          if (id) marks.push(Decoration.node(pos, pos + node.nodeSize, { id }));
+        });
+        return DecorationSet.create(state.doc, marks);
+      },
+      apply: (tr, marks) => marks.map(tr.mapping, tr.doc),
+    },
+    props: { decorations(state) { return this.getState(state); } },
+  });
+}
+
 // Keep the reader's server-rendered content until the field is activated.
 // Editors stay mounted after opening so subsequent edits retain undo history.
-export function EditArea({ area, children, summary, className }: { area: Area; children?: ReactNode; summary?: EntrySummary | null; className?: string }) {
+export function EditArea({ area, children, summary, className, anchors }: {
+  area: Area;
+  children?: ReactNode;
+  summary?: EntrySummary | null;
+  className?: string;
+  anchors?: Record<string, SectionAnchors>;
+}) {
   const { kind, editorFor } = useEdit();
   const [active, setActive] = useState(!children && (area === "text" || area === "talk"));
   const region = useRef<HTMLDivElement>(null);
@@ -40,6 +69,11 @@ export function EditArea({ area, children, summary, className }: { area: Area; c
     flushSync(() => setActive(true));
     const fields = region.current?.querySelectorAll<HTMLElement>(".ProseMirror");
     if (!fields?.length) return;
+    if (anchors) {
+      for (const [key, section] of Object.entries(anchors)) {
+        if (section.headings.length) editorFor("section:" + key)?.registerPlugin(headingAnchors(section.headings));
+      }
+    }
     const field = Array.from(fields).find((el) => event.detail && el.getBoundingClientRect().bottom >= event.clientY) ?? fields[0];
     const editor = editorFor(field.dataset.editField ?? "");
     if (!editor) return;
@@ -75,7 +109,7 @@ export function EditArea({ area, children, summary, className }: { area: Area; c
       )}
       {text && (
         <div hidden={!active}>
-          <SectionsEditor talk={area === "talk"} lead={area === "lead"} />
+          <SectionsEditor anchors={active ? anchors : undefined} talk={area === "talk"} lead={area === "lead"} />
         </div>
       )}
       {active && area === "image" && <HeroEditor />}

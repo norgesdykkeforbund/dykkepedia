@@ -1,3 +1,4 @@
+import { FactsPanel } from "@/components/detail/facts-panel";
 import type { RenderArea } from "@/components/edit/edit-area";
 import { getImportedDoc } from "@/lib/content/load";
 import { ContentsMenu, contentsHeadings } from "@/components/detail/contents";
@@ -5,7 +6,7 @@ import { Check, Globe, History, LayoutPanelTop, Mail, Map as MapIcon, MapPinOff,
 import Link from "@/components/hover-prefetch-link";
 import { clubHref, clubSiteOfClub } from "@/lib/club-sites";
 import { CMAS_LEVELS } from "@/lib/cmas";
-import type { EntryDetail, EntrySummary, ImageInfo } from "@/lib/content/types";
+import type { EntryDetail, EntrySummary, Fact, ImageInfo } from "@/lib/content/types";
 import { pictureKey } from "@/lib/media-url";
 import type { TimelinePicture } from "@/lib/checkins/timeline";
 import type { Block } from "@/lib/doc/model";
@@ -21,6 +22,7 @@ import {
   Coordinates,
   EntryShell,
   FACT_GROUP_TITLE,
+  type FactGroup,
   FactCell,
   GAS_HOURS_CLASS,
   GAS_TAGS,
@@ -96,6 +98,8 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const changed = new Map((changes ?? []).map((change) => [change.key, change]));
   const tagChange = changed.get("tags");
+  const groups = groupFacts(page.facts, page.kind);
+  const hasFacts = page.life.length > 0 || Object.values(groups).some(rows => rows.length > 0);
 
   return (
     <EntryShell
@@ -136,6 +140,10 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               </ul>
             ) : null}
           </>)}
+        </>
+      }
+      intro={
+        <>
           {headings.length >= 3 ? <ContentsMenu headings={headings} className={page.freeBody ? "sm:[&_ol]:columns-2" : undefined} /> : null}
           {lead.length > 0 ? field("lead", <WikiContent blocks={lead} className="place-intro" />)
             : edit && page.freeBody && page.blocks.findIndex(block => block.type === "heading") > 0 ? edit("lead") : null}
@@ -158,11 +166,18 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
                 </p>
               </div>
             )}
-            {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody && !authorAnchors.has("Værvarsel") ? "Værvarsel" : undefined} /> : null}
             {page.contact ? <ContactBlock page={page} /> : null}
           </>)}
         </>
       }
+      facts={hasFacts ? (
+        <FactsPanel>
+          {field("tables", <FactSections page={page} groups={groups} lifeChange={changed.get("life")} />)}
+        </FactsPanel>
+      ) : null}
+      conditions={isDive && hasPosition && !preview ? (
+        <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody && !authorAnchors.has("Værvarsel") ? "Værvarsel" : undefined} />
+      ) : null}
       body={
         <>
           {field("text", body.length > 0 ? (
@@ -176,7 +191,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
             </section>
           ) : null)}
 
-          {field("tables", page.facts.length || page.life.length ? <FactSections page={page} lifeChange={changed.get("life")} /> : null)}
+          {edit && !hasFacts && edit("tables")}
           {edit && !page.image && edit("image")}
 
           {preview || edit ? null : <Comments slug={page.slug} checkins={isDive} pictures={pictures} />}
@@ -227,38 +242,32 @@ function DiveFacts({ page, summary, changed }: { page: EntryDetail; summary: Ent
   );
 }
 
-function FactSections({ page, lifeChange }: { page: EntryDetail; lifeChange?: FieldChange }) {
-  const groups = groupFacts(page.facts, page.kind);
-  const { vessel, loss, dive, rest } = groups;
-
-  if (vessel.length + loss.length + dive.length + rest.length === 0 && page.life.length === 0) return null;
-
+function FactSections({ page, groups, lifeChange }: {
+  page: EntryDetail;
+  groups: Record<FactGroup, Fact[]>;
+  lifeChange?: FieldChange;
+}) {
   return (
-    <section aria-labelledby="fakta">
-      <SectionHeading id="fakta" className="mb-4">
-        Fakta
-      </SectionHeading>
-      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-        {(["vessel", "loss", "dive", "rest"] as const).map((group) => (
-          <FactTable key={group} title={FACT_GROUP_TITLE(group, page.kind)} rows={groups[group]} />
-        ))}
-        {page.life.length > 0 ? (
-          <section>
-            <h3 className="text-sm font-semibold text-ink">Liv</h3>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {page.life.map((name) => {
-                const mark = lifeChange?.added?.includes(name) ? "ins" : lifeChange?.removed?.includes(name) ? "del" : undefined;
-                return (
-                  <li key={name} className={cn("inline-flex h-7 items-center rounded-full bg-muted px-3 text-sm", mark && `diff-${mark}`)}>
-                    {name}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-      </div>
-    </section>
+    <div className="grid min-w-0 grid-cols-1 gap-6">
+      {(["vessel", "loss", "dive", "rest"] as const).map((group) => (
+        <FactTable key={group} title={FACT_GROUP_TITLE(group, page.kind)} rows={groups[group]} />
+      ))}
+      {page.life.length > 0 ? (
+        <section>
+          <h3 className="text-sm font-semibold text-ink">Liv</h3>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {page.life.map((name) => {
+              const mark = lifeChange?.added?.includes(name) ? "ins" : lifeChange?.removed?.includes(name) ? "del" : undefined;
+              return (
+                <li key={name} className={cn("inline-flex h-7 items-center rounded-full bg-muted px-3 text-sm", mark && `diff-${mark}`)}>
+                  {name}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+    </div>
   );
 }
 

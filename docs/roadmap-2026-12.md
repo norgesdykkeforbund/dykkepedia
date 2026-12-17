@@ -12,6 +12,8 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
 - [x] Replace the Spring pilot with ordered imports and generic section links. Verify the saved revisions of Spring, Plura, SUB-BSI and Helleneset without overwriting them.
 - [x] Allow admin edits of /om and the four linked project pages. Verify authorization, uploads, history, stale edits and restore.
+- [x] Move detailed facts to the sidebar on desktop and below key facts on phones. Preserve the open state and position through Rediger and verify on wrecks, dive sites, clubs and shops.
+- [x] Check prominent pages at phone and desktop widths. Keep the mobile facts arrow clear of feedback, all map categories visible and contents links usable during text edits.
 - [x] Enlarge framed main pictures on imported places. Check the full image and matching read and edit geometry at phone and desktop sizes.
 - [x] Keep the title, hero, facts and first text stationary on Rediger at desktop and phone widths. Verify field activation, typing, save dialog and cancel. See [visual editor](visual-editor.md).
 - [x] Shorten the feedback, editor, address and empty-state copy.
