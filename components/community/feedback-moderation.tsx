@@ -7,19 +7,17 @@ import { cn } from "@/lib/utils";
 
 type Feedback = { id: number; body: string; email: string | null; page: string | null; createdAt: string; handled: boolean };
 
-/** Where `Moderation` keeps the owner's key for this tab. */
-const KEY = "dk_moderation";
 const API = "/api/moderering/tilbakemelding";
 const when = new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" });
 
-/** For the owner, once the key is accepted: feedback from «Gi tilbakemelding», newest first, each marked handled or not. */
+/** For administrators: feedback from «Gi tilbakemelding», newest first, each marked handled or not. */
 export function FeedbackModeration() {
   const [items, setItems] = useState<Feedback[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
-    fetch(API, { headers: { "x-moderation-token": sessionStorage.getItem(KEY) ?? "" } })
+    fetch(API)
       .then(async (response) => {
         const data = (await response.json().catch(() => ({}))) as { feedback?: Feedback[]; error?: string };
         if (!live) return;
@@ -35,7 +33,7 @@ export function FeedbackModeration() {
   const toggle = async (item: Feedback) => {
     const response = await fetch(API, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-moderation-token": sessionStorage.getItem(KEY) ?? "" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: item.id, handled: !item.handled }),
     });
     if (response.ok) setItems((current) => (current ?? []).map((other) => (other.id === item.id ? { ...other, handled: !item.handled } : other)));
@@ -47,7 +45,7 @@ export function FeedbackModeration() {
       <h2 id="tilbakemeldinger" className="font-display text-2xl font-bold tracking-tight text-ink">
         Tilbakemeldinger
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Fra «Gi tilbakemelding». Bare du ser dem.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Bare administratorer kan lese meldingene.</p>
       {items === null ? (
         error ? null : <p className="mt-4 text-sm text-muted-foreground">Henter tilbakemeldinger …</p>
       ) : items.length === 0 ? (

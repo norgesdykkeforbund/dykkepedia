@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/hover-prefetch-link";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FeedbackModeration } from "@/components/community/feedback-moderation";
 import type { ModeratedComment } from "@/lib/community";
 import type { ModeratedPhoto } from "@/lib/checkins/store";
@@ -9,43 +9,34 @@ import type { ModeratedPagePicture } from "@/lib/page-pictures";
 import { cn } from "@/lib/utils";
 import { CheckinSummary } from "@/components/community/checkin-fields";
 
-const KEY = "dk_moderation";
+import { ClaimReview } from "@/components/accounts/claim-review";
 const when = new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" });
 
-/**
- * For the owner: the newest comments, each of which can be hidden or shown
- * again, and each check-in photo on its own. The key is kept for this tab only.
- */
 export function Moderation() {
-  const id = useId();
-  const [token, setToken] = useState("");
   const [comments, setComments] = useState<ModeratedComment[] | null>(null);
   const [pictures, setPictures] = useState<ModeratedPagePicture[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async (key: string) => {
+  const load = async () => {
     setError(null);
-    const response = await fetch("/api/moderering", { headers: { "x-moderation-token": key } });
+    const response = await fetch("/api/moderering");
     const data = (await response.json().catch(() => ({}))) as { comments?: ModeratedComment[]; pictures?: ModeratedPagePicture[]; error?: string };
     if (!response.ok || !data.comments) {
-      sessionStorage.removeItem(KEY);
       setComments(null);
       return setError(data.error ?? "Kunne ikke hente kommentarene.");
     }
-    sessionStorage.setItem(KEY, key);
     setComments(data.comments);
     setPictures(data.pictures ?? []);
   };
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(KEY);
-    if (saved) void load(saved);
+    void load();
   }, []);
 
   const send = async (body: { id: number } | { photo: number } | { pagePicture: number }, hidden: boolean) => {
     const response = await fetch("/api/moderering", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-moderation-token": sessionStorage.getItem(KEY) ?? "" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ ...body, hidden }),
     });
     if (!response.ok) setError(((await response.json().catch(() => ({}))) as { error?: string }).error ?? "Kunne ikke endre.");
@@ -70,29 +61,12 @@ export function Moderation() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Moderering</h1>
+      <ClaimReview />
       {comments !== null ? <FeedbackModeration /> : null}
       {comments !== null ? <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Kommentarer</h2> : null}
       <p className="mt-2 text-sm text-muted-foreground">De nyeste kommentarene. Skjulte kommentarer og bilder vises ikke på sidene, men kan vises igjen.</p>
 
-      {comments === null ? (
-        <form
-          className="mt-6 flex flex-wrap items-end gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void load(token);
-          }}
-        >
-          <div className="grid min-w-0 flex-1 gap-1">
-            <label htmlFor={id} className="text-sm font-semibold text-ink">
-              Nøkkel
-            </label>
-            <input id={id} type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="current-password" className="h-10 rounded-lg border border-border bg-card px-3 text-sm focus:border-ring focus:outline-none" />
-          </div>
-          <button type="submit" className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
-            Åpne
-          </button>
-        </form>
-      ) : comments.length === 0 ? (
+      {comments === null ? null : comments.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">Ingen kommentarer ennå.</p>
       ) : (
         <ol className="mt-6 divide-y divide-border border-y border-border">
@@ -165,7 +139,7 @@ function PagePictures({ pictures, onToggle }: { pictures: ModeratedPagePicture[]
 
 type CardPhoto = Pick<ModeratedPhoto, "id" | "smallWidth" | "smallHeight" | "photographer" | "gpsKept" | "hidden">;
 
-/** One check-in photo or page picture, fetched with the key (hidden ones are not served publicly). A click shows the large copy, which visitors see enlarged. */
+/** One check-in photo or page picture, fetched with the admin session (hidden ones are not served publicly). A click shows the large copy, which visitors see enlarged. */
 function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPhoto; page?: boolean; onToggle: () => void; children?: ReactNode }) {
   const [large, setLarge] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
@@ -173,7 +147,7 @@ function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPho
     let made: string | null = null;
     let live = true;
     const query = [page ? "side=1" : null, large ? "stor=1" : null].filter(Boolean).join("&");
-    fetch(`/api/moderering/bilder/${photo.id}${query ? `?${query}` : ""}`, { headers: { "x-moderation-token": sessionStorage.getItem(KEY) ?? "" }, cache: "no-store" })
+    fetch(`/api/moderering/bilder/${photo.id}${query ? `?${query}` : ""}`, { cache: "no-store" })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
         if (!blob || !live) return;
@@ -189,7 +163,7 @@ function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPho
   return (
     <figure className={cn("w-40", large && "w-full max-w-md")}>
       <button type="button" onClick={() => setLarge(!large)} aria-label={large ? "Vis lite bilde" : "Vis stort bilde"} className={cn("block w-full overflow-hidden rounded-md bg-muted", photo.hidden && "opacity-50 grayscale")} style={{ aspectRatio: `${photo.smallWidth} / ${photo.smallHeight}` }}>
-        {/* A blob URL fetched with the key: nothing for the image resizer. */}
+        {/* A blob URL fetched with the admin session: nothing for the image resizer. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {url ? <img src={url} alt="" className="size-full object-cover" /> : null}
       </button>

@@ -1,6 +1,6 @@
 /**
  * For the owner: the newest feedback, and marking one handled or not.
- * Needs the `MODERATION_TOKEN` environment variable, sent as `x-moderation-token`.
+ * Requires an administrator session.
  *
  *   GET  /api/moderering/tilbakemelding                  → { feedback }
  *   POST /api/moderering/tilbakemelding { id, handled }  → { ok }
@@ -11,13 +11,13 @@ import { fail, readJson, sameOrigin } from "@/lib/guards";
 import { moderatorRefusal } from "@/lib/moderation";
 
 export async function GET(request: NextRequest) {
-  const refused = moderatorRefusal(request);
+  const refused = await moderatorRefusal(request);
   if (refused) return refused;
   return NextResponse.json({ feedback: await recentFeedback() }, { headers: { "cache-control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest) {
-  const refused = sameOrigin(request) ?? moderatorRefusal(request);
+  const refused = sameOrigin(request) ?? await moderatorRefusal(request);
   if (refused) return refused;
   const body = await readJson<{ id?: unknown; handled?: unknown }>(request, 1000);
   const id = Number(body?.id);

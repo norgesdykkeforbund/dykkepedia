@@ -1,7 +1,7 @@
 /**
  * For the owner: the newest comments with their check-ins, the newest
  * pictures uploaded into pages, and hiding or showing a comment, a single
- * photo or a page picture. Needs the owner's key (lib/moderation.ts).
+ * photo or a page picture. Requires an administrator session (lib/moderation.ts).
  *
  *   GET  /api/moderering                          → { comments, pictures }
  *   POST /api/moderering { id, hidden }           → { ok }   a comment (its photos go with it)
@@ -17,14 +17,14 @@ import { recentPagePictures, setPagePictureHidden } from "@/lib/page-pictures";
 import { revalidatePage } from "@/lib/page-saves";
 
 export async function GET(request: NextRequest) {
-  const refused = moderatorRefusal(request);
+  const refused = await moderatorRefusal(request);
   if (refused) return refused;
   const [comments, pictures] = await Promise.all([recentComments(), recentPagePictures()]);
   return NextResponse.json({ comments, pictures }, { headers: { "cache-control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest) {
-  const refused = sameOrigin(request) ?? moderatorRefusal(request);
+  const refused = sameOrigin(request) ?? await moderatorRefusal(request);
   if (refused) return refused;
   const body = await readJson<{ id?: unknown; photo?: unknown; pagePicture?: unknown; hidden?: unknown }>(request, 1000);
   if (typeof body?.hidden !== "boolean") return fail(400, "Ugyldig forespørsel.");

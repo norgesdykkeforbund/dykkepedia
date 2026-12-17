@@ -1,5 +1,5 @@
 /**
- * Votes and comments on places. There are no accounts: a visitor is a
+ * Votes and comments on places. For voting and deleting comments a visitor is a
  * random id in a cookie (lib/guards.ts). One vote per visitor and place,
  * up (+1) or down (−1), which can be changed or taken back. Comments are
  * plain text; the writer can delete their own, and the owner can hide any

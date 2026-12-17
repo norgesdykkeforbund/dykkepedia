@@ -63,8 +63,9 @@ No environment variables are needed. Without them the site reads its pages
 from `content/`, and keeps everything visitors write (edits, votes, comments,
 check-ins, feedback) in `data/edits.sqlite`, created on first use. The
 variables, all optional locally, are listed with their meaning in
-[`.env.example`](.env.example); copy it to `.env.local` to set them. To use
-`/moderering` locally, set `MODERATION_TOKEN` to at least 16 characters.
+[`.env.example`](.env.example); copy it to `.env.local` to set them. See
+[accounts and roles](docs/accounts.md) to try passkeys, local recovery mail
+and admin access to `/moderering`. Anonymous editing remains available.
 
 Picture bytes are not in the repository (see "Data"). To have them, download
 the public data dump and put it where the site looks for pictures:

@@ -11,7 +11,8 @@ The earlier batch approval does not lift this hold.
 - [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
 - [ ] Review the Spring preview before expanding. Reconcile the saved gallery order before release. Test the same migration against other edited pages without overwriting their versions.
 - [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
-- [ ] Before release, support optional accounts, sign-in, recovery and verified claims to historical profiles. Keep anonymous editing available and preserve attribution for unclaimed names. Sign-in method pending.
+- [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
+- [ ] Before release, check real devices and SMTP delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 
 ## Earlier batch · 2026-12-05

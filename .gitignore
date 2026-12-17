@@ -72,3 +72,6 @@ data/backups/
 
 # The public data dump (scripts/data/public-dump.ts): published on the releases data-<date>, not in git.
 data/public/
+
+# Private development-only account verification mail
+data/local-mail/

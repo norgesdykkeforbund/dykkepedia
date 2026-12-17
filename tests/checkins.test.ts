@@ -14,7 +14,7 @@ import { exifBlock, metadataIn, readJpeg, writeJpeg } from "@/lib/upload/jpeg";
 // lib/db.ts reads its address when first imported, which happens in beforeAll.
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dk-checkins-"));
 process.env.EDITS_DATABASE_URL = `file:${dir}/edits.sqlite`;
-process.env.MODERATION_TOKEN = "test-token-0123456789";
+let adminCookie: string;
 
 const ORIGIN = "http://localhost:3333";
 const SITE = "Alverstraumen";
@@ -31,6 +31,7 @@ beforeAll(async () => {
   comments = await import("@/app/api/pages/[slug]/kommentarer/route");
   photos = await import("@/app/api/pages/[slug]/bilder/route");
   serve = await import("@/app/bilder/innsjekk/[id]/[file]/route");
+  adminCookie = await (await import("./support/session")).testSession("admin");
   moderation = await import("@/app/api/moderering/route");
   store = await import("@/lib/checkins/store");
 });
@@ -147,7 +148,7 @@ describe("check-ins", () => {
   it("stops serving a photo once it is hidden, ETag or not, and shows it again", async () => {
     const hide = (hidden: boolean) =>
       moderation.POST(
-        request("/api/moderering", { method: "POST", body: JSON.stringify({ photo: photoId, hidden }), headers: { "content-type": "application/json", "x-moderation-token": "test-token-0123456789" } })
+        request("/api/moderering", { method: "POST", body: JSON.stringify({ photo: photoId, hidden }), headers: { "content-type": "application/json", cookie: adminCookie } })
       );
     const etag = (await getPhoto(photoId, "liten.jpg")).headers.get("etag")!;
     expect((await hide(true)).status).toBe(200);
@@ -166,7 +167,7 @@ describe("check-ins", () => {
   it("stops serving the photos of a hidden comment", async () => {
     const hideComment = (hidden: boolean) =>
       moderation.POST(
-        request("/api/moderering", { method: "POST", body: JSON.stringify({ id: commentId, hidden }), headers: { "content-type": "application/json", "x-moderation-token": "test-token-0123456789" } })
+        request("/api/moderering", { method: "POST", body: JSON.stringify({ id: commentId, hidden }), headers: { "content-type": "application/json", cookie: adminCookie } })
       );
     await hideComment(true);
     expect((await getPhoto(photoId, "stor.jpg")).status).toBe(404);
@@ -180,7 +181,7 @@ describe("check-ins", () => {
     const listed = async () => ((await (await comments.GET(request(`/api/pages/${SITE}/kommentarer`), params({ slug: SITE }))).json()) as { comments: Array<{ id: number }> }).comments.map((comment) => comment.id);
     expect(await listed()).toContain(posted);
     await moderation.POST(
-      request("/api/moderering", { method: "POST", body: JSON.stringify({ photo: id, hidden: true }), headers: { "content-type": "application/json", "x-moderation-token": "test-token-0123456789" } })
+      request("/api/moderering", { method: "POST", body: JSON.stringify({ photo: id, hidden: true }), headers: { "content-type": "application/json", cookie: adminCookie } })
     );
     expect(await listed()).not.toContain(posted);
   });

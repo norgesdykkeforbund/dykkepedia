@@ -1,7 +1,6 @@
 /**
  * Guards for the routes anyone can write through (page saves, votes,
- * comments). There are no accounts; these only stop accidents and the
- * crudest abuse: requests from other sites, oversized bodies, a honeypot
+ * comments). These only stop accidents and the crudest abuse: requests from other sites, oversized bodies, a honeypot
  * field and a per-address rate limit. The limit lives in the server
  * process, so several instances each keep their own.
  */
@@ -13,7 +12,7 @@ export const fail = (status: number, error: string, extra: Record<string, unknow
 export function sameOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host) return fail(403, "Endringer må sendes fra nettstedet.");
+  if (!origin || !host || !URL.canParse(origin) || new URL(origin).host !== host) return fail(403, "Endringer må sendes fra nettstedet.");
   return null;
 }
 

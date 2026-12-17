@@ -181,6 +181,7 @@ export async function saveRevision(input: {
   doc: PageDoc;
   comment: string | null;
   parentId: number | null;
+  author?: string;
   create?: boolean;
   /** Filled in before saving, e.g. the county of a new position. */
   prepare?: (built: BuiltPage) => Promise<BuiltPage>;
@@ -212,6 +213,7 @@ export async function saveRevision(input: {
       ],
     });
     const id = Number(inserted.lastInsertRowid);
+    if (input.author) await tx.execute({ sql: "insert into revision_authors values(?,?)", args: [id, input.author] });
     // Pictures uploaded into the page are kept from now on (PicturesNotFound if one is gone).
     await claimPictures(tx, id, input.slug, input.doc);
     await tx.commit();

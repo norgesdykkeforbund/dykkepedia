@@ -1,0 +1,72 @@
+# Accounts and historical attribution
+
+Keep reading and editing open. A signed-in editor can publish under a public
+name or choose «Lagre anonymt». Vote and comment ownership still uses the
+visitor cookie. A profile lists its 100 most recent attributed revisions.
+
+## Local checks
+
+Use the same local SQLite file for the server and the role command. Open
+[the account page](http://localhost:3000/konto) on the port printed by Next.
+Local passkeys belong to localhost. They cannot sign in to dykkepedia.com.
+
+```sh
+EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
+```
+
+1. Register a new name. Add another passkey on a separate device. Sign out,
+   sign back in, revoke the other key and check its session stops working.
+2. Verify an optional recovery address. Development writes each message to
+   a private file in `data/local-mail/`. Read the newest file for that address.
+   Request a recovery code from «Mistet passnøkkelen?». Register a replacement
+   and check that all previous sessions and keys have stopped working.
+3. Save signed and anonymous edits. Check history, recent changes and the
+   public profile. Only signed revisions should link to the profile.
+4. From an archived profile select «Er dette profilen din?». Apply from the
+   new account. Test approval and revocation with a different admin account.
+   Check the links in both directions. Neither evidence nor email is public.
+
+## Granting local access
+
+Use the account UUID shown at the bottom of «Min konto». Confirm the person's
+identity and UUID directly before granting access. This command only accepts
+a local database. Replace ACCOUNT_UUID and use the server's actual file.
+
+```sh
+EDITS_DATABASE_URL=file:data/edits.sqlite bun scripts/accounts/role.ts ACCOUNT_UUID admin
+```
+
+Use `member` to demote. Both changes end existing sessions and invalidate
+pending recovery codes. Sign in again to reach «Moderering» from «Min konto».
+No browser action grants roles. Never promote a user based on registration
+order, a display name or a profile claim.
+
+## Decisions and evidence · 2026-12-17
+
+- The owner chose optional passkey sign-in and optional verified recovery
+  email. Require user verification, a discoverable key and a single-use
+  five-minute challenge. Store public keys and session digests. Sessions last
+  14 days. Key and recovery settings require a login within ten minutes.
+  Email codes expire after 15 minutes. Admins require passkeys for recovery
+  as well, so provision a spare before relying on an admin account.
+- [The archive review](wiki-compatibility.md) found no verified recovery
+  contacts and a break in account continuity in 2023. Reserve public profile
+  names. Approval adds reversible links and leaves all original credit intact.
+  Check the reference through a previously established independent channel.
+  A signed-in edit containing the reference can show current MediaWiki access.
+  Verify earlier attribution separately. Decline uncertain claims, never ask
+  for passwords or ID documents, and revoke disputed links while reviewing.
+  Reviewers cannot decide their own claims. Decisions and evidence are private.
+- Chromium virtual authenticators exercised the local flows on a separate
+  database. Run `bun run test tests/accounts.test.ts` for origin, role,
+  replay, attribution and claim checks.
+
+## Release checks
+
+Keep staging accounts isolated. Use HTTPS on the canonical dykkepedia.com
+origin and redirect www before enrollment. Configure the private SMTP settings
+in [.env.example](../.env.example). Check delivery, real device recovery,
+cross-device login and a spare admin passkey. Establish production admin
+grants with verified operators before retiring the previous moderation setup.
+Review abuse limits across server instances, private evidence retention,
+account privacy notices and backups. Keep account tables out of public dumps.

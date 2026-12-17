@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleView } from "@/components/detail/article-view";
+import { PublicProfile } from "@/components/accounts/public-profile";
 import { ProfileView, ProjectView } from "@/components/detail/archive-views";
 import { EntryView } from "@/components/detail/entry-view";
 import { TalkView } from "@/components/detail/talk-view";
@@ -49,7 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const archived = archivedView(slug);
   if (archived && "profile" in archived) return { title: getPerson(archived.profile)?.name, robots: { index: false } };
   if (archived && "project" in archived) return { title: getProjectPage(archived.project)?.doc.title, alternates: { canonical: wikiHref(archived.project) } };
-  if (splitNamespace(slug) && splitNamespace(slug)?.ns !== "talk") return {};
+  const ns = splitNamespace(slug);
+  if (ns?.ns === "profile") return { title: ns.rest.replaceAll("_", " "), robots: { index: false } };
+  if (ns && ns.ns !== "talk") return {};
   const live = await getLivePage(slug);
   if (!live || "redirect" in live) return {};
   const { page } = live;
@@ -94,7 +97,9 @@ export default async function WikiPage({ params }: Props) {
       </>
     );
   }
-  if (splitNamespace(slug) && splitNamespace(slug)?.ns !== "talk") notFound();
+  const ns = splitNamespace(slug);
+  if (ns?.ns === "profile") return <><PublicProfile name={ns.rest} /><Footer /></>;
+  if (ns && ns.ns !== "talk") notFound();
 
   const live = await getLivePage(slug);
   if (!live) notFound();

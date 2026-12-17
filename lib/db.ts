@@ -11,6 +11,7 @@
  * and a write from each would lock a local SQLite file.
  */
 import { createClient, type Client } from "@libsql/client";
+import { accountTables } from "@/lib/accounts/schema";
 
 const editsUrl = process.env.EDITS_DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite";
 
@@ -18,6 +19,7 @@ const editsUrl = process.env.EDITS_DATABASE_URL ?? process.env.TURSO_DATABASE_UR
 export const writingAvailable = !(process.env.VERCEL && editsUrl.startsWith("file:"));
 
 const TABLES: Record<string, string[]> = {
+  ...accountTables,
   revisions: [
     `create table if not exists revisions (
       id integer primary key autoincrement,

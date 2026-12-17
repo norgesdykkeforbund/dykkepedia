@@ -2,7 +2,7 @@ import { HoverPrefetchLink } from "@/components/hover-prefetch-link";
 import { cn } from "@/lib/utils";
 import { type Person, wikiHref } from "@/lib/version";
 
-/** Who made a version: a link to their profile, or «anonym» (the site has no accounts; IP addresses are never shown). */
+/** Who made a version: a link to their profile, or «anonym» (IP addresses are never shown). */
 export function Who({ by, className }: { by: Person | null; className?: string }) {
   if (!by) return <span className={cn("text-muted-foreground", className)}>anonym</span>;
   return (

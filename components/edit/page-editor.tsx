@@ -197,6 +197,8 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
     return null;
   })();
 
+  const [authorName, setAuthorName] = useState("");
+  const [anonymous, setAnonymous] = useState(false);
   const save = async () => {
     if (problem) return setStatus({ kind: "error", message: problem });
     setStatus({ kind: "busy" });
@@ -204,7 +206,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ doc: assemble(draft), comment, parent: parentId, ...(creating ? { kind: doc.kind, title: doc.title } : {}), website: trap }),
+        body: JSON.stringify({ doc: assemble(draft), comment, anonymous: anonymous || !authorName, parent: parentId, ...(creating ? { kind: doc.kind, title: doc.title } : {}), website: trap }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; id?: number; slug?: string };
       if (response.status === 409 && !creating) return setStatus({ kind: "stale", message: data.error ?? "Siden er endret etter at du begynte å redigere." });
@@ -224,6 +226,9 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const openPanel = useCallback(() => {
     setStatus((current) => (current.kind === "error" ? { kind: "idle" } : current));
     setPanelOpen(true);
+    setAuthorName("");
+    void fetch("/api/konto?status", { cache: "no-store" })
+      .then(response => response.json()).then(data => setAuthorName(data.name ?? "")).catch(() => {});
   }, []);
 
   // ⌘S / Ctrl+S opens the save step.
@@ -310,6 +315,10 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
                   if (event.key === "Escape") setPanelOpen(false);
                 }}
               >
+                {authorName && <label className="mb-2 flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} />
+                  Lagre anonymt <span className="text-muted-foreground">Innlogget som {authorName}</span>
+                </label>}
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="min-w-0 flex-1 basis-64">
                     <label htmlFor={ids.comment} className="block text-xs font-semibold text-ink">

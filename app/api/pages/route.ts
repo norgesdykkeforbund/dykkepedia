@@ -9,6 +9,7 @@
  * Pictures uploaded while making it (POST /api/pages/:name/sidebilder) are
  * this visitor's waiting ones; saving moves them to the page and claims them.
  */
+import { currentAccount } from "@/lib/accounts/session";
 import { NextResponse, type NextRequest } from "next/server";
 import { getArchivePicture } from "@/lib/content/load";
 import { findLiveSlug, getMediaPaths } from "@/lib/content/live";
@@ -23,7 +24,7 @@ import { withPlaceFacts } from "@/lib/place-facts";
 import { MAX_COMMENT_LENGTH, MAX_DOC_LENGTH, SlugTakenError, StaleEditError, editingAvailable, saveRevision } from "@/lib/revisions";
 import type { PageKind } from "@/lib/content/types";
 
-type Body = { kind?: unknown; title?: unknown; doc?: unknown; comment?: unknown; preview?: unknown; website?: unknown };
+type Body = { anonymous?: boolean; kind?: unknown; title?: unknown; doc?: unknown; comment?: unknown; preview?: unknown; website?: unknown };
 
 export async function POST(request: NextRequest) {
   const refused = sameOrigin(request);
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
   const comment = typeof body.comment === "string" && body.comment.trim() ? body.comment.trim().slice(0, MAX_COMMENT_LENGTH) : null;
   try {
     if (voter) await movePictures(slug, voter, uploadsInDoc(doc));
-    await saveRevision({ slug, doc, comment, parentId: null, create: true, prepare: withPlaceFacts(null) });
+    await saveRevision({ slug, doc, comment, author: body.anonymous === true ? undefined : (await currentAccount(request))?.id, parentId: null, create: true, prepare: withPlaceFacts(null) });
     revalidatePage(slug);
     return NextResponse.json({ slug });
   } catch (error) {

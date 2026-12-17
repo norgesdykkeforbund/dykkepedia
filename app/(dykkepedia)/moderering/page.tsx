@@ -1,9 +1,15 @@
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { session, sessionCookie } from "@/lib/accounts/session";
 import type { Metadata } from "next";
 import { Moderation } from "@/components/community/moderation";
 
 export const metadata: Metadata = { title: "Moderering", robots: { index: false, follow: false } };
 
-export default function ModerationPage() {
+export default async function ModerationPage() {
+  const user = await session((await cookies()).get(sessionCookie)?.value);
+  if (!user) redirect("/konto");
+  if (!user.admin) notFound();
   return (
     <main id="innhold" className="flex-1">
       <Moderation />

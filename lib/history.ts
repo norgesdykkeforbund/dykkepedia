@@ -16,6 +16,7 @@ import { getImportedDoc, pageTitle } from "@/lib/content/load";
 import { resolveInNamespace } from "@/lib/content/namespaces";
 import { db } from "@/lib/db";
 import type { PageDoc } from "@/lib/doc/page-doc";
+import { profileSlug } from "@/lib/accounts/names";
 import { revisionDoc } from "@/lib/revisions";
 import { type Person, type Version, compareHref, wikiHref } from "@/lib/version";
 
@@ -38,11 +39,14 @@ export function oldWikiHistories(): Record<string, OldHistory> {
 
 let oldVersions: Record<string, Record<string, PageDoc | null>> | null = null;
 
-type SiteRow = { id: number; comment: string | null; createdAt: string; size: number; isDoc: boolean };
+const authorColumn = "(select name from accounts a join revision_authors ra on ra.account=a.id where ra.revision=revisions.id) as author";
+const authorOf = (name: unknown) => typeof name === "string" ? { name, slug: profileSlug(name) } : null;
+
+type SiteRow = { author: string | null; id: number; comment: string | null; createdAt: string; size: number; isDoc: boolean };
 
 async function siteRows(slug: string): Promise<SiteRow[]> {
   const result = await (await db()).execute({
-    sql: "select id, comment, created_at, length(raw_text) as size, substr(raw_text, 1, 1) = '{' as is_doc from revisions where slug = ? order by id desc limit 500",
+    sql: `select ${authorColumn}, id, comment, created_at, length(raw_text) as size, substr(raw_text, 1, 1) = '{' as is_doc from revisions where slug = ? order by id desc limit 500`,
     args: [slug],
   });
   return result.rows.map((row) => ({
@@ -51,6 +55,7 @@ async function siteRows(slug: string): Promise<SiteRow[]> {
     createdAt: String(row.created_at),
     size: Number(row.size),
     isDoc: Boolean(row.is_doc),
+    author: row.author as string | null,
   }));
 }
 
@@ -73,7 +78,7 @@ export async function pageVersions(slug: string, { imported, saved }: { imported
       key: String(row.id),
       source: "site",
       at: row.createdAt,
-      by: null,
+      by: authorOf(row.author),
       comment: row.comment ?? (first ? "Siden ble opprettet" : null),
       delta,
       restore: index === 0 ? null : row.id,
@@ -156,7 +161,7 @@ export async function recentChanges(page: number, perPage: number): Promise<{ ch
   const old = allOldChanges();
   const siteCount = Number((await client.execute("select count(*) as n from revisions")).rows[0]?.n ?? 0);
   const result = await client.execute({
-    sql: `select id, slug, comment, created_at, length(raw_text) as size, substr(raw_text, 1, 1) = '{' as is_doc,
+    sql: `select ${authorColumn}, id, slug, comment, created_at, length(raw_text) as size, substr(raw_text, 1, 1) = '{' as is_doc,
             lag(id) over w as before_id, lag(length(raw_text)) over w as before_size, lag(substr(raw_text, 1, 1) = '{') over w as before_doc
           from revisions window w as (partition by slug order by id) order by id desc limit ?`,
     args: [page * perPage],
@@ -175,7 +180,7 @@ export async function recentChanges(page: number, perPage: number): Promise<{ ch
       key,
       source: "site",
       at: String(row.created_at),
-      by: null,
+      by: authorOf(row.author),
       comment: (row.comment as string | null) ?? (first && !imported ? "Siden ble opprettet" : null),
       delta,
       href: first && !imported ? `${wikiHref(slug)}/historikk?vis=${key}` : compareHref(slug, key),

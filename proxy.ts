@@ -16,13 +16,13 @@
  *   to a place in Norway, asked of the public OSRM demo server, which is
  *   meant for light use.
  *
- * The moderation API (`/api/moderering`) is let through: its own key
- * protects it (`lib/moderation.ts`), so the owner can moderate from abroad.
+ * Administrators can log in and moderate from abroad. Account routes check
+ * the country after parsing the action. Moderation requires an admin session.
  * Reading pages runs no proxy at all (`config.matcher`).
  */
 import { NextResponse, type NextRequest } from "next/server";
 
-const ALLOWED = new Set((process.env.ALLOWED_COUNTRIES ?? "NO,SJ").split(",").map((code) => code.trim().toUpperCase()));
+import { changesAllowed } from "@/lib/country";
 
 /** The pages whose only use is to change something. */
 const EDIT_PAGE = /^\/(ny|tilbakemelding|wiki\/[^/]+\/rediger)\/?$/;
@@ -38,10 +38,9 @@ function editPage(back: string) {
 }
 
 export function proxy(request: NextRequest) {
-  const country = request.headers.get("x-vercel-ip-country");
-  if (!country || ALLOWED.has(country.toUpperCase())) return NextResponse.next();
+  if (changesAllowed(request)) return NextResponse.next();
   const path = request.nextUrl.pathname;
-  if (path.startsWith("/api/moderering")) return NextResponse.next();
+  if (path === "/api/konto" || path.startsWith("/api/moderering")) return NextResponse.next();
   if (path.startsWith("/api/")) {
     if (READ_METHODS.has(request.method) && !path.startsWith("/api/travel")) return NextResponse.next();
     return NextResponse.json({ error: "Dykkepedia kan bare endres fra Norge." }, { status: 403, headers: { "cache-control": "no-store" } });

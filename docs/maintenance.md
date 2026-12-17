@@ -11,7 +11,10 @@ see the [README](../README.md#run-it-locally).
 2. Before a schema change, back up all visitor tables to `data/backups/`.
    Check [lib/db.ts](../lib/db.ts) for additions. The current tables are
    `revisions`, `votes`, `comments`, `feedback`, `checkins`, `checkin_photos`
-   and `page_pictures`. Keep backups private.
+   and `page_pictures`. Include the [account tables](../lib/accounts/schema.ts)
+   when present (`accounts`, `credentials`, `sessions`, `account_tokens`,
+   `profile_claims` and `revision_authors`). Keep backups private. Never
+   restore expired or revoked access from a backup.
 3. Run `scripts/deploy.sh` from the linked Vercel checkout. It uploads the
    committed tree as one archive, excluding `data/` and `scripts/`. Plain
    `vercel deploy` risks exhausting the daily file upload allowance.

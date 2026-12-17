@@ -8,9 +8,9 @@ page, in moderation and while creating or editing a page. Without JavaScript
 the link opens `/tilbakemelding`. Sending requires JavaScript.
 
 `POST /api/tilbakemelding` stores messages in `feedback`. Read and mark them
-handled at `/moderering` using `MODERATION_TOKEN`. There is no email notification.
+handled at `/moderering` with an [admin account](accounts.md). There is no email notification.
 The optional reply address is private. The [proxy](../proxy.ts) restricts
-submissions to Norway and allows key-protected moderation from abroad.
+submissions to Norway and allows admin moderation from abroad.
 
 ## Checks
 

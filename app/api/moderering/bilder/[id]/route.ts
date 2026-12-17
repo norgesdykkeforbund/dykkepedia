@@ -1,6 +1,6 @@
 /**
  * For the owner: a check-in photo or a page picture whether hidden or not,
- * so /moderering can show what it hides. Needs the owner's key; never cached.
+ * so /moderering can show what it hides. Requires an administrator session; never cached.
  *
  *   GET /api/moderering/bilder/:id          → the small copy of check-in photo :id
  *   GET /api/moderering/bilder/:id?stor=1   → its large copy
@@ -13,7 +13,7 @@ import { moderatorRefusal } from "@/lib/moderation";
 import { moderatorPagePicture } from "@/lib/page-pictures";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const refused = moderatorRefusal(request);
+  const refused = await moderatorRefusal(request);
   if (refused) return refused;
   const id = Number((await params).id);
   if (!Number.isInteger(id)) return fail(404, "Fant ikke bildet.");

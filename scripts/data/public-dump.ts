@@ -23,7 +23,8 @@
  *   shown with a comment, not hidden (uploads are stripped on arrival).
  * - `about`: when and from what the file was made, licences, what was left out.
  *
- * Never in it: visitor ids (the cookie that lets a visitor delete their own
+ * Never in it: account tables (including claims and recovery material),
+ * visitor ids (the cookie that lets a visitor delete their own
  * comment), feedback (`feedback`: messages to the maintainers, with e-mail
  * addresses), hidden comments and pictures, pictures still waiting for a save,
  * and the archive's import tables (`pages`, `categories`, `page_images`: the

@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: (
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dk-page-pictures-"));
 process.env.EDITS_DATABASE_URL = `file:${dir}/edits.sqlite`;
-process.env.MODERATION_TOKEN = "test-token-0123456789";
+let adminCookie: string;
 
 const ORIGIN = "http://localhost:3333";
 const SLUG = "Kongstind";
@@ -41,6 +41,7 @@ beforeAll(async () => {
   create = await import("@/app/api/pages/route");
   serve = await import("@/app/bilder/side/[id]/[file]/route");
   pages = await import("@/app/api/pages/[slug]/route");
+  adminCookie = await (await import("./support/session")).testSession("admin");
   moderation = await import("@/app/api/moderering/route");
   store = await import("@/lib/page-pictures");
   live = await import("@/lib/content/live");
@@ -105,7 +106,7 @@ const imagesIn = (blocks: Block[]): ImageRef[] => blocks.flatMap((block) => (blo
 
 async function hide(id: number, hidden: boolean) {
   return moderation.POST(
-    request("/api/moderering", { method: "POST", body: JSON.stringify({ pagePicture: id, hidden }), headers: { "content-type": "application/json", "x-moderation-token": process.env.MODERATION_TOKEN! } })
+    request("/api/moderering", { method: "POST", body: JSON.stringify({ pagePicture: id, hidden }), headers: { "content-type": "application/json", cookie: adminCookie } })
   );
 }
 

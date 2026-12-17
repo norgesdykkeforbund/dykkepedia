@@ -1,0 +1,124 @@
+import { randomUUID } from "node:crypto";
+import { changesAllowed } from "@/lib/country";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { currentAccount, cookieOptions, hash, secure, sessionCookie } from "@/lib/accounts/session";
+import { begin, consume, finish, issueToken } from "@/lib/accounts/passkeys";
+import { deliverCode } from "@/lib/accounts/mail";
+import { db } from "@/lib/db";
+import { getPerson } from "@/lib/content/archive";
+import { resolveInNamespace } from "@/lib/content/namespaces";
+import { clientAddress, fail, rateLimited, readJson, sameOrigin } from "@/lib/guards";
+
+const json = (data: object) => NextResponse.json(data, { headers: { "cache-control": "private, no-store" } });
+const ok = () => json({ ok: true });
+
+export async function GET(request: NextRequest) {
+  const user = await currentAccount(request);
+  if (request.nextUrl.searchParams.has("status")) return json({ signedIn: !!user, name: user?.name });
+  if (!user) return json({ user: null });
+  const client = await db();
+  const keys = await client.execute({
+    sql: "select id,created from credentials where account=? and revoked is null order by created",
+    args: [user.id],
+  });
+  const claim = (
+    await client.execute({ sql: "select id,slug,status from profile_claims where account=? order by created desc limit 1", args: [user.id] })
+  ).rows[0];
+  return json({
+    user: { id: user.id, name: user.name, email: user.email, admin: user.admin },
+    keys: keys.rows.map((row) => ({ ...row, current: user.credential === row.id })),
+    claim,
+  });
+}
+
+type Input = { action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
+
+export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin") ?? "";
+  const allowed = secure
+    ? origin === (process.env.ACCOUNT_ORIGIN ?? "https://dykkepedia.com") && origin.startsWith("https:")
+    : /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (!allowed || sameOrigin(request)) return fail(403, "Ugyldig nettadresse.");
+  const address = clientAddress(request);
+  if (rateLimited("accounts", address, 60, 600_000)) return fail(429, "Vent litt før du prøver igjen.");
+  const body = await readJson<Input>(request, 50_000);
+  const action = body?.action;
+  if (!changesAllowed(request) && action !== "login" && action !== "finish" && action !== "logout") {
+    return fail(403, "Dykkepedia kan bare endres fra Norge.");
+  }
+  const value = typeof body?.value === "string" ? body.value.trim() : "";
+  const user = await currentAccount(request);
+  const client = await db();
+  try {
+    if (action === "logout") {
+      await client.execute({ sql: "update sessions set expires=0 where digest=?", args: [hash(request.cookies.get(sessionCookie)?.value ?? "")] });
+      const result = ok();
+      result.cookies.set(sessionCookie, "", { ...cookieOptions, maxAge: 0 });
+      return result;
+    }
+    if (action === "login" || action === "register" || action === "add" || action === "recover") {
+      return await begin(action, user, value, new URL(origin).hostname);
+    }
+    if (action === "finish" && body?.response) return await finish(request, user, body.response, origin);
+
+    if (action === "request" || action === "email") {
+      const recovery = action === "request";
+      if (!recovery && (!user || user.admin || Date.now() - user.created > 600_000)) return fail(403, "Logg inn på nytt først.");
+      const email = value.toLowerCase();
+      if (email.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return fail(400, "Ugyldig e-postadresse.");
+      if (rateLimited("mail", address, 6, 600_000) || rateLimited("recipient", hash(email), 3, 600_000)) return ok();
+      async function send() {
+        const account = recovery
+          ? (await client.execute({ sql: "select id,generation from accounts where email=? and role='member'", args: [email] })).rows[0]
+          : user;
+        if (!account) return;
+        const payload = { id: account.id, generation: account.generation, ...(recovery ? {} : { email }) };
+        const code = await issueToken(recovery ? "recovery" : "email", payload, 900);
+        await deliverCode(email, code, recovery);
+      }
+      if (recovery && secure) {
+        // Keep the SMTP round trip and account lookup out of the public response.
+        after(() => send().catch(() => console.error("Account recovery delivery failed")));
+      } else await send();
+      return ok();
+    }
+
+    if (!user) return fail(401, "Logg inn først.");
+    if (action === "claim") {
+      const slug = resolveInNamespace("Bruker:" + value);
+      if (!slug || !getPerson(slug)) return fail(404, "Fant ikke brukeren.");
+      const evidence = typeof body?.evidence === "string" ? body.evidence.trim() : "";
+      if (evidence.length < 10 || evidence.length > 1000) return fail(400, "Beskriv tilknytningen din med 10–1000 tegn.");
+      if (rateLimited("claim", user.id, 3, 3600_000)) return fail(429, "Vent litt før du søker på nytt.");
+      const result = await client.execute({
+        sql: `insert into profile_claims(id,account,slug,evidence,created) select ?,?,?,?,?
+          where not exists(select 1 from profile_claims where slug=? and status='approved')`,
+        args: [randomUUID(), user.id, slug, evidence, Date.now(), slug],
+      });
+      return result.rowsAffected ? ok() : fail(409, "Profilen er allerede tilknyttet en konto.");
+    }
+    if (Date.now() - user.created > 600_000) return fail(403, "Logg inn på nytt først.");
+    if (action === "verify" || action === "remove-email") {
+      if (user.admin) return fail(403, "Administratorer bruker bare passnøkler.");
+      const proof = action === "verify" ? await consume<{ id: string; generation: number; email: string }>("email", value) : null;
+      if (action === "verify" && (proof?.id !== user.id || proof.generation !== user.generation)) return fail(400, "Koden er ugyldig eller utløpt.");
+      const result = await client.execute({
+        sql: "update accounts set email=?, generation=generation+1 where id=? and generation=? and role='member'",
+        args: [proof?.email ?? null, user.id, user.generation],
+      });
+      return result.rowsAffected ? ok() : fail(409, "Logg inn på nytt.");
+    }
+    if (action === "revoke" && value !== user.credential) {
+      const updated = await client.execute({
+        sql: `update credentials set revoked=? where id=? and account=? and revoked is null
+          and exists(select 1 from credentials where id=? and account=? and revoked is null)`,
+        args: [Date.now(), value, user.id, user.credential, user.id],
+      });
+      return updated.rowsAffected ? ok() : fail(409, "Kunne ikke fjerne passnøkkelen.");
+    }
+    return fail(400, "Ugyldig forespørsel.");
+  } catch (error) {
+    if (String(error).includes("UNIQUE")) return fail(409, "Allerede registrert.");
+    return fail(503, "Kunne ikke fullføre. Prøv igjen senere.");
+  }
+}

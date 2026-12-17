@@ -8,6 +8,7 @@
  * what stops abuse. Every version is kept. The document is checked and
  * rebuilt by lib/doc/validate.ts before anything is stored or shown.
  */
+import { currentAccount } from "@/lib/accounts/session";
 import { NextResponse, type NextRequest } from "next/server";
 import { getArchivePicture, getImportedDoc } from "@/lib/content/load";
 import { getLivePage, getMediaPaths } from "@/lib/content/live";
@@ -20,7 +21,7 @@ import { pageResolver, revalidatePage } from "@/lib/page-saves";
 import { withPlaceFacts } from "@/lib/place-facts";
 import { MAX_COMMENT_LENGTH, MAX_DOC_LENGTH, StaleEditError, editingAvailable, revisionDoc, saveRevision } from "@/lib/revisions";
 
-type Body = { doc?: unknown; comment?: unknown; parent?: unknown; preview?: unknown; restore?: unknown; website?: unknown };
+type Body = { anonymous?: boolean; doc?: unknown; comment?: unknown; parent?: unknown; preview?: unknown; restore?: unknown; website?: unknown };
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const refused = sameOrigin(request);
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   try {
-    const { id } = await saveRevision({ slug, doc, comment, parentId: parent, prepare: withPlaceFacts(live.entry) });
+    const { id } = await saveRevision({ slug, doc, comment, author: body.anonymous === true ? undefined : (await currentAccount(request))?.id, parentId: parent, prepare: withPlaceFacts(live.entry) });
     revalidatePage(slug);
     return NextResponse.json({ id });
   } catch (error) {
