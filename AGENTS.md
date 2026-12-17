@@ -7,7 +7,6 @@ Dykkepedia v2 continues the Norwegian diving wiki started in 2008. See the
 
 - Start with the [roadmap](docs/roadmap-2026-12.md). Group questions at the
   start of a batch. Work through independent steps without waiting for a reply.
-  Include the next action in progress updates.
 - Ask before deleting files, tables, rows or backups, force-pushing, merging
   any branch (including a worktree branch), or making a costly decision the
   owner hasn't settled. Ask before changing anything outside this repository
@@ -16,7 +15,9 @@ Dykkepedia v2 continues the Norwegian diving wiki started in 2008. See the
   write one short note in `docs/` with the goal, checks, dated decisions,
   reasons and evidence. Keep progress in commits. The `execplan*.md` files
   are historical records.
-- End each run with **Blocked on me**, **Changed**, **Found**.
+- Answer the question directly. For completed work, lead with the result.
+  Use headings only when they help. If something is blocked, say what
+  remains and ask for a specific decision only if the owner needs to make it.
 
 ## Writing and editing
 
