@@ -6,6 +6,8 @@ The owner approved the UI and Spring release on scuba-smoky.vercel.app.
 Keep accounts local until the canonical domain and recovery mail are ready.
 DNS changes and deployment of accounts need separate approval.
 
+- [x] Assess [cutover risks](cutover-risk.md) across MediaWiki, deployed v2 and local develop. Separate broken incoming links from missing content.
+- [ ] Replay legacy title, revision and file URLs on the release candidate. Verify destination identity, literal slashes, Unicode paths, credits and accepted retirements.
 - [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
 - [x] Reproduce narrow header wrapping on Spring, check the two-row fix and section offsets locally, and confirm HTTPS on the current .com hosts.
 - [x] Publish the mobile header and anchor offsets, map hover fixes, shorter interface text, contents menu, Spring pilot and project search. Verify on the live site. See [release checks](wiki-compatibility.md#live-release-checks).
