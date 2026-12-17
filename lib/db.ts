@@ -15,8 +15,10 @@ import { accountTables } from "@/lib/accounts/schema";
 
 const editsUrl = process.env.EDITS_DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite";
 
+export const localEdits = editsUrl.startsWith("file:");
+
 /** Saving to a local file on a serverless host would silently lose every write. */
-export const writingAvailable = !(process.env.VERCEL && editsUrl.startsWith("file:"));
+export const writingAvailable = !(process.env.VERCEL && localEdits);
 
 const TABLES: Record<string, string[]> = {
   ...accountTables,
@@ -136,7 +138,7 @@ let client: Client | null = null;
 let ready: Promise<void> | null = null;
 
 async function ensureSchema(db: Client) {
-  if (editsUrl.startsWith("file:")) await db.execute("pragma busy_timeout = 5000");
+  if (localEdits) await db.execute("pragma busy_timeout = 5000");
   const existing = new Set((await db.execute("select name from sqlite_master where type = 'table'")).rows.map((row) => String(row.name)));
   const missing = Object.entries(TABLES).filter(([name]) => !existing.has(name));
   if (missing.length > 0) await db.batch(missing.flatMap(([, statements]) => statements), "write");

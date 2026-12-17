@@ -12,6 +12,7 @@ The earlier batch approval does not lift this hold.
 - [ ] Review the Spring preview before expanding. Reconcile the saved gallery order before release. Test the same migration against other edited pages without overwriting their versions.
 - [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
+- [x] Allow signed-out moderation on localhost in development with a local edits database. Keep production admin-only.
 - [ ] Before release, check real devices and SMTP delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 

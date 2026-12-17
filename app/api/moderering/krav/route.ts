@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { currentAccount } from "@/lib/accounts/session";
 import { db } from "@/lib/db";
 import { fail, readJson, sameOrigin } from "@/lib/guards";
-import { moderatorRefusal } from "@/lib/moderation";
+import { canModerate, moderatorRefusal } from "@/lib/moderation";
 import { revalidatePath } from "next/cache";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const reviewer = await currentAccount(request);
-  if (sameOrigin(request) || !reviewer?.admin) return fail(403, "Krever administratortilgang.");
+  if (sameOrigin(request) || !canModerate(reviewer, request.headers)) return fail(403, "Krever administratortilgang.");
   const body = await readJson<{ id: string; status: string }>(request, 1000);
   if (!body || typeof body.id !== "string" || !["approved", "rejected", "revoked"].includes(body.status)) return fail(400, "Ugyldig valg.");
   const revoke = body.status === "revoked";
@@ -27,8 +27,8 @@ export async function POST(request: NextRequest) {
       await db()
     ).execute({
       sql: `update profile_claims set status=?, ${revoke ? "revoked_by=?, revoked=?" : "reviewer=?, reviewed=?"}
-            where id=? and account<>? and status=? returning slug,account`,
-      args: [body.status, reviewer.id, Date.now(), body.id, reviewer.id, revoke ? "approved" : "pending"],
+            where id=? and account is not ? and status=? returning slug,account`,
+      args: [body.status, reviewer?.id ?? null, Date.now(), body.id, reviewer?.id ?? null, revoke ? "approved" : "pending"],
     });
     const claim = result.rows[0];
     if (!claim) return fail(409, "Søknaden er behandlet eller tilhører deg selv.");

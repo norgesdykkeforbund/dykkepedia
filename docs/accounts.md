@@ -26,6 +26,15 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
    new account. Test approval and revocation with a different admin account.
    Check the links in both directions. Neither evidence nor email is public.
 
+## Local moderation
+
+2026-12-17. The owner wants to open `/moderering` while signed out. On a
+loopback host with a local SQLite edits database, Next development mode
+allows signed-out moderation, including changes. These claim decisions
+have no reviewer ID. A signed-in member still needs the admin role.
+Production and Vercel always require an administrator. Bind the development
+server to loopback when testing private content.
+
 ## Granting local access
 
 Use the account UUID shown at the bottom of «Min konto». Confirm the person's
