@@ -81,23 +81,11 @@ Accounts are independent of switching domains. [Account checks](accounts.md)
 cover invitations, mandatory passkeys, optional member recovery and
 independently reviewed claims. Real mail, production admin access and
 spare passkeys need testing before enabling accounts. Keep the current
-moderation credential until then. Check the [private backup procedures](maintenance.md)
-and restrict access to claim evidence and recovery data.
+moderation credential until then. Restrict access to claim evidence and recovery data.
 
-On 17 December a local browser rehearsal used virtual passkeys and synthetic
-data. An online SQLite backup restored into a fresh database with all rows
-and image bytes identical across 11 durable tables. The two transient
-tables started empty. Integrity and foreign key checks passed. An existing
-session, an unused invitation and a revoked key failed. Fresh member and
-admin sign-in, the revoked profile link, moderation access, history credits,
-a new edit and visibility of moderated comments and pictures all passed.
-
-Before switching, verify an isolated restore of the production visitor
-tables, revision ownership, moderation state and uploaded pictures.
-Reconcile credentials and roles against the latest revocations. Invalidate
-old sessions and outstanding codes before accepting sign-ins. Keep the
-earlier system recoverable and read-only. Use one writable origin. For a
-rollback, first pause v2 writes, preserve new v2 data and record outstanding
+Before switching, [rehearse a restore](backups.md#restore-without-the-original-server)
+from a production backup. Keep the earlier system recoverable and read-only.
+For a rollback, first pause v2 writes, preserve new v2 data and record outstanding
 edits, uploads and account changes. Restoring DNS alone will strand them.
 Monitor 403, 404 and 5xx responses by historical path, failed saves, uploads
 and moderation access. Log paths and aggregate counts without private tokens,

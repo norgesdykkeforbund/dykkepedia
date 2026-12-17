@@ -28,7 +28,7 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Rehearse restoring visitor data in isolation and check fresh sign-in, revocations, media and edits. Used synthetic visitor data in a fresh SQLite database.
 - [x] Measure the MediaWiki compatibility code, data and release size. Build and smoke-test a portable Linux release in CI without deployment credentials or a copy of production. Keep hosting and DNS unchanged. See [self-hosting](self-hosting.md).
 - [x] Patch the dependency advisories found during the hosting review. Recheck the standard and standalone servers against the archive and confirm the patched version on scuba-smoky.
-- [x] Test concurrent local saves, check-ins and uploads. Verify stale edits, failed transactions and the per-connection timeout. Reuse the active edits database in the public dump and compare the SQL catalogue with the app.
+- [x] Test concurrent local saves, check-ins and uploads. Verify stale edits, failed transactions and the per-connection timeout. Reuse the active edits database in the public dump.
 - [x] Verify encrypted private backup and recovery in isolation. Check article edits, roles, uploads and revocations after restoring. See [backups](backups.md).
 - [ ] Before relying on self-hosted storage, assign operators, set up independent offsite storage and alerts, then time a restore from a real backup without access to the original server.
 - [x] The owner requires a passkey for everyone with an account. Verified email can only recover member access. Anonymous edits remain open.

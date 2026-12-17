@@ -11,15 +11,8 @@ GitHub Actions cannot deploy it. The active site uses the Vercel procedure below
 
 1. Check the [roadmap](roadmap-2026-12.md) and [deployment instructions](../AGENTS.md#checks-and-publication).
    Review the diff and confirm the intended commit is HEAD.
-2. Before a schema change, follow the [private backup and restore procedure](backups.md).
-   Keep local operator copies under the ignored `data/backups/` directory.
-   Check [lib/db.ts](../lib/db.ts) for additions. The current tables are
-   `revisions`, `votes`, `comments`, `feedback`, `checkins`, `checkin_photos`
-   and `page_pictures`. Include the [account tables](../lib/accounts/schema.ts)
-   when present (`accounts`, `credentials`, `sessions`, `account_tokens`,
-   `profile_claims` and `revision_authors`). Sessions and one-time tokens
-   keep their tables but no rows in the snapshot. Keep backups private.
-   Reconcile revoked access before opening sign-in.
+2. Before a schema change, verify a [private backup](backups.md) of all
+   visitor tables. Keep local operator copies in the ignored `data/backups/`.
 3. Run `scripts/deploy.sh` from the linked Vercel checkout. It uploads the
    committed tree as one archive, excluding `data/`, `scripts/` and their
    test suite. Run all repository checks in the full checkout first. Plain
@@ -35,8 +28,7 @@ and version control.
 turso db tokens create dykkepedia -r -e 1d
 ```
 
-Ask before making a full copy. The December 2026 estimate was 1.4 GB against
-a 5 GB Turso allowance with overages off.
+Ask before making a full copy of the production database.
 
 ## Public data releases
 
