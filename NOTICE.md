@@ -97,21 +97,23 @@ was written:
 | Package | Version | Licence |
 | --- | --- | --- |
 | `@libsql/client` | 0.17.3 | MIT |
+| `@simplewebauthn/browser`, `@simplewebauthn/server` | 14.2.0, 14.2.1 | MIT |
 | `@tailwindcss/typography` | 0.5.19 | MIT |
-| `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extensions` and eight `@tiptap/extension-*` packages | 3.35.1 | MIT |
+| `@tiptap/core`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extensions` and nine `@tiptap/extension-*` packages | 3.35.1 | MIT |
 | `clsx` | 2.1.1 | MIT |
+| [`ical.js`](https://github.com/kewisch/ical.js) | 2.2.1 | MPL-2.0 |
+| `katex` | 0.19.1 | MIT |
 | `lucide-react` (icons) | 0.468.0 | ISC |
 | `maplibre-gl` (MapLibre GL JS, the map) | 6.20.0 | BSD-3-Clause |
-| `next` | 16.2.6 | MIT |
+| `next` | 16.5.3 | MIT |
+| `nodemailer` | 10.6.7 | MIT-0 |
 | `react`, `react-dom` | 19.2.6 | MIT |
 | `tailwind-merge` | 2.6.1 | MIT |
 
 The tools in `scripts/wiki/` add `image-size` 2.3.0 (MIT) and `katex` 0.19.1
 (MIT).
 
-These 22 direct dependencies are all MIT, ISC or BSD. Counting everything they
-pull in (187 packages, optional and peer dependencies included, as installed
-on macOS), most are MIT or ISC; the others are Apache-2.0 (7, among them
+Other licences among the transitive dependencies include Apache-2.0 (among them
 `sharp`, the image resizer Next.js uses when it runs outside Vercel), BSD-2-
 and BSD-3-Clause, 0BSD (`tslib`), "MIT OR Apache-2.0" (`@maplibre/mlt`),
 CC-BY-4.0 (`caniuse-lite`, browser support data read at build time) and
