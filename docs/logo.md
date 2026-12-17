@@ -72,3 +72,7 @@ What the site itself uses:
 - The hover and the icon were checked in Chromium only; Safari and Firefox were not available. The tab strips in the renders are drawn by a page, not a browser's own.
 - `sharp`, which the build script uses for the PNG and ICO files, comes with Next and is not a dependency of its own.
 - The fitting scripts (parametric letters, the optimiser, the font scan, the diver's separation) were throwaway and are not in the repository; `parts.ts` is the source from here on.
+
+## Narrow header · 2026-12-17
+
+At 313 CSS pixels the navigation wrapped below the mark and the search input ended at y=151 in a 104 px header. Use two explicit grid rows below 1024 px, tighter links below 360 px and the existing desktop flex row. Keep section destinations below the sticky header using `--sticky-top`. Check the logo, menu and search together at 313, 320, 360, 480, 1024 and 1360 px. Follow #bilder and open search while scrolled.

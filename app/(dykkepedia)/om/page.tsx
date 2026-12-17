@@ -69,7 +69,7 @@ const SOURCES: Array<{ name: string; href: string; use: string; licence: ReactNo
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-tittel`} className="scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-tittel`} className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
       <h2 id={`${id}-tittel`} className="font-display text-2xl font-bold tracking-tight text-ink">
         {title}
       </h2>
@@ -141,7 +141,7 @@ export default function AboutPage() {
           </Section>
 
           <Section id="kilder" title="Data og lisenser">
-            <p id="lisens" className="scroll-mt-20">
+            <p id="lisens" className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
               Tekst og bilder på Dykkepedia er tilgjengelig under{" "}
               <a href={SITE_LICENCE.url} className="underline">
                 {SITE_LICENCE.name}

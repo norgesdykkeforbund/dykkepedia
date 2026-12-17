@@ -28,12 +28,14 @@ The owner chose structured facts and a free body, starting with Spring only. Kee
 
 ## Cutover checks
 
-1. Test certificates and redirects on the intended primary host and aliases before changing DNS. Chromium reported ERR_CERT_COMMON_NAME_INVALID for both dykkepedia.no and www.dykkepedia.no. The MediaWiki site responded at dykkepedia.com. Check mail records and set DYKKEPEDIA_ORIGIN for club links.
+1. Test certificates and redirects on the intended primary host and aliases before changing DNS. The owner confirmed dykkepedia.com. On 17 December both dykkepedia.com and www.dykkepedia.com passed HTTPS checks. Both roots led to https://dykkepedia.com/wiki/Forside. Both /wiki/Spring paths returned 200, with www retaining its hostname. Repeat on the new host and check path-preserving redirects. Check mail records and set DYKKEPEDIA_ORIGIN for club links.
 2. Test important incoming article, picture, revision and fragment URLs. Both /mediawiki/index.php?title=Spring and /index.php?title=Spring returned 403 on the Vercel site. Confirm where they are blocked. Verify the indexing decision before launch. The current robots.txt disallows all crawling.
 3. Review privacy disclosures and contact details, original image metadata, moderation access and who checks the feedback queue. Check the current public media path against [publication review](publication-review.md) before indexing.
 4. Rehearse a restore of visitor data, freeze earlier edits briefly, run the [final sync](old-wiki-sync.md), reconcile edits on both sites and verify pages, credits, pictures and discussions. Keep a rollback plan covering new writes. Test reading abroad and writing from Norway, monitor failed links and errors, and retain read-only access to the earlier system for recovery.
 
-## Accounts (proposal only)
+## Accounts (required before release, method undecided)
+
+2026-12-17. The owner wants accounts before the domain switch. Sign-in, recovery and historical claims are separate checks. If using passkeys, register production credentials on dykkepedia.com. Use a separate test origin for local and preview credentials. Verify registration, sign-in on another device, revocation and recovery after losing the primary device. Keep anonymous contributions available. Test that a new account cannot attach someone else's historical edits by choosing their name.
 
 The 5 December archive has 137 accounts and 226 public contributor profiles. Only 25 profile names exactly match an account name. The 2023 reinstall broke continuity. The local user export has neither verified contact addresses nor login secrets. Spesial:Versjon did not list OAuth on 17 December.
 

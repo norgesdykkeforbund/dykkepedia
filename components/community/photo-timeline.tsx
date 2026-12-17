@@ -24,7 +24,7 @@ export function PhotoTimeline({ pictures }: { pictures: TimelinePicture[] }) {
   });
   return (
     <section aria-labelledby="bilder" data-lightbox-group="bilder">
-      <h2 id="bilder" className="scroll-mt-20 font-display text-2xl font-bold tracking-tight text-ink">
+      <h2 id="bilder" className="scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold tracking-tight text-ink">
         Bilder<span className="ml-2 text-base font-semibold text-muted-foreground tabular">{pictures.length}</span>
       </h2>
       <div className="mt-4 space-y-5">

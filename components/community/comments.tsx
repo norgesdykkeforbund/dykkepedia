@@ -112,7 +112,7 @@ export function Comments({ slug, checkins = false, pictures = [] }: Props) {
     <>
       {checkins ? <PhotoTimeline pictures={timeline} /> : null}
       <section aria-labelledby="kommentarer">
-        <h2 id="kommentarer" className="scroll-mt-20 font-display text-2xl font-bold tracking-tight text-ink">
+        <h2 id="kommentarer" className="scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold tracking-tight text-ink">
           Kommentarer{comments && comments.length > 0 ? <span className="ml-2 text-base font-semibold text-muted-foreground tabular">{comments.length}</span> : null}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Ferske erfaringer som sikt og forhold. Varig informasjon hører hjemme i teksten over.</p>
@@ -124,7 +124,7 @@ export function Comments({ slug, checkins = false, pictures = [] }: Props) {
         ) : (
           <ol className="mt-4 divide-y divide-border border-y border-border">
             {comments.map((comment) => (
-              <li key={comment.id} id={`kommentar-${comment.id}`} className="scroll-mt-20 py-3">
+              <li key={comment.id} id={`kommentar-${comment.id}`} className="scroll-mt-[calc(var(--sticky-top)+1rem)] py-3">
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <span className="font-semibold text-ink">{comment.author ?? "Anonym"}</span>
                   <time dateTime={comment.createdAt} className="text-xs text-muted-foreground tabular">

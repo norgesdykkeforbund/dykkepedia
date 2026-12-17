@@ -157,7 +157,7 @@ export function SiteSearch({ className }: { className?: string }) {
           aria-autocomplete="list"
           aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
           value={value}
-          placeholder="Søk etter sted, by eller dykkested …"
+          placeholder="Søk etter sted eller side …"
           onChange={(event) => {
             setValue(event.target.value);
             setOpen(true);

@@ -386,7 +386,7 @@ function Articles({ articles, filters, onChange }: { articles: ArticleSummary[];
       )}
       <div className="mt-8 space-y-10">
         {themes.map((group) => (
-          <section key={group.theme} id={encodeURIComponent(group.theme)} className="scroll-mt-20">
+          <section key={group.theme} id={encodeURIComponent(group.theme)} className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
             <h2 className="font-display text-xl font-bold text-ink">{group.theme}</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {group.items.map((article) => (

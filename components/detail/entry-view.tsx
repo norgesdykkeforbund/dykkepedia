@@ -163,7 +163,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               <WikiContent
                 blocks={body}
                 aliases={page.freeBody && !preview ? sectionAliases(page.slug, body) : undefined}
-                className={cn("[&>h2:first-child]:mt-0", page.freeBody && "prose-headings:scroll-mt-[calc(var(--sticky-top)+1rem)]")}
+                className="[&>h2:first-child]:mt-0"
               />
             </section>
           ) : null}

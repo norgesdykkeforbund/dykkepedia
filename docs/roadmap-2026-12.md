@@ -6,11 +6,12 @@
 The earlier batch approval does not lift this hold.
 
 - [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
-- [ ] Publish the map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
+- [x] Reproduce narrow header wrapping on Spring, check the two-row fix and section offsets locally, and confirm HTTPS on the current .com hosts.
+- [ ] Publish the mobile header and anchor offsets, map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
 - [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
 - [ ] Review the Spring preview before expanding. Reconcile the saved gallery order before release. Test the same migration against other edited pages without overwriting their versions.
-- [ ] Before switching domains, verify HTTPS and redirects for .no, www and .com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
-- [ ] Decide how to verify historical contributors before enabling profile claims. Keep attribution intact for unclaimed profiles.
+- [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
+- [ ] Before release, support optional accounts, sign-in, recovery and verified claims to historical profiles. Keep anonymous editing available and preserve attribution for unclaimed names. Sign-in method pending.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 
 ## Earlier batch · 2026-12-05

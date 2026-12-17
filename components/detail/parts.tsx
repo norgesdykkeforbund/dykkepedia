@@ -232,7 +232,7 @@ export function KeyFact({ label, children, detail, muted }: { label: ReactNode; 
 
 export function SectionHeading({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
-    <h2 id={id} className={cn("scroll-mt-20 font-display text-2xl font-bold tracking-tight text-ink", className)}>
+    <h2 id={id} className={cn("scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold tracking-tight text-ink", className)}>
       {children}
     </h2>
   );

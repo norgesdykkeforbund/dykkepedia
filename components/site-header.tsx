@@ -53,7 +53,7 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
   const pathname = usePathname() ?? "/";
   return (
     <header className="sticky top-0 z-[1000] shrink-0 bg-primary text-primary-foreground shadow-[inset_0_-1px_0_rgb(255_255_255/0.1)]">
-      <div className="flex h-[var(--header-h)] flex-wrap items-center gap-x-4 px-4 lg:flex-nowrap">
+      <div className="grid h-[var(--header-h)] grid-cols-[auto_minmax(0,1fr)] grid-rows-[3.5rem_3rem] items-center gap-x-2 px-3 min-[360px]:px-4 lg:flex lg:gap-x-4">
         <Link
           href="/"
           onPointerEnter={(event) => event.pointerType !== "touch" && event.currentTarget.setAttribute("data-dl", "")}
@@ -73,8 +73,8 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold text-primary-foreground/75 no-underline transition-colors hover:bg-white/10 hover:text-primary-foreground sm:px-3",
-                  active && "text-primary-foreground after:absolute after:inset-x-2 after:-bottom-[9px] sm:after:inset-x-3 after:h-[3px] after:rounded-full after:bg-accent"
+                  "relative whitespace-nowrap rounded-md px-1 py-2 text-[13px] font-semibold min-[360px]:px-2 min-[360px]:text-sm text-primary-foreground/75 no-underline transition-colors hover:bg-white/10 hover:text-primary-foreground sm:px-3",
+                  active && "text-primary-foreground after:absolute after:inset-x-1 min-[360px]:after:inset-x-2 after:-bottom-[9px] sm:after:inset-x-3 after:h-[3px] after:rounded-full after:bg-accent"
                 )}
               >
                 {item.label}
@@ -82,8 +82,8 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
             );
           })}
         </nav>
-        <Suspense fallback={<div className="mb-2 h-10 basis-full lg:order-2 lg:mb-0 lg:w-[26rem] lg:basis-auto" />}>
-          <SiteSearch className="mb-2 basis-full lg:order-2 lg:mb-0 lg:w-[26rem] lg:basis-auto" />
+        <Suspense fallback={<div className="col-span-full mb-2 h-10 lg:order-2 lg:mb-0 lg:w-[26rem]" />}>
+          <SiteSearch className="col-span-full mb-2 min-w-0 lg:order-2 lg:mb-0 lg:w-[26rem]" />
         </Suspense>
       </div>
     </header>

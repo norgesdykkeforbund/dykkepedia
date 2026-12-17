@@ -111,7 +111,7 @@ function onlyFormula(content: Inline[]) {
 
 export function WikiContent({ blocks, className, aliases }: { blocks: Block[]; className?: string; aliases?: ReadonlyMap<string, string[]> }) {
   return (
-    <div className={cn("prose prose-slate max-w-none prose-headings:scroll-mt-20 prose-headings:text-ink prose-p:leading-7 prose-img:my-0", className)}>
+    <div className={cn("prose prose-slate max-w-none prose-headings:scroll-mt-[calc(var(--sticky-top)+1rem)] prose-headings:text-ink prose-p:leading-7 prose-img:my-0", className)}>
       {blocks.map((block, index) =>
         block.diff ? (
           <div key={index} className={markClass(block.diff)}>
