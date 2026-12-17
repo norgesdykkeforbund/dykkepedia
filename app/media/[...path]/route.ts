@@ -1,14 +1,22 @@
-import { NextRequest, NextResponse } from "next/server";
 import { getMedia } from "@/lib/media";
+import { stripMetadata, pictureKind } from "@/lib/upload/strip-metadata";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
-  const { path } = await params;
-  const media = await getMedia(path.map(decodeURIComponent));
-  if (!media) return new NextResponse("Not found", { status: 404 });
+export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const media = await getMedia((await params).path);
+  const bytes = media && stripMetadata(media);
+  const kind = bytes && pictureKind(bytes);
+  if (!bytes || !kind) return new Response(null, { status: 404 });
 
-  return new NextResponse(media.content, {
+  // Large archive images can exceed the host's buffered response limit.
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+  return new Response(body, {
     headers: {
-      "content-type": media.contentType,
+      "content-type": "image/" + kind,
       "cache-control": "public, max-age=31536000, immutable",
     },
   });

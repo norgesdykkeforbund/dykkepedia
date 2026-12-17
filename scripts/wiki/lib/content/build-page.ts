@@ -74,10 +74,10 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
   const missingLines = new Set<Block>();
   const missingSaid = new Set<string>();
   /** The line for a missing picture's caption, unless the page already says the same one (a credit under each picture). */
-  const missingLine = (caption: Inline[] | null | undefined): Block[] => {
+  const missingLine = (caption: Inline[] | null | undefined, file?: string): Block[] => {
     if (!caption?.length || missingSaid.has(inlineText(caption))) return [];
     missingSaid.add(inlineText(caption));
-    const note = missingPicture(caption);
+    const note = missingPicture(caption, file);
     missingLines.add(note);
     return [note];
   };
@@ -99,7 +99,7 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
       if (block.type === "gallery") {
         const filled = block.images.map((ref) => ({ ref, image: fill(ref) }));
         const kept = filled.flatMap(({ image }) => (image ? [image] : []));
-        const notes = filled.flatMap(({ ref, image }) => (image ? [] : missingLine(ref.caption)));
+        const notes = filled.flatMap(({ ref, image }) => (image ? [] : missingLine(ref.caption, ref.file)));
         if (kept.length === 0) return notes;
         if (kept.length === 1) return [{ type: "image", image: kept[0], float: "none", framed: Boolean(kept[0].caption) }, ...notes];
         return [{ ...block, images: kept }, ...notes];
@@ -150,6 +150,10 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
   if (heroMissing) {
     const firstHeading = blocks.findIndex((block) => block.type === "heading" && block.level === 2);
     blocks.splice(firstHeading < 0 ? blocks.length : firstHeading, 0, ...missingLine(caption));
+  } else if (!image && caption?.length) {
+    // Some authors used bildetekst as their only description, with no
+    // picture at all. Keep it visible and editable in the introduction.
+    blocks.unshift({ type: "paragraph", content: caption });
   }
   // The page's summary is its first longer paragraph: a line about a missing
   // picture above it moves to just below it, beside where the picture stood.
@@ -163,8 +167,25 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
   // A place page shows its picture at the top and leaves it out of the text
   // (components/detail/entry-view.tsx), so the caption it had there goes with it.
   const bodyCaption = kind !== "article" && image ? bodyImages.find((ref) => ref.src === image.src && ref.caption?.length)?.caption : undefined;
-  const ownCaption = heroMissing ? null : caption;
+  const ownCaption = heroMissing || !image ? null : caption;
   const imageCaption = joinCaptions(ownCaption, bodyCaption ?? null);
+
+  // Articles have no contact sidebar. Keep the organisation's public
+  // details in an editable, dated table. Leave private contacts out.
+  if (kind === "article" && infobox?.type.includes("organisasjon")) {
+    const rows = ["besokadresse", "postadresse", "tlf", "fax", "www", "facebook", "orgnr"]
+      .filter(key => fields[key] && !fields[key].includes("@"))
+      .map(key => [
+        { header: true, content: [{ t: "text" as const, v: fieldLabel(key, kind) }] },
+        { header: false, content: fieldInline(fields[key]) },
+      ]);
+    const year = source.updated?.slice(0, 4);
+    if (rows.length) {
+      const heading = year ? `Kontaktopplysninger (${year})` : "Kontaktopplysninger";
+      // A captioned table is read-only in the editor. Use a spanning header.
+      blocks.push({ type: "table", rows: [[{ header: true, content: [{ t: "text", v: heading }], colspan: 2 }], ...rows] });
+    }
+  }
 
   const isSite = kind === "dive_site" || kind === "wreck";
   const level = isSite ? parseLevel(fields["nivå"], categories) : null;
@@ -173,6 +194,11 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
   const access = isSite ? parseAccess(fields.tilgjengelighet, categories) : null;
   const gas = kind === "club" || kind === "shop" ? parseGas(fields, categories) : null;
   const tags = deriveTags(kind, categories, gas, [fields.tilgjengelighet, fields.merknader, fields.parkering]);
+  // Some archived entries used the website field to announce a closure.
+  if ((kind === "shop" || kind === "club") && /^(?:(?:bedriften|butikken|klubben) (?:er )?)?(?:konkurs|nedlagt|avviklet)\.?$/i.test(plainText(fields.www)) && !tags.includes("closed")) {
+    tags.push("closed");
+    tags.sort();
+  }
   const paragraphs = blocks.flatMap((block) => (block.type === "paragraph" ? [inlineText(block.content)] : []));
   const excerpt = makeExcerpt(paragraphs);
 
@@ -243,8 +269,9 @@ export function buildPage(source: PageSource, ctx: PageContext): BuiltPage {
 }
 
 /** In the text where a picture the archive lacks stood: its caption, said to be about a missing picture. */
-export function missingPicture(caption: Inline[]): Block {
-  return { type: "paragraph", content: [{ t: "em", c: [{ t: "text", v: "Bildet mangler: " }, ...caption] }] };
+export function missingPicture(caption: Inline[], file?: string): Block {
+  const label = file && /\.(mp4|webm|ogv|mov)$/i.test(file) ? "Videoen mangler. " : "Bildet mangler: ";
+  return { type: "paragraph", content: [{ t: "em", c: [{ t: "text", v: label }, ...caption] }] };
 }
 
 /**

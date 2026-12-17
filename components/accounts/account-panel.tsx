@@ -48,13 +48,13 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
   useEffect(() => {
     void refresh().catch(() => setError("Kunne ikke hente konto."));
   }, []);
-  async function run(action: string, value = "", evidence = "") {
+  async function run(action: string, value = "", evidence = "", invitation?: string) {
     setError("");
     setBusy(true);
     try {
       if (["register", "login", "add", "recover"].includes(action)) {
         if (!window.PublicKeyCredential) throw new Error("Nettleseren støtter ikke passnøkler her.");
-        const { options } = await post(action, { value });
+        const { options } = await post(action, { value, invitation });
         const response = await (action === "login" ? startAuthentication({ optionsJSON: options }) : startRegistration({ optionsJSON: options }));
         await post("finish", { response });
         setMode("login");
@@ -160,12 +160,17 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
             className={card}
             onSubmit={(e) => {
               e.preventDefault();
-              void run(mode, String(new FormData(e.currentTarget).get("value") ?? ""));
+              const data = new FormData(e.currentTarget);
+              void run(mode, String(data.get("value") ?? ""), "", mode === "register" ? String(data.get("invitation") ?? "") : undefined);
             }}
           >
             {claiming && mode === "login" && previousName}
             {mode === "register" && (
               <>
+                <label>
+                  Invitasjonskode
+                  <input required className={field} name="invitation" autoComplete="one-time-code" spellCheck={false} autoCapitalize="none" />
+                </label>
                 <label>
                   {claiming ? "Nytt brukernavn" : "Brukernavn"}
                   <input required className={field} name="value" autoComplete="username" minLength={3} maxLength={32} />
@@ -187,7 +192,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
             {mode === "login" ? (
               <div className="flex flex-wrap justify-between gap-3">
                 <button type="button" className={link} onClick={() => choose("register")}>
-                  {accountTitle.register}
+                  Jeg har en invitasjon
                 </button>
                 <button type="button" className={link} onClick={() => choose("request")}>
                   Mistet passnøkkelen?

@@ -52,9 +52,24 @@ it("rejects expired, wrong-purpose and replayed codes", async () => {
   expect(await tokens.consume("flow", await tokens.issueToken("flow", {}, -1))).toBeNull();
 });
 
+it("requires an unexpired invitation to begin signup and preserves the invitation until completion", async () => {
+  const start = async (invitation?: string) => accounts.POST(request("", { action: "register", value: "Dykker", invitation }));
+  expect((await start()).status).toBe(403);
+  expect((await start("invalid")).status).toBe(403);
+  expect((await start(await tokens.issueToken("email", {}, 60))).status).toBe(403);
+  expect((await start(await tokens.issueToken("invite", {}, -1))).status).toBe(403);
+  const invitation = await tokens.issueToken("invite", {}, 60);
+  const response = await start(invitation);
+  expect(response.status).toBe(200);
+  expect(await response.text()).not.toContain(invitation);
+  expect((await start(invitation)).status).toBe(200);
+  expect(await tokens.consume("invite", invitation)).toEqual({});
+  expect((await start(invitation)).status).toBe(403);
+});
+
 it("reserves historical names and requires another admin to link a profile", async () => {
   const apply = { action: "claim", value: "HenningS", evidence: "Synthetic private evidence" };
-  expect((await accounts.POST(request("", { action: "register", value: "hEnnings" }))).status).toBe(409);
+  expect((await accounts.POST(request("", { action: "register", value: "hEnnings", invitation: await tokens.issueToken("invite", {}, 60) }))).status).toBe(409);
   for (const cookie of [member, other, admin]) expect((await accounts.POST(request(cookie, apply))).status).toBe(200);
   const id = async (cookie: string) => (await (await accounts.GET(request(cookie))).json()).claim.id;
   const first = await id(member),

@@ -18,10 +18,11 @@
  *
  * Administrators can log in and moderate from abroad. Account routes check
  * the country after parsing the action. Moderation requires an admin session.
- * Reading pages runs no proxy at all (`config.matcher`).
+ * Old article shortcuts are resolved before Next's static page cache.
  */
 import { NextResponse, type NextRequest } from "next/server";
 
+import { replacement, retiredProject, retiredResponse } from "@/lib/legacy/shortcuts";
 import { changesAllowed } from "@/lib/country";
 
 /** The pages whose only use is to change something. */
@@ -38,8 +39,22 @@ function editPage(back: string) {
 }
 
 export function proxy(request: NextRequest) {
+  const { pathname: path, searchParams } = request.nextUrl;
+  if (READ_METHODS.has(request.method) && /^\/wiki\/[^/]+$/.test(path)) {
+    // These parameters select a specific revision or action. Let the link
+    // handler resolve both the title and the request in a single operation.
+    if (["oldid", "diff", "curid", "action", "search"].some(key => searchParams.has(key))) return NextResponse.next();
+    let title: string;
+    try {
+      title = decodeURIComponent(path.slice(6)).normalize();
+    } catch {
+      return NextResponse.next();
+    }
+    if (retiredProject(title)) return retiredResponse();
+    const location = replacement(title);
+    if (location) return NextResponse.redirect(new URL(location, request.url), 308);
+  }
   if (changesAllowed(request)) return NextResponse.next();
-  const path = request.nextUrl.pathname;
   if (path === "/api/konto" || path.startsWith("/api/moderering")) return NextResponse.next();
   if (path.startsWith("/api/")) {
     if (READ_METHODS.has(request.method) && !path.startsWith("/api/travel")) return NextResponse.next();
@@ -54,5 +69,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/ny", "/tilbakemelding", "/wiki/:slug/rediger"],
+  matcher: ["/api/:path*", "/ny", "/tilbakemelding", "/wiki/:slug", "/wiki/:slug/rediger"],
 };

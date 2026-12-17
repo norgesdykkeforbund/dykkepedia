@@ -465,7 +465,8 @@ function withGasTags(tags: Tag[], gas: GasInfo | null, kind: PageKind): Tag[] {
   if (kind !== "club" && kind !== "shop") return [...tags].sort();
   // "trimix_gas" can also come from the wiki's Trimix category, so it is only ever added here.
   const result = new Set<Tag>(tags.filter((tag) => tag !== "gas" && tag !== "nitrox"));
-  if (gas) {
+  if (result.has("closed")) result.delete("trimix_gas");
+  else if (gas && (gas.air || gas.nitrox || gas.trimix || gas.argon || gas.continuous)) {
     result.add("gas");
     if (gas.nitrox) result.add("nitrox");
     if (gas.trimix) result.add("trimix_gas");

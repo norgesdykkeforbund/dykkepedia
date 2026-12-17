@@ -24,7 +24,7 @@ const ALIASES: Array<[RegExp, Namespace]> = [
   [/^(?:dykkepedia(?:\.com)?|project)\s*:\s*/i, "project"],
 ];
 
-function decode(value: string) {
+export function decodedTitle(value: string) {
   try {
     return decodeURIComponent(value);
   } catch {
@@ -34,7 +34,7 @@ function decode(value: string) {
 
 /** A slug or link target in one of the namespaces above: which, and the name after the prefix. Null for main pages. */
 export function splitNamespace(target: string): { ns: Namespace; rest: string } | null {
-  const value = decode(target).trim().replace(/^:\s*/, "");
+  const value = decodedTitle(target).trim().replace(/^:\s*/, "");
   for (const [pattern, ns] of ALIASES) {
     const match = value.match(pattern);
     if (match) {
@@ -55,16 +55,25 @@ export const mainOfTalk = (slug: string) => (isTalkSlug(slug) ? slug.slice(PREFI
 
 /** A name compared the way the old wiki compared titles: spaces or underscores, any case. */
 export function nameKey(value: string): string {
-  return decode(value).replaceAll("_", " ").replace(/\s+/g, " ").trim().toLocaleLowerCase("nb-NO");
+  return decodedTitle(value).replaceAll("_", " ").replace(/\s+/g, " ").trim().toLocaleLowerCase("nb-NO");
 }
 
 /** A user name compared the way the old wiki compared them: spaces or underscores, any case for the first letter only ("WiggoE" and "Wiggoe" are two people). */
 export function userKey(value: string): string {
-  const name = decode(value).replaceAll("_", " ").replace(/\s+/g, " ").trim();
+  const name = decodedTitle(value).replaceAll("_", " ").replace(/\s+/g, " ").trim();
   return name.charAt(0).toLocaleUpperCase("nb-NO") + name.slice(1);
 }
 
 /** `/wiki/<slug>` with the namespace colon left readable; everything else, "/" included, stays encoded. */
 export function wikiHref(slug: string): string {
   return `/wiki/${encodeURIComponent(slug).replace(/%3A/gi, ":")}`;
+}
+
+
+/** The legacy MediaWiki fragment encoding, e.g. Kj.C3.B8rerute. */
+export function escapedAnchor(value: string) {
+  return encodeURIComponent(value)
+    .replaceAll("%3A", ":")
+    .replace(/[!'()*~]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase())
+    .replaceAll("%", ".");
 }

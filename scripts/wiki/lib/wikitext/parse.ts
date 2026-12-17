@@ -354,7 +354,9 @@ function placeholderBlock(kind: string, index: number, ctx: InlineContext, extra
         }
         return ref;
       })
-      .filter((ref) => /\.(jpe?g|png|gif|webp)$/i.test(ref.file));
+      // A gallery can contain a video. Keep the caption even if the
+      // archive only contains photographs.
+      .filter((ref) => /\.(jpe?g|png|gif|webp|mp4|webm|ogv|mov)$/i.test(ref.file));
     if (images.length === 0) return null;
     const caption = gallery.attrs.match(/caption\s*=\s*"([^"]*)"/i)?.[1]?.trim();
     return { type: "gallery", images, ...(caption ? { caption: parseInline(decodeEntities(caption), ctx) } : {}) };
@@ -595,10 +597,11 @@ function isPlaceholderBlock(block: Block) {
   return block.type === "paragraph" && block.content.every((node) => node.t === "text" || node.t === "br" || node.t === "strong" || node.t === "em") && PLACEHOLDER.test(inlineText(block.content));
 }
 
-/**
- * Remove placeholder-only text ("Trenger info") and headings whose section
- * ends up with no content, so readers do not see empty "== Film ==" stubs.
- */
+// Authors sometimes put the entire notice in the heading. A warning or a
+// sentence still carries information when the section has no paragraph.
+const STANDALONE_NOTICE = /(?:^|\s)(?:advarsel|fare|stengt|avstengt|forbudt|dykkeforbud|farlig|ingen adgang|ikke tillatt|privat område|er|har|kan|må|skal)(?:[\s.:!,]|$)/iu;
+
+/** Remove placeholder-only text ("Trenger info") and empty "== Film ==" stubs. */
 function pruneEmptySections(blocks: Block[]): Block[] {
   const withoutPlaceholders = blocks.filter((block, index) => {
     if (!isPlaceholderBlock(block)) return true;
@@ -628,7 +631,7 @@ function pruneEmptySections(blocks: Block[]): Block[] {
       hasContent = true;
       break;
     }
-    if (hasContent) result.push(block);
+    if (hasContent || STANDALONE_NOTICE.test(block.text)) result.push(block);
   }
   return result;
 }

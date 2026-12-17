@@ -76,6 +76,7 @@ export function TextField({
   onChange,
   placeholder,
   type = "text",
+  maxLength,
   className,
 }: {
   label: string;
@@ -83,6 +84,7 @@ export function TextField({
   onChange: (value: string | null) => void;
   placeholder?: string;
   type?: string;
+  maxLength?: number;
   className?: string;
 }) {
   const id = useId();
@@ -91,7 +93,7 @@ export function TextField({
       <label htmlFor={id} className="block text-xs font-medium text-muted-foreground">
         {label}
       </label>
-      <input id={id} type={type} value={value ?? ""} placeholder={placeholder} onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)} className={cn(inputClass, "mt-1")} />
+      <input id={id} type={type} maxLength={maxLength} value={value ?? ""} placeholder={placeholder} onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)} className={cn(inputClass, "mt-1")} />
     </div>
   );
 }

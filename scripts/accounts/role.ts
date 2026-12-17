@@ -1,8 +1,9 @@
 import { db } from "../../lib/db";
+import { operatorArguments } from "./operator";
 
-const [id, role] = process.argv.slice(2);
-if (!process.env.EDITS_DATABASE_URL?.startsWith("file:") || !/^[a-f0-9-]{36}$/.test(id ?? "") || !["admin", "member"].includes(role)) {
-  throw new Error("Usage: EDITS_DATABASE_URL=file:<local database> bun scripts/accounts/role.ts <account UUID> admin|member");
+const [id, role, extra] = operatorArguments();
+if (extra !== undefined || !/^[a-f0-9-]{36}$/.test(id ?? "") || !["admin", "member"].includes(role)) {
+  throw new Error("Usage: bun scripts/accounts/role.ts [--remote] <account UUID> admin|member");
 }
 const client = await db();
 const [result] = await client.batch(

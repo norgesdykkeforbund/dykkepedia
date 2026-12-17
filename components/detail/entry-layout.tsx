@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { CMAS_LEVELS, depthExceedsLevel } from "@/lib/cmas";
 import type { Access, DepthRange, EntryDetail, EntryKind, EntrySummary, Fact, LevelInfo, PageKind, Tag, Travel } from "@/lib/content/types";
 import { tabForKind, OVERVIEW_TABS } from "@/lib/filters";
-import { formatAccess, formatDepth, formatNumber } from "@/lib/format";
+import { depthNote, formatAccess, formatDepth, formatNumber } from "@/lib/format";
 import { MAX_WALK_DISTANCE, formatCoordinate, formatDegreesMinutes, formatDuration, walkMinutes } from "@/lib/geo";
 import { DIVE_FIELDS, HANDLED_FIELDS, LOSS_FIELDS, SHOWN_ELSEWHERE, VESSEL_FIELDS } from "@/lib/labels";
 import type { FieldChange } from "@/lib/doc/diff";
@@ -174,7 +174,7 @@ export function TravelCells({ access, travel, detail }: { access: Access | null;
   const walk = walkMinutes(travel?.roadDistance, Boolean(access?.shore));
   let walkValue: string | null = null;
   let walkDetail: string | undefined;
-  if (access && !access.shore) {
+  if (access?.boat && !access.shore) {
     walkValue = "Båtdykk";
   } else if (walk !== null) {
     walkValue = walk <= 1 ? "Rett ved veien" : `ca. ${walk} min`;
@@ -198,6 +198,8 @@ export function TravelCells({ access, travel, detail }: { access: Access | null;
 /** How a depth value is meant: a range is shallowest to deepest; one number is not specified further. */
 export function depthDetail(depth: EntryDetail["depth"]): string | undefined {
   if (!depth) return undefined;
+  const note = depthNote(depth);
+  if (note) return note;
   if (depth.min !== null && depth.max !== null && depth.min !== depth.max) return depth.open ? "Grunnest – dypest, og dypere" : "Grunnest – dypest";
   if (depth.max !== null) return depth.open ? "Og dypere" : "Uklart om grunnest eller dypest";
   return depth.raw ? `«${depth.raw}»` : undefined;

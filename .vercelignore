@@ -10,10 +10,12 @@ dist/
 coverage/
 
 # project-specific large assets not needed at build time
-images/
+/images/
 data/
 wiki-pages.xml
 scripts/
+# The tests import the private archive tools under scripts/ during local checks.
+/tests/
 
 # sqlite artifacts
 *.sqlite

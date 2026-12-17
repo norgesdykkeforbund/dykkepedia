@@ -291,7 +291,7 @@ for (const slug of slugs) {
     const saved = validateDoc(JSON.parse(JSON.stringify({ ...sent, fields })), { base: empty, resolvePage, mediaPaths, uploads: new Map(), archivePicture: getArchivePicture });
     // A picture's `file` is its name as the earlier wiki's text wrote it ("oldenburg prop mattduke.jpg"); one put in anew is named by its stored path ("Oldenburg prop mattduke.jpg"). Nothing shown depends on it.
     const shown = (sections: PageDoc["sections"]) => JSON.stringify(sections, (key, value) => (key === "file" ? undefined : value));
-    // A caption without a picture (four imported pages) is kept only where the page had it, so not on a page made anew.
+    // A caption without a picture is kept only where the page already had it.
     const picture = same(saved.fields.image, stored.fields.image) && same(saved.fields.imageCaption, stored.fields.image ? stored.fields.imageCaption : null);
     if (shown(saved.sections) === shown(sent.sections) && same(saved.notes, sent.notes) && picture) madeAnew += 1;
     else {

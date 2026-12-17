@@ -17,10 +17,19 @@ it("keeps account tables and private data out of a downloadable database", async
     "create table media_files(id integer, filename_norm text, filename text, path text, content blob)",
     "create table revisions(id integer primary key, slug text)",
     "insert into revisions values(1,'Public page')",
+    "create table feedback(id integer primary key, email text)",
+    "insert into feedback values(1,'private-marker-feedback@example.invalid')",
+    "create table comments(id integer primary key, body text, hidden integer, voter text)",
+    "insert into comments values(1,'Public comment',0,'private-marker-visitor'), (2,'private-marker-hidden',1,'v')",
+    "create table checkin_photos(id integer primary key, comment_id integer, hidden integer, voter text, bytes blob)",
+    "insert into checkin_photos values(1,1,0,'private-marker-visitor','shown'), (2,2,0,'v','private-marker-hidden'), (3,null,0,'v','private-marker-unsaved')",
+    "create table page_pictures(id integer primary key, revision_id integer, hidden integer, voter text, bytes blob)",
+    "insert into page_pictures values(1,1,0,'private-marker-visitor','shown'), (2,1,1,'v','private-marker-hidden'), (3,null,0,'v','private-marker-unsaved'), (4,42,0,'v','private-marker-orphan')",
     ...Object.values(accountTables).flat(),
     "insert into accounts(id,name,name_key,email,created) values('1','Dykker','dykker','private-marker@example.invalid',1)",
     "insert into credentials values('1','1','private-marker-key',0,1,null)",
     "insert into sessions values('private-marker-session','1','1',1,2)",
+    "insert into account_tokens values('private-marker-invite','invite','{}',2)",
     "insert into account_tokens values('private-marker-token','recovery','{}',2)",
     "insert into profile_claims(id,account,slug,evidence,created) values('1','1','Bruker:Test','private-marker-evidence',1)",
     "insert into revision_authors values(1,'1')",
@@ -32,10 +41,21 @@ it("keeps account tables and private data out of a downloadable database", async
   const dump = createClient({ url: "file:" + output });
   try {
     const names = (await dump.execute("select name from sqlite_master where type='table' order by name")).rows.map(row => row.name);
-    expect(names).toEqual(["about", "media_files", "revisions"]);
+    expect(names).toEqual(["about", "checkin_photos", "comments", "media_files", "page_pictures", "revisions"]);
+    for (const table of ["checkin_photos", "comments", "page_pictures"]) {
+      const result = await dump.execute("select id,voter from " + table);
+      expect(result.rows.map(row => [row.id, row.voter])).toEqual([[1, ""]]);
+    }
     expect((await dump.execute("select slug from revisions")).rows[0].slug).toBe("Public page");
     expect(readFileSync(output).includes("private-marker")).toBe(false);
   } finally {
     dump.close();
   }
+  const changed = createClient({ url });
+  await changed.execute("alter table revisions add column private_contact text");
+  changed.close();
+  expect(() => execFileSync("bun", ["scripts/data/public-dump.ts", "--archive", source, "--out", join(dir, "second.sqlite")], {
+    env: { ...process.env, TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "" },
+    stdio: "pipe",
+  })).toThrow(/Review the export columns for revisions/);
 });

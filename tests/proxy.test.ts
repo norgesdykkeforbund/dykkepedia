@@ -55,9 +55,9 @@ describe("proxy", () => {
     expect(answer("/wiki/Spring", "GET", "SE")).toBe("next");
   });
 
-  it("runs only for the API and the pages for editing", () => {
+  it("matches the API, editing pages and wiki titles, leaving other reads alone", () => {
     const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
-    for (const url of ["/api/pages", "/api/pages/D%2FS_Olof/kommentarer", "/ny", "/tilbakemelding", "/wiki/Spring/rediger", "/wiki/D%2FS_Olof/rediger"]) expect(runs(url)).toBe(true);
-    for (const url of ["/", "/wiki/Spring", "/wiki/Spring/historikk", "/oversikt", "/sok", "/media/images/a/a2/x.jpg", "/_next/image"]) expect(runs(url)).toBe(false);
+    for (const url of ["/wiki/Spring", "/api/pages", "/api/pages/D%2FS_Olof/kommentarer", "/ny", "/tilbakemelding", "/wiki/Spring/rediger", "/wiki/D%2FS_Olof/rediger"]) expect(runs(url)).toBe(true);
+    for (const url of ["/", "/wiki/Spring/historikk", "/oversikt", "/sok", "/media/images/a/a2/x.jpg", "/_next/image"]) expect(runs(url)).toBe(false);
   });
 });

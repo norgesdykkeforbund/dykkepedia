@@ -1,5 +1,5 @@
 /**
- * Metadata stripping for the public data dump (scripts/data/public-dump.ts).
+ * Metadata stripping shared by the media route and public data dump.
  *
  * The earlier version's originals carry camera metadata: names, work e-mail
  * addresses, a phone number, positions and serial numbers

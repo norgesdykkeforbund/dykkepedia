@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
+import { DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(DYKKEPEDIA_ORIGIN),
   title: { default: "Dykkepedia – dykkesteder, vrak og forhold i Norge", template: "%s · Dykkepedia" },
   description: "Kart og oversikt over dykkesteder, vrak, klubber og gassfylling i Norge, med vær, tidevann, sjøtemperatur og kjøretid.",
 };

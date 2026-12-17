@@ -1,20 +1,23 @@
 # Accounts and historical attribution
 
-Keep reading and editing open. A signed-in editor can publish under a public
+Registration is invite-only. Keep reading and anonymous editing open.
+A signed-in editor can publish under a public
 name or choose «Lagre anonymt». Vote and comment ownership still uses the
 visitor cookie. A profile lists its 100 most recent attributed revisions.
 
 ## Local checks
 
-Use the same local SQLite file for the server and the role command. Open
+Use the same local SQLite file for the server and both operator commands. Open
 [the account page](http://localhost:3000/konto) on the port printed by Next.
 Local passkeys belong to localhost. They cannot sign in to dykkepedia.com.
 
 ```sh
+EDITS_DATABASE_URL=file:data/edits.sqlite bun scripts/accounts/invite.ts
 EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
 ```
 
-1. Register a new name. Add another passkey on a separate device. Sign out,
+1. Choose «Jeg har en invitasjon». Enter the private code, choose a new
+   name and create a passkey. Add a second key on a separate device. Sign out,
    sign back in, revoke the other key and check its session stops working.
 2. Verify an optional recovery address. Development writes each message to
    a private file in `data/local-mail/`. Read the newest file for that address.
@@ -36,11 +39,19 @@ have no reviewer ID. A signed-in member still needs the admin role.
 Production and Vercel always require an administrator. Bind the development
 server to loopback when testing private content.
 
-## Granting local access
+## Invitations and roles
+
+2026-12-17. The owner chose to invite administrators first. A single-use
+code expires after 48 hours. Share it privately and never include it in
+a URL. The database stores a digest. A verified registration consumes the
+code in the same transaction that creates the account, key and session.
+Cancelling or failing the passkey prompt leaves the invitation usable.
+An invitation always creates a member. Neither a claim nor an invitation
+can grant administrator privileges.
 
 Use the account UUID shown at the bottom of «Min konto». Confirm the person's
-identity and UUID directly before granting access. This command only accepts
-a local database. Replace ACCOUNT_UUID and use the server's actual file.
+identity and UUID directly before granting access. Replace ACCOUNT_UUID and
+use the server's actual local file.
 
 ```sh
 EDITS_DATABASE_URL=file:data/edits.sqlite bun scripts/accounts/role.ts ACCOUNT_UUID admin
@@ -51,12 +62,20 @@ pending recovery codes. Sign in again to reach «Moderering» from «Min konto»
 No browser action grants roles. Never promote a user based on registration
 order, a display name or a profile claim.
 
+On an approved production rollout, set the operator process's
+`EDITS_DATABASE_URL` to the intended libSQL URL and `EDITS_AUTH_TOKEN`
+to a write token in a private environment. Set `NEXT_PUBLIC_ACCOUNTS_ENABLED`
+to `true` for a production process. Use `bun scripts/accounts/invite.ts --remote`
+and `bun scripts/accounts/role.ts --remote ACCOUNT_UUID admin`. Both commands
+refuse implicit remote access. Never paste tokens or invitations into logs.
+
 ## Decisions and evidence · 2026-12-17
 
 - The owner could not find profile claims below the recovery settings. The
   direct link `/konto?profil=1` puts the application before key management.
-- The owner chose optional passkey sign-in and optional verified recovery
-  email. Require user verification, a discoverable key and a single-use
+- Members and admins must sign in with a passkey. Only members can opt
+  into recovery by verified email. A code only starts replacement of a
+  lost key and cannot create a session by itself. Require user verification, a discoverable key and a single-use
   five-minute challenge. Store public keys and session digests. Sessions last
   14 days. Key and recovery settings require a login within ten minutes.
   Email codes expire after 15 minutes. Admins require passkeys for recovery
@@ -70,8 +89,11 @@ order, a display name or a profile claim.
   for passwords or ID documents, and revoke disputed links while reviewing.
   Reviewers cannot decide their own claims. Decisions and evidence are private.
 - Chromium virtual authenticators exercised the local flows on a separate
-  database. Run `bun run test tests/accounts.test.ts` for origin, role,
-  replay, attribution and claim checks.
+  database at 390 and 1280 px. Checked the invitation, spare key,
+  revocation, signed and anonymous edits, admin promotion, claim approval
+  and revocation, recovery and invalidation of the old key and sessions.
+  Run `bun run test tests/accounts.test.ts tests/invitation.test.ts` for
+  overlapping enrollments, origin, role, replay, attribution and claim checks.
 
 ## Production hold · 2026-12-17
 
@@ -81,6 +103,8 @@ Do not issue credentials bound to the temporary Vercel hostname. Prefer a
 single canonical sign-in origin. Related Origin Requests require support
 on the canonical host and in the browser.
 
+Public signup and moving domains are separate decisions. Anonymous editing
+remains available from Norway. There is no email-only sign-in.
 Production builds default to accounts off. Keep `MODERATION_TOKEN` in place
 for existing moderation. Once approved, back up visitor tables, configure
 the origin and recovery mail, set `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` for
@@ -89,7 +113,8 @@ Account-enabled builds reject the old key.
 
 The public export creates a new file with selected tables. Run
 `bun run test tests/public-dump.test.ts` to check exclusion of account data.
-Full backups are private. Review new columns on exported tables separately.
+Full backups are private. The exporter refuses unreviewed visitor columns.
+Check the allowlist when adding columns to any exported table.
 
 ## Release checks
 

@@ -23,6 +23,7 @@ export function Footer() {
             <Link href="/siste-endringer" className="text-muted-foreground underline">
               Siste endringer
             </Link>
+            <Link href="/om#personvern" className="text-muted-foreground underline">Personvern</Link>
             {accountsEnabled && <AccountLink />}
           </p>
         </div>

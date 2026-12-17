@@ -1,3 +1,4 @@
+import { escapedAnchor } from "@/lib/wiki-namespaces";
 import { FactsPanel } from "@/components/detail/facts-panel";
 import type { RenderArea } from "@/components/edit/edit-area";
 import { getImportedDoc } from "@/lib/content/load";
@@ -10,7 +11,7 @@ import type { EntryDetail, EntrySummary, Fact, ImageInfo } from "@/lib/content/t
 import { pictureKey } from "@/lib/media-url";
 import type { TimelinePicture } from "@/lib/checkins/timeline";
 import type { Block } from "@/lib/doc/model";
-import { formatDate } from "@/lib/format";
+import { accessNote, formatDate } from "@/lib/format";
 import { directionsUrl, formatDuration } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { TagBadge } from "@/components/ui";
@@ -92,7 +93,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const lead = firstHeading > 0 ? blocks.slice(0, firstHeading) : [];
   const body = blocks.slice(lead.length);
   const headings = contentsHeadings(body);
-  const aliases = page.freeBody && !preview ? sectionAliases(page.kind, body, getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined;
+  const aliases = page.freeBody || preview ? sectionAliases(page.kind, body, preview ? undefined : getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined;
   const authorAnchors = new Set(aliases ? [...aliases.values()].flat() : []);
   const field: RenderArea = edit ?? ((_, content) => content);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
@@ -231,7 +232,7 @@ function DiveFacts({ page, summary, changed }: { page: EntryDetail; summary: Ent
       <FactCell label="Dybde" change={changed.get("depth")} muted={depth.muted} detail={depth.muted ? undefined : depthDetail(page.depth)}>
         {depth.value}
       </FactCell>
-      <FactCell label="Adkomst" change={changed.get("access")} muted={access.muted}>
+      <FactCell label="Adkomst" change={changed.get("access")} muted={access.muted} detail={accessNote(page.access)}>
         {access.value}
       </FactCell>
       <TravelCells access={page.access} travel={summary?.travel ?? null} />
@@ -302,6 +303,7 @@ function PositionBlock({
       aria-label="Posisjon"
       className={cn("scroll-mt-[calc(var(--sticky-top)+1rem)]", moved && "diff-cell-ins -m-2 rounded-xl p-2")}
     >
+      {anchor && escapedAnchor(anchor) !== anchor && <span id={escapedAnchor(anchor)} className="block scroll-mt-[calc(var(--sticky-top)+1rem)]" />}
       {past ? null : preview ? (
         <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">Kartet vises etter lagring</div>
       ) : (
@@ -406,6 +408,7 @@ function ContactBlock({ page }: { page: EntryDetail }) {
 
 function GasAndHours({ page }: { page: EntryDetail }) {
   const gas = page.gas;
+  const closed = page.tags.includes("closed");
   const gases = gas
     ? [
         { label: "Luft", value: gas.air },
@@ -416,13 +419,13 @@ function GasAndHours({ page }: { page: EntryDetail }) {
       ]
     : [];
   const anyGas = gases.some((item) => item.value);
-  if (!anyGas && page.openingHours.length === 0) return null;
+  if (!anyGas && !gas?.notes && page.openingHours.length === 0) return null;
   return (
     <div className={GAS_HOURS_CLASS}>
-      {anyGas ? (
+      {anyGas || gas?.notes ? (
         <section>
-          <h2 className="text-sm font-semibold text-ink">Gassfylling</h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
+          <h2 className="text-sm font-semibold text-ink">{closed ? "Tidligere gassfylling" : "Gassfylling"}</h2>
+          {anyGas && <ul className="mt-2 space-y-1.5 text-sm">
             {gases.map((item) => (
               <li key={item.label} className={item.value ? "flex items-center gap-2 font-semibold text-ink" : "flex items-center gap-2 text-muted-foreground"}>
                 {item.value ? <Check className="size-4 text-level-1" aria-hidden /> : <X className="size-4" aria-hidden />}
@@ -432,13 +435,13 @@ function GasAndHours({ page }: { page: EntryDetail }) {
                 </span>
               </li>
             ))}
-          </ul>
+          </ul>}
           {gas?.notes ? <p className="mt-3 text-sm text-muted-foreground">{gas.notes}</p> : null}
         </section>
       ) : null}
       {page.openingHours.length > 0 ? (
         <section>
-          <h2 className="text-sm font-semibold text-ink">Åpningstider</h2>
+          <h2 className="text-sm font-semibold text-ink">{closed ? "Tidligere åpningstider" : "Åpningstider"}</h2>
           <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
             {page.openingHours.map((row) => (
               <div key={row.label} className="contents">

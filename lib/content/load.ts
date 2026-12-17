@@ -71,7 +71,8 @@ function load(): Store {
 export function getImportedDoc(slug: string): ImportedPage | null {
   if (isProjectSlug(slug)) return getProjectPage(slug);
   if (isTalkSlug(slug)) return getArchivedTalk(slug);
-  return load().docs[slug] ?? null;
+  const { docs } = load();
+  return Object.hasOwn(docs, slug) ? docs[slug] : null;
 }
 
 function withEnrichment(entry: EntrySummary, enrichment: Record<string, Enrichment>): EntrySummary {
@@ -133,7 +134,7 @@ export function lookupKey(value: string) {
   } catch {
     // keep as is
   }
-  return decoded.replaceAll("_", " ").replace(/\s+/g, " ").trim().toLocaleLowerCase("nb-NO");
+  return decoded.normalize().replaceAll("_", " ").replace(/\s+/g, " ").trim().toLocaleLowerCase("nb-NO");
 }
 
 export function getEntries(): EntrySummary[] {
@@ -149,7 +150,8 @@ export function getArticles(): ArticleSummary[] {
 }
 
 export function getPage(slug: string): EntryDetail | null {
-  return load().pages[slug] ?? null;
+  const { pages } = load();
+  return Object.hasOwn(pages, slug) ? pages[slug] : null;
 }
 
 export function getPageSlugs(): string[] {
@@ -169,8 +171,8 @@ export function resolveSlug(requested: string): { page: EntryDetail } | { redire
   } catch {
     // keep as is
   }
-  if (pages[slug]) return { page: pages[slug] };
-  if (redirects[slug]) return { redirect: redirects[slug] };
+  if (Object.hasOwn(pages, slug)) return { page: pages[slug] };
+  if (Object.hasOwn(redirects, slug)) return { redirect: redirects[slug] };
   const match = lookup.get(lookupKey(slug));
   return match ? { redirect: match } : null;
 }
@@ -178,5 +180,5 @@ export function resolveSlug(requested: string): { page: EntryDetail } | { redire
 /** Map of existing slugs, for rendering links in client components. */
 export function pageTitle(slug: string): string | null {
   if (isProjectSlug(slug)) return getProjectPage(slug)?.doc.title ?? null;
-  return load().pages[slug]?.title ?? null;
+  return getPage(slug)?.title ?? null;
 }

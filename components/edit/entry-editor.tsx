@@ -15,6 +15,7 @@ import { CMAS_LEVELS, LEVEL_ORDER, type CmasLevel } from "@/lib/cmas";
 import type { Contact, EntryKind, EntrySummary, GasInfo, Tag } from "@/lib/content/types";
 import { type FactRow, factSuggestions, newFactRowId } from "@/lib/doc/edit-state";
 import { TAG_LABEL } from "@/lib/labels";
+import { accessNote, depthNote, formatAccess, formatDepth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Chip } from "@/components/ui";
 import {
@@ -131,13 +132,15 @@ function KeyFactsEditor({ summary }: { summary: EntrySummary | null }) {
     const levels = LEVEL_ORDER.filter((item) => (item === level ? !current.includes(item) : current.includes(item)));
     update({ level: levels.length ? { levels, min: levels[0], raw: null, conflict: false } : null });
   };
-  const setDepth = (change: { min?: number | null; max?: number | null; open?: boolean }) => {
-    const next = { min: draft.depth?.min ?? null, max: draft.depth?.max ?? null, open: draft.depth?.open ?? false, raw: "", ...change };
-    update({ depth: next.min === null && next.max === null && !next.open ? null : next });
+  const depthText = formatDepth(draft.depth) ? depthNote(draft.depth) : draft.depth?.raw;
+  const accessText = formatAccess(draft.access) ? accessNote(draft.access) : draft.access?.raw;
+  const setDepth = (change: { min?: number | null; max?: number | null; open?: boolean; raw?: string }) => {
+    const next = { min: draft.depth?.min ?? null, max: draft.depth?.max ?? null, open: draft.depth?.open ?? false, raw: depthText ?? "", ...change };
+    update({ depth: next.min === null && next.max === null && !next.open && !next.raw ? null : next });
   };
-  const setAccess = (change: { shore?: boolean; boat?: boolean }) => {
-    const next = { shore: draft.access?.shore ?? false, boat: draft.access?.boat ?? false, raw: "", ...change };
-    update({ access: next.shore || next.boat ? next : null });
+  const setAccess = (change: { shore?: boolean; boat?: boolean; raw?: string }) => {
+    const next = { shore: draft.access?.shore ?? false, boat: draft.access?.boat ?? false, raw: accessText ?? "", ...change };
+    update({ access: next.shore || next.boat || next.raw ? next : null });
   };
 
   const level = levelValue(draft.level);
@@ -167,6 +170,8 @@ function KeyFactsEditor({ summary }: { summary: EntrySummary | null }) {
           <span className="sr-only">Endre {label.toLocaleLowerCase("nb-NO")}</span>
         </button>
       </dd>
+      {name === "access" && accessNote(draft.access) ? <dd className="text-xs leading-5 text-muted-foreground">{accessText}</dd> : null}
+      {name === "depth" && depthNote(draft.depth) ? <dd className="text-xs leading-5 text-muted-foreground">{depthText}</dd> : null}
     </div>
   );
 
@@ -217,7 +222,7 @@ function KeyFactsEditor({ summary }: { summary: EntrySummary | null }) {
             </div>
           </div>
           {inverted ? <p className="mt-1 text-xs text-danger-ink">Grunnest kan ikke være dypere enn dypest.</p> : null}
-          {draft.depth?.raw && draft.depth.min === null && draft.depth.max === null ? <p className="mt-1 text-xs text-muted-foreground">Står nå: «{draft.depth.raw}»</p> : null}
+          <TextField className="mt-3" label="Merknad om dybde" value={draft.depth?.raw ?? null} onChange={raw => setDepth({ raw: raw ?? "" })} maxLength={200} />
         </>
       )}
       {cell("access", "Adkomst", access)}
@@ -230,7 +235,7 @@ function KeyFactsEditor({ summary }: { summary: EntrySummary | null }) {
             <Check label="Fra land" checked={draft.access?.shore ?? false} onChange={(shore) => setAccess({ shore })} />
             <Check label="Fra båt" checked={draft.access?.boat ?? false} onChange={(boat) => setAccess({ boat })} />
           </div>
-          {draft.access?.raw && !draft.access.shore && !draft.access.boat ? <p className="mt-2 text-xs text-muted-foreground">Står nå: «{draft.access.raw}»</p> : null}
+          <TextField className="mt-3" label="Merknad om adkomst" value={draft.access?.raw ?? null} onChange={raw => setAccess({ raw: raw ?? "" })} maxLength={200} />
         </>
       )}
       <TravelCells access={draft.access} travel={summary?.travel ?? null} detail={moved ? "Regnes ut på nytt når du lagrer" : undefined} />

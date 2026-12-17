@@ -2,12 +2,13 @@
 
 ## Current review · 2026-12-17
 
-The owner approved the UI and Spring release on scuba-smoky.vercel.app.
+The owner approved the UI and Spring release, then the tested compatibility
+candidate on scuba-smoky.vercel.app only, with indexing and accounts off.
 Keep accounts local until the canonical domain and recovery mail are ready.
 DNS changes and deployment of accounts need separate approval.
 
 - [x] Assess [cutover risks](cutover-risk.md) across MediaWiki, deployed v2 and local develop. Separate broken incoming links from missing content.
-- [ ] Replay legacy title, revision and file URLs on the release candidate. Verify destination identity, literal slashes, Unicode paths, credits and accepted retirements.
+- [x] Replay legacy title, revision and file URLs on the release candidate. Verify destination identity, literal slashes, Unicode paths, credits and accepted retirements.
 - [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
 - [x] Reproduce narrow header wrapping on Spring, check the two-row fix and section offsets locally, and confirm HTTPS on the current .com hosts.
 - [x] Publish the mobile header and anchor offsets, map hover fixes, shorter interface text, contents menu, Spring pilot and project search. Verify on the live site. See [release checks](wiki-compatibility.md#live-release-checks).
@@ -19,9 +20,14 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Enlarge framed main pictures on imported places. Check the full image and matching read and edit geometry at phone and desktop sizes.
 - [x] Keep the title, hero, facts and first text stationary on Rediger at desktop and phone widths. Verify field activation, typing, save dialog and cancel. See [visual editor](visual-editor.md).
 - [x] Shorten the feedback, editor, address and empty-state copy.
-- [ ] Review the intentional section changes in Helleneset before converting its saved version. It retains the fixed layout.
-- [ ] Decide whether to support a member sign-in method for people who cannot use passkeys before opening registration.
-- [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
+- [x] Review Helleneset. Preserve the deliberate section move when the complete saved body matches, including the earlier #links anchor.
+- [x] Recover missing notices, captions and organisation tables. Show access and depth qualifications and avoid inferred maxima from ambiguous descriptions.
+- [x] Gate registration behind one-time invitations and test overlapping signups, role changes, private recovery, claims and anonymous edits.
+- [x] Check the public dump for invitations, account data, feedback, hidden and unclaimed uploads. Stop on unreviewed visitor columns.
+- [ ] Publish the checked candidate to scuba-smoky only and verify historical URLs, media, the editor and disabled indexing and accounts.
+- [ ] Rehearse restoring visitor data in isolation and check fresh sign-in, revocations, media and edits.
+- [x] The owner requires a passkey for everyone with an account. Verified email can only recover member access. Anonymous edits remain open.
+- [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
 - [x] Surface profile claims on the login screen and in account settings. Remove redundant reader and editor instructions while preserving privacy and data loss warnings.
 - [x] Allow signed-out moderation on localhost in development with a local edits database. Keep production admin-only.
@@ -139,7 +145,7 @@ From the owner's review feedback and answers. This is the task list: done in thi
   - Also built: a site of the club's own for its own host (owner: "give a club a subdomain which still be rendered as a more standard site … to connect sub bsi domain to"). It serves sub-bsi.no, www.sub-bsi.no and `sub-bsi.<any domain>`, routed in `next.config.ts`.
   - Live since 2026-12-06 (deploy of 309d889). The two articles were created in production with a note that the board is to read them through, and `/wiki/SUB-BSI` no longer lists Thursday or «Styret» as a phone. Checked live: every tab in both languages, the calendar (the club's two events in March), the redirects, a 404, `/oversikt` without the articles, at 1280 and 390 px. The club's own host is only checked locally (`sub-bsi.localhost`), since no domain points at the project yet.
   - Left for the owner: a domain for it on the Vercel project (none is on the account); the board's read-through of the translation; adding sub-bsi.no to the project when the club moves its DNS.
-- [ ] Found in the publication review (item 23, `docs/publication-review.md`), none blocking the site: `/media` serves the earlier version's originals with their camera metadata (names, contacts, positions), while display copies, new uploads and the public dump are stripped (open question for the owner). Done 2026-12-05: a «Kildekode» section on /om (AGPL section 13: the code and the data dump on GitHub); Geonorge's place names, which the header search uses, credited in /om's sources; `data/.gitkeep` for fresh clones.
+- [x] Resolved in the compatibility candidate with the public export metadata filter. Found in the publication review (item 23, `docs/publication-review.md`), none blocking the site: `/media` serves the earlier version's originals with their camera metadata (names, contacts, positions), while display copies, new uploads and the public dump are stripped (open question for the owner). Done 2026-12-05: a «Kildekode» section on /om (AGPL section 13: the code and the data dump on GitHub); Geonorge's place names, which the header search uses, credited in /om's sources; `data/.gitkeep` for fresh clones.
 - [x] A deploy uploaded the local production build (`.next-check/`, 12,958 files) and hit Vercel's free-plan cap of 5,000 file uploads a day (2026-12-05). `.vercelignore` now excludes it; `scripts/deploy.sh` deploys a clean copy of HEAD as one archive, which the cap doesn't count.
 - [x] Places created on the live site before item 14 would show «Ukjent» drive time until their next save; checked: none exist (production has 1 revision).
 - [x] A filtered /oversikt link opened directly (e.g. `?vis=vrak` from outside) shows the unfiltered list for the moment before scripts run, then the filtered one (since item 18). Links within the site don't. Done 2026-12-05: a small inline script in the server-rendered list hides it behind «Henter utvalget …» when the address carries a filter, tab or order (for at most 8 s). Checked on a production build: filtered with scripts blocked shows the note, then the list after 8 s; unfiltered shows the list at once; normal loads show the right view with no hydration warnings. The dev server renders the filtered view on the server and can't show the flash.

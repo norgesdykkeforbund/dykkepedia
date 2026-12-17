@@ -14,7 +14,7 @@
  *
  * In it, with the site's own table layout:
  * - `media_files`: every picture of the earlier version, without its camera
- *   metadata (scripts/data/strip-metadata.ts); a file that can't be read is
+ *   metadata (lib/upload/strip-metadata.ts); a file that can't be read is
  *   left out and listed in `about`.
  * - `revisions`: every version saved on the site, as page histories show.
  * - `votes`: each vote with its visitor id replaced by a number used once.
@@ -37,7 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient, type InValue } from "@libsql/client";
 import { SITE_LICENCE } from "@/lib/licence";
-import { stripMetadata } from "./strip-metadata";
+import { stripMetadata } from "@/lib/upload/strip-metadata";
 
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string) => {
@@ -49,11 +49,33 @@ const archivePath = option("--archive", "data/dykkepedia.sqlite");
 const outPath = option("--out", `data/public/dykkepedia-data-${today}.sqlite`);
 
 const VISITOR_TABLES = ["revisions", "votes", "comments", "checkins", "checkin_photos", "page_pictures"] as const;
+// Stop before creating a release if someone adds private state to a public
+// table. A table allowlist alone does not protect against a new column.
+const photoColumns = ["id", "slug", "voter", "photographer", "taken_at", "gps_kept", "hidden", "mime", "width", "height", "small_width", "small_height", "size", "created_at", "small", "bytes"];
+const reviewedColumns: Record<(typeof VISITOR_TABLES)[number], string[]> = {
+  revisions: ["id", "slug", "parent_id", "raw_text", "comment", "detail_json", "entry_json", "article_json", "created_at"],
+  votes: ["slug", "voter", "value", "updated_at"],
+  comments: ["id", "slug", "author", "body", "voter", "created_at", "hidden"],
+  checkins: ["comment_id", "dived_on", "visibility_m", "water_temp_c", "depth_m"],
+  checkin_photos: [...photoColumns, "comment_id", "position"],
+  page_pictures: [...photoColumns, "revision_id"],
+};
 const REMOVED = "";
 
 const visitorUrl = process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite";
 const visitors = createClient({ url: visitorUrl, authToken: process.env.TURSO_AUTH_TOKEN });
 const archive = new Database(archivePath, { readonly: true });
+
+const present = new Set((await rowsOf("select name from sqlite_master where type = 'table'")).map((row) => String(row.name)));
+const selectedColumns = new Map<string, string>();
+for (const table of VISITOR_TABLES) {
+  if (!present.has(table)) continue;
+  const columns = await rowsOf(`pragma table_xinfo(${table})`);
+  if (!columns.length || columns.some(row => !reviewedColumns[table].includes(String(row.name)))) {
+    throw new Error("Review the export columns for " + table + " before publishing.");
+  }
+  selectedColumns.set(table, columns.map(row => row.name).join(","));
+}
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.rmSync(outPath, { force: true });
@@ -62,7 +84,7 @@ out.exec("pragma journal_mode = off; pragma synchronous = off");
 
 /** The CREATE statements of `table` and its indexes, as the source has them. */
 async function schemaOf(table: string): Promise<string[]> {
-  const result = await visitors.execute({ sql: "select sql from sqlite_master where tbl_name = ? and sql is not null order by type desc", args: [table] });
+  const result = await visitors.execute({ sql: "select sql from sqlite_master where tbl_name = ? and type in ('table','index') and sql is not null order by type desc", args: [table] });
   return result.rows.map((row) => String(row.sql));
 }
 
@@ -120,25 +142,25 @@ for (const picture of pictures) {
 out.exec("commit");
 
 // What visitors wrote ----------------------------------------------------------------------
-const present = new Set((await rowsOf("select name from sqlite_master where type = 'table'")).map((row) => String(row.name)));
 for (const table of VISITOR_TABLES) {
   if (!present.has(table)) continue;
   for (const sql of await schemaOf(table)) out.exec(sql);
 }
 const counts: Record<string, number> = {};
-const copy = async (table: (typeof VISITOR_TABLES)[number], sql: string, clean: (row: Record<string, InValue>, index: number) => Record<string, InValue> = (row) => row) => {
-  if (!present.has(table)) return;
-  const rows = (await rowsOf(sql)).map(clean);
+const copy = async (table: (typeof VISITOR_TABLES)[number], clause: string, clean: (row: Record<string, InValue>, index: number) => Record<string, InValue> = (row) => row) => {
+  const columns = selectedColumns.get(table);
+  if (!columns) return;
+  const rows = (await rowsOf(`select ${columns} from ${table} ${clause}`)).map(clean);
   insert(table, rows);
   counts[table] = rows.length;
 };
 const shownComments = "select id from comments where hidden = 0";
-await copy("revisions", "select * from revisions order by id");
-await copy("votes", "select * from votes order by slug, updated_at", (row, index) => ({ ...row, voter: `fjernet-${index + 1}` }));
-await copy("comments", "select * from comments where hidden = 0 order by id", (row) => ({ ...row, voter: REMOVED }));
-await copy("checkins", `select * from checkins where comment_id in (${shownComments}) order by comment_id`);
-await copy("checkin_photos", `select * from checkin_photos where hidden = 0 and comment_id in (${shownComments}) order by id`, (row) => ({ ...row, voter: REMOVED }));
-await copy("page_pictures", "select * from page_pictures where hidden = 0 and revision_id is not null order by id", (row) => ({ ...row, voter: REMOVED }));
+await copy("revisions", "order by id");
+await copy("votes", "order by slug, updated_at", (row, index) => ({ ...row, voter: `fjernet-${index + 1}` }));
+await copy("comments", "where hidden = 0 order by id", (row) => ({ ...row, voter: REMOVED }));
+await copy("checkins", `where comment_id in (${shownComments}) order by comment_id`);
+await copy("checkin_photos", `where hidden = 0 and comment_id in (${shownComments}) order by id`, (row) => ({ ...row, voter: REMOVED }));
+await copy("page_pictures", "where hidden = 0 and revision_id in (select id from revisions) order by id", (row) => ({ ...row, voter: REMOVED }));
 
 // About ---------------------------------------------------------------------------------------
 const commit = (() => {

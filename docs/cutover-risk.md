@@ -1,119 +1,96 @@
-# dykkepedia.com cutover risk · 2026-12-17
+# dykkepedia.com release checks · 2026-12-17
 
-**Hold DNS.** The article archive looks substantially intact. Old URLs can fail
-or silently show a different version. Member access and recovery have only
-been piloted locally. Keep MediaWiki recoverable until the checks below pass.
+Keep DNS unchanged while testing [v2](https://scuba-smoky.vercel.app/oversikt).
+The owner chose the December archive as the baseline and approved a release
+to that Vercel site only. Later changes on MediaWiki are outside the import.
+Account registration stays invite-only in development. Public editing remains
+available from Norway.
 
-Compared public GETs on [MediaWiki](https://dykkepedia.com/wiki/Forside),
-[deployed v2](https://scuba-smoky.vercel.app/oversikt) and local develop
-207ea10 against the 5 December export. The local site has the generic ordered
-import and a test edits database. The deployed site still has the Spring pilot.
-Counts below describe exposure in the export. Only selected URLs were fetched.
-There were no traffic logs to estimate visit frequency.
+## Incoming links
 
-## Resolve before switching
+The first comparison found working MediaWiki pages that returned 404, 403
+or the latest article in place of a historical version on the earlier v2
+release. The candidate resolves those URLs locally from published data.
+Its runtime has no dependency on the [earlier host](https://dykkepedia.com/wiki/Forside).
 
-### 1. Two writable sites and rollback · critical impact, untested recovery
+| Local production replay | Cases | What was checked |
+| --- | ---: | --- |
+| Public titles | 3,755 | Final paths, literal slashes, escaped characters, file references and explicit retirements |
+| Numeric page IDs | 3,755 | Same destinations through the script entry point |
+| Main redirect revisions without a namespace | 226 | A permanent link to the redirect follows its recorded target |
+| Historical versions | 1,504 | 1,470 rendered versions and 34 explicit notices for unavailable content |
+| Original media | 2,097 | Expected stored path, picture type and a second pass through the metadata filter |
+| Thumbnail addresses | 2,097 | Expected image destination and availability of separate display copies |
 
-The [live statistics](https://dykkepedia.com/mediawiki/api.php?action=query&meta=siteinfo&siprop=statistics&format=json)
-reported 139 accounts against 137 at export. The recent-changes API returned
-11 entries, including two user log events since export and no new article
-edits in that window. This is insufficient to establish a complete delta.
-V2 already has independent edits and new pages. A DNS rollback alone could
-strand new edits, uploads and account changes.
+Run `bun scripts/wiki/link-index.ts` against the private export to verify the
+public index. Use `--write` only to regenerate reviewed public identifiers,
+aliases and the eight published file descriptions without media. With a
+local production build, an isolated edits database and local media, run
+`bun scripts/wiki/check-links.ts PORT`. This intentionally targets loopback.
+The 13,434 checks passed. Counts describe cases, including the intentional
+outcomes below. Traffic volume and old links missing from the export are
+unknown.
 
-- Rehearse restoring visitor tables and media into an isolated instance.
-  Include accounts, claims, roles, moderation and feedback. Verify counts
-  and a representative edit, upload and sign-in.
-- Briefly freeze writes, capture both deltas, run the [final import](old-wiki-sync.md)
-  against a copy and inspect the sync report. Review skipped v2 edits,
-  renames, redirects and deletions. Recheck ordered conversion on changed
-  articles, discussions, credits, profile reservations and media separately.
-  Repeat the fetch until no unexplained differences remain.
-- Keep one writable origin. For rollback freeze v2 first, capture its delta
-  and reconcile it before reopening writes on MediaWiki. Retain the earlier
-  system privately in read-only mode.
+- The 1,466 main titles include 81 with literal slashes. Four retired
+  maintenance shortcuts return 410. Query lists and categories go to v2
+  filters. The Algerøy redirect named a missing page, so it opens a search.
+- The 34 versions with no displayable article comprise 19 retired query-list
+  versions and 15 empty or redirected discussions. The resolver never uses
+  an unrelated revision number to silently substitute today's article.
+  History lost in the earlier reinstall cannot be reconstructed from this
+  export. Reused numbers with no title remain inherently ambiguous.
+- The 2,108 file pages include 2,097 originals, three aliases and eight
+  descriptions where MediaWiki already lacked the file. Of the stored
+  paths, 96 required Unicode normalization. Three pairs differ only by
+  case. A thumbnail uses the existing display copy or original, so its
+  intrinsic pixel dimensions can differ. The missing SanctSvithun PDF
+  leads to its surviving description.
+- All 14 absolute links back to Dykkepedia in 12 documents reached their
+  destinations in a local build. Verified Spring's 27 heading, widget and
+  citation IDs, including escaped spellings. Tested a version link with
+  a fragment, both kinds of history feed and literal slashes. See the
+  [article checks](wiki-compatibility.md).
+- The index excludes unpublished accounts, private material and unrelated
+  MediaWiki administration pages. Search, contributions, recent changes,
+  category filters, file paths, permalinks and diffs cover common special
+  links. API compatibility and every MediaWiki extension are out of scope.
+  Check existing access logs for important client traffic before retirement.
 
-### 2. Incoming links and citations · high impact, reproduced
+## Hosting and publication
 
-| Earlier URL | Deployed and local result | Required check |
-|---|---|---|
-| [/wiki/D/S_Afrika](https://dykkepedia.com/wiki/D/S_Afrika) | 404. Encoded D%2FS_Afrika works in v2 | Resolve literal paths against known titles without swallowing editor and history routes. |
-| [/wiki/Dykkepedia_Team](https://dykkepedia.com/wiki/Dykkepedia_Team) | 404. The full project name works | Restore the shortcut to the existing Team page. |
-| [/wiki/Spring?action=history](https://dykkepedia.com/wiki/Spring?action=history) | 200, ordinary article. Same issue for action=edit | Route to history or authorized editor. Preserve read access abroad. |
-| [/wiki/Angeltveit?oldid=6355](https://dykkepedia.com/wiki/Angeltveit?oldid=6355) | 200, ordinary article despite a newer revision 6356 | Verify the actual revision against /wiki/Angeltveit/historikk?vis=w6355. Explain unavailable versions. Test diff links too. |
-| [/mediawiki/index.php?title=Spring&oldid=1139](https://dykkepedia.com/mediawiki/index.php?title=Spring&oldid=1139) | 403 deployed, 404 local | Diagnose the hosting response before relying on application redirects. Retest on the final host. |
-| [/wiki/Fil:Ds_spring1.JPG](https://dykkepedia.com/wiki/Fil:Ds_spring1.JPG) and [image](https://dykkepedia.com/mediawiki/images/4/41/Ds_spring1.JPG) | Both 404. The v2 /media/images/ path works | Preserve image embeds and link description pages to credits and licence information. |
-| [/wiki/Dykkepedia.com:Personvern](https://dykkepedia.com/wiki/Dykkepedia.com:Personvern) | 404 | Route to current privacy information and verify contact details. |
+Check the exact host and response headers for
+[/mediawiki/index.php?title=Spring&oldid=1139](https://scuba-smoky.vercel.app/mediawiki/index.php?title=Spring&oldid=1139).
+The previous deployment returned 403 with `x-vercel-mitigated: deny`.
+An application redirect cannot fix a refusal before the request reaches
+Next.js. Verify the configured edge redirects and the final host before
+switching. A remaining edge block requires a scoped hosting rule or an
+upstream redirect preserving the path and query.
 
-Of 1,466 main titles, 81 contain slashes (77 aliases and four canonical
-pages including D/S Olof). Another 21 miss the main resolver after following
-redirects. These include retired lists, project shortcuts and dangling
-redirects such as Algerøy pointing to Algrøyna, absent from the export.
-Do not count these as 102 missing articles. Test the entire title list
-over HTTP, including destination identity, encoding and redirect loops.
-Twelve imported documents still contain dykkepedia.com/ references. Check
-them on the replacement host. Spring's section links largely survived,
-but cite_note-1 and cite_ref-1 lack matching rendered IDs.
+Before opening indexing, verify certificates for the apex and www, mail
+and verification records, and a path-preserving www redirect. Configure
+`DYKKEPEDIA_ORIGIN=https://dykkepedia.com` for canonical and club links.
+Only enable `DYKKEPEDIA_INDEXING=true` on the approved production build.
+In a local rehearsal the apex served 1,236 distinct sitemap entries.
+The staging hostname disallowed crawling and returned an empty sitemap.
+Review privacy, feedback ownership and [media publication](publication-review.md).
+A cached earlier download may still contain metadata.
 
-All 2,097 archived image paths matched local media rows after Unicode NFC
-normalization. **96 required normalization** for an exact match. The media
-lookup uses exact paths. A simple prefix rewrite to
-/media/images/7/72/Mul%C3%A5s01.jpg returned 404 on both builds. Generate
-mappings to actual stored paths and verify all files, including duplicate
-names, PDFs and thumbnails. This comparison did not verify production bytes.
+## Accounts and data recovery
 
-### 3. Accounts, attribution and moderation · high impact, confirmed gap
+Accounts are independent of switching domains. [Account checks](accounts.md)
+cover invitations, mandatory passkeys, optional member recovery and
+independently reviewed claims. Real mail, production admin access and
+spare passkeys need testing before enabling accounts. Keep the current
+moderation credential until then. Check the [private backup procedures](maintenance.md)
+and restrict access to claim evidence and recovery data.
 
-[/konto](https://scuba-smoky.vercel.app/konto) and its status API returned
-404 on the deployed site. This is intentional during testing. The owner
-wants accounts before the switch. Earlier credentials do not carry over.
-Only 25 of 226 imported contributor names matched an exported account name
-exactly. A match cannot prove ownership.
-
-Follow the [account release checks](accounts.md). Choose one canonical host,
-redirect www before sign-in and test real devices, replacement devices,
-verified recovery mail, admin access with a spare key and a disputed claim.
-Keep review evidence private and retain a way to verify historical authorship
-after MediaWiki closes. Registration requires a passkey. Optional email
-helps only after enrollment. People without passkey support can edit anonymously
-in Norway but cannot create an account or claim a profile. Decide whether
-that exclusion is acceptable. Verify country restrictions, moderation and
-feedback handling with production roles and the development bypass disabled.
-
-### 4. Publication and discoverability · high impact, configuration pending
-
-[Deployed robots.txt](https://scuba-smoky.vercel.app/robots.txt) disallows
-all crawling. Keep staging excluded. Before opening indexing on the final
-host check HTTPS, www redirects with paths and queries, mail records,
-DYKKEPEDIA_ORIGIN, club links and canonical URLs. Review [publication risks](publication-review.md)
-first. The dump strips camera metadata while the media endpoint sends stored
-bytes. Check live originals separately. Test a fresh public export with
-synthetic private account, claim, feedback and moderation records excluded.
-No live database security audit or production restore was performed here.
-
-## Content quality and accepted differences
-
-- Compared revision IDs in revisions.jsonl with content/archive/history.json.
-  All 1,436 non-redirect main revisions were indexed. The other 232 were
-  redirects. An index entry alone cannot guarantee rendered fidelity or
-  restore versions lost before the earlier reinstall.
-- The coverage script measured 249,037 of 249,261 content words held across
-  1,230 documents after excluding empty scaffolding and placeholders.
-  Review the 14 pages below 90%, especially Short Sunderland captions and
-  Norges Dykkeforbund addresses. Check visible warnings, locations, depth,
-  access, references and attribution on representative long articles.
-  Compare Spring, Plura and the retained Helleneset layout with saved edits.
-  [Earlier checks](wiki-compatibility.md) cover the 17 recent front-page links.
-- The namespace resolver matched 62/68 article discussions, 38/43 user
-  titles and 4/38 project titles. Review exceptions privately for legitimate
-  contributions. Never auto-publish excluded profiles. Forside, Spring,
-  Dykkepedia.com:Om and Diskusjon:Afrika opened on both builds.
-- The owner accepts replacement navigation and retired category and general
-  meta pages. MediaWiki API clients are a separate compatibility risk.
-  The recent-changes endpoint returned 403 deployed and 404 locally.
-  Check logs for active consumers, feeds or embedded maps before retirement.
-- After switching, monitor 403/404/5xx responses by legacy path family,
-  incorrect revision targets, failed saves, recovery and uploads. Pause
-  writes if data diverges or private data appears. Rehearse the rollback
-  above before changing DNS.
+Before switching, verify an isolated restore of the production visitor
+tables, revision ownership, moderation state and uploaded pictures.
+Reconcile credentials and roles against the latest revocations. Invalidate
+old sessions and outstanding codes before accepting sign-ins. Keep the
+earlier system recoverable and read-only. Use one writable origin. For a
+rollback, first pause v2 writes, preserve new v2 data and record outstanding
+edits, uploads and account changes. Restoring DNS alone will strand them.
+Monitor 403, 404 and 5xx responses by historical path, failed saves, uploads
+and moderation access. Log paths and aggregate counts without private tokens,
+query contents or request bodies.

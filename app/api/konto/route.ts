@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-type Input = { action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
+type Input = { invitation?: unknown; action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
 
 export async function POST(request: NextRequest) {
   if (!accountsEnabled) return new NextResponse(null, { status: 404 });
@@ -60,7 +60,8 @@ export async function POST(request: NextRequest) {
       return result;
     }
     if (action === "login" || action === "register" || action === "add" || action === "recover") {
-      return await begin(action, user, value, new URL(origin).hostname);
+      const invitation = typeof body?.invitation === "string" ? body.invitation.trim() : "";
+      return await begin(action, user, value, new URL(origin).hostname, invitation);
     }
     if (action === "finish" && body?.response) return await finish(request, user, body.response, origin);
 

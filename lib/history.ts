@@ -13,6 +13,7 @@
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import fs from "node:fs";
 import path from "node:path";
+import { getArchivedTalk } from "@/lib/content/archive";
 import { getImportedDoc, pageTitle } from "@/lib/content/load";
 import { resolveInNamespace } from "@/lib/content/namespaces";
 import { db } from "@/lib/db";
@@ -37,6 +38,16 @@ let oldHistories: Record<string, OldHistory> | null = null;
 export function oldWikiHistories(): Record<string, OldHistory> {
   oldHistories ??= readArchive<Record<string, OldHistory>>("history.json", {});
   return oldHistories;
+}
+
+// Discussions of renamed pages may be archived under their earlier title.
+// Never attach a redirect page's history to an unrelated discussion.
+function archiveTitle(slug: string) {
+  return slug.startsWith("Diskusjon:") ? getArchivedTalk(slug)?.source.replaceAll(" ", "_") ?? slug : slug;
+}
+
+export function historyFor(slug: string) {
+  return oldWikiHistories()[archiveTitle(slug)] ?? null;
 }
 
 let oldVersions: Record<string, Record<string, PageDoc | null>> | null = null;
@@ -68,7 +79,7 @@ async function siteRows(slug: string): Promise<SiteRow[]> {
 export async function pageVersions(slug: string, { imported, saved }: { imported: boolean; saved: boolean }): Promise<Version[]> {
   const rows = saved ? await siteRows(slug) : [];
   const importedPage = imported ? getImportedDoc(slug) : null;
-  const old = oldWikiHistories()[slug] ?? null;
+  const old = historyFor(slug);
   const base = old?.revisions.find((revision) => revision.id === old.base) ?? null;
   const importSize = importedPage ? JSON.stringify(importedPage.doc).length : null;
 
@@ -115,7 +126,7 @@ export async function versionDoc(slug: string, key: string): Promise<PageDoc | n
   if (/^\d+$/.test(key)) return (await revisionDoc(slug, Number(key))) ?? undefined;
   if (/^w\d+$/.test(key)) {
     oldVersions ??= readArchive<Record<string, Record<string, PageDoc | null>>>("old-versions.json", {});
-    const docs = oldVersions[slug];
+    const docs = oldVersions[archiveTitle(slug)];
     return docs && key.slice(1) in docs ? docs[key.slice(1)] : undefined;
   }
   return undefined;
@@ -140,13 +151,13 @@ function allOldChanges(): Change[] {
   for (const [slug, history] of Object.entries(oldWikiHistories())) {
     // A discussion is listed only when the site shows it; one kept at an old address links to where it is now.
     const shownAt = slug.startsWith("Diskusjon:") ? resolveInNamespace(slug) : slug;
-    if (!shownAt) continue;
+    if (!shownAt || !getImportedDoc(shownAt) || archiveTitle(shownAt) !== slug) continue;
     const title = pageTitle(slug) ?? slug.replaceAll("_", " ");
     history.revisions.forEach((revision, index) => {
       // The base is the imported version; the oldest has nothing before it to compare with.
       const key = revision.id === history.base ? "import" : `w${revision.id}`;
       const first = index === history.revisions.length - 1;
-      const href = shownAt !== slug ? wikiHref(shownAt) : first ? `${wikiHref(slug)}/historikk?vis=${key}` : compareHref(slug, key);
+      const href = first ? `${wikiHref(shownAt)}/historikk?vis=${key}` : compareHref(shownAt, key);
       list.push({ slug, title, key, source: "wiki", at: revision.at, by: revision.by ?? null, comment: revision.comment ?? null, delta: revision.delta ?? null, href, first });
     });
   }

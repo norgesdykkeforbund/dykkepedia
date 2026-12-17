@@ -16,7 +16,7 @@ import { editingAvailable } from "@/lib/revisions";
 import { cn } from "@/lib/utils";
 import { type Version, compareHref, formatWhen, wikiHref } from "@/lib/version";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ vis?: string; fra?: string; til?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ vis?: string; fra?: string; til?: string; mangler?: string }> };
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
   const canRestore = editingAvailable && await canEditPage(slug);
   const pageHref = readingHref(slug);
   const versions = await pageVersions(slug, { imported: live.imported, saved: live.revisionId !== null });
-  const { vis, fra, til } = await searchParams;
+  const { vis, fra, til, mangler } = await searchParams;
   const indexOf = (key: string | undefined) => (key ? versions.findIndex((version) => version.key === key) : -1);
 
   // Two versions compared: `til` against `fra`, by default the version before it.
@@ -122,6 +122,9 @@ export default async function HistoryPage({ params, searchParams }: Props) {
         </div>
       </header>
       <div className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6">
+        {mangler || (vis && !shownPage) || (til && !comparison) ? (
+          <p role="status" className="mb-5 rounded-xl border border-border bg-muted p-4">Denne versjonen finnes ikke i arkivet.</p>
+        ) : null}
         {versions.length > 1 ? (
           <form method="get" className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
             <label className="grid gap-1 text-xs font-medium text-muted-foreground">
@@ -150,7 +153,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
           </form>
         ) : null}
 
-        {comparison ? null : <div className="mt-6 pb-10">{list}</div>}
+        {comparison || shownPage ? null : <div className="mt-6 pb-10">{list}</div>}
       </div>
 
       {comparison ? (
@@ -213,18 +216,18 @@ export default async function HistoryPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      {comparison ? (
-        <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-6">
-          <h2 className="mb-3 font-display text-xl font-bold text-ink">Alle versjoner</h2>
-          {list}
-        </div>
-      ) : null}
-
       {shownPage ? (
         <section className="border-t border-border bg-muted/30 pt-4" aria-label="Versjon">
           <p className="mx-auto max-w-3xl px-4 text-sm font-semibold text-ink sm:px-6">{formatWhen(versions[shownIndex].at) || "Første versjon"}, slik siden så ut</p>
           {shownPage.kind === "article" ? <ArticleView page={shownPage} summary={null} preview changes={[]} /> : <EntryView page={shownPage} summary={null} preview changes={[]} />}
         </section>
+      ) : null}
+
+      {comparison || shownPage ? (
+        <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-6">
+          <h2 className="mb-3 font-display text-xl font-bold text-ink">Alle versjoner</h2>
+          {list}
+        </div>
       ) : null}
     </main>
   );

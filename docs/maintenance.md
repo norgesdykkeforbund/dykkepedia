@@ -16,7 +16,8 @@ see the [README](../README.md#run-it-locally).
    `profile_claims` and `revision_authors`). Keep backups private. Never
    restore expired or revoked access from a backup.
 3. Run `scripts/deploy.sh` from the linked Vercel checkout. It uploads the
-   committed tree as one archive, excluding `data/` and `scripts/`. Plain
+   committed tree as one archive, excluding `data/`, `scripts/` and their
+   test suite. Run all repository checks in the full checkout first. Plain
    `vercel deploy` risks exhausting the daily file upload allowance.
 4. Smoke-test affected pages and APIs on <https://scuba-smoky.vercel.app>
    at desktop and phone widths. Test saving, comments and votes from Norway.

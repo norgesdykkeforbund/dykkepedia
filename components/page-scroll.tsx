@@ -23,6 +23,24 @@ export function PageScroll() {
   const restore = useRef<{ path: string; top: number } | null>(null);
   const shown = useRef<string | null>(null);
 
+  // The browser handles regular headings. Earlier inline citations used
+  // cite_note-3 and cite_ref-3, sometimes with a name or repetition suffix.
+  useEffect(() => {
+    const followCitation = () => {
+      const anchor = location.hash.slice(1);
+      const match = /^cite_(note|ref)-(?:[^\d].*?[-_])?(\d+)(?:-\d+)?$/.exec(anchor);
+      if (!match || document.getElementById(anchor)) return;
+      const [, kind, number] = match;
+      // Heading-only references became plain source entries at import.
+      const omitted = [...document.querySelectorAll('[id^="cite_ref-"]')].filter(el => Number(el.id.slice(9)) < Number(number));
+      const target = (kind === "ref" ? "fn-ref-" : "fn-") + (Number(number) - omitted.length);
+      document.getElementById(target)?.scrollIntoView();
+    };
+    followCitation();
+    window.addEventListener("hashchange", followCitation);
+    return () => window.removeEventListener("hashchange", followCitation);
+  }, [pathname]);
+
   useEffect(() => {
     const page = shell();
     if (!page) return;

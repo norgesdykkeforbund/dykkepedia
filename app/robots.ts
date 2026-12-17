@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
+import { canIndex, canonicalOrigin } from "@/lib/publication";
 
-/**
- * Search engines are asked to stay out, for now. Since 2026-12-06 anyone may
- * read the site (`proxy.ts`), but whether it should be in search results is
- * the owner's decision, still open, and indexing is slow to undo.
- */
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  if (!canIndex((await headers()).get("host"))) return { rules: { userAgent: "*", disallow: "/" } };
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/konto", "/moderering", "/ny", "/tilbakemelding"] },
+    sitemap: canonicalOrigin + "/sitemap.xml",
+  };
 }

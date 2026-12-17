@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { type PageContext, buildPage, mediaKey } from "../scripts/wiki/lib/content/build-page";
+import { parseDepth } from "../scripts/wiki/lib/content/normalize";
+import { accessNote, depthNote } from "@/lib/format";
 import { cleanTitle, inlineText } from "../scripts/wiki/lib/wikitext/inline";
 import { parseWikiText } from "../scripts/wiki/lib/wikitext/parse";
 import type { Block } from "../scripts/wiki/lib/wikitext/types";
 
 const listTexts = (blocks: Block[]) => blocks.flatMap((block) => (block.type === "list" ? block.items.map((item) => inlineText(item.content)) : []));
+
+describe("prose in the old infobox", () => {
+  it.each(["5-20msv, 33-45msv", "Max dybde allerede 5 m fra land er 90m", "5- til ønsket dybde"])("keeps %s verbatim when there is no single depth range", raw => {
+    expect(parseDepth(raw, "dive_site")).toEqual({ min: null, max: null, open: false, raw });
+  });
+
+  it("keeps qualifications without repeating a simple depth or access label", () => {
+    expect(depthNote(parseDepth("8-42m", "wreck"))).toBeUndefined();
+    expect(depthNote(parseDepth("0-16m i kløften, større dybder ut på havsiden", "dive_site"))).toContain("havsiden");
+    expect(accessNote({ shore: true, boat: false, raw: "Fra land" })).toBeUndefined();
+    expect(accessNote({ shore: true, boat: false, raw: "Fra land, privat vei" })).toBe("Fra land, privat vei");
+  });
+});
 
 describe("the old wiki's maps", () => {
   it("keep their markers as a list, with names, descriptions and positions", () => {
@@ -27,6 +42,11 @@ describe("the old wiki's maps", () => {
 });
 
 describe("headings", () => {
+  it("keeps a warning or statement written entirely in a heading", () => {
+    const { blocks } = parseWikiText("==Dykkeforbud!==\n==Parkering er flyttet==\n==Film==\n==Kart==\n{{kart}}", { title: "Sted" });
+    expect(blocks.flatMap(b => b.type === "heading" ? [b.text] : [])).toEqual(["Dykkeforbud!", "Parkering er flyttet"]);
+  });
+
   it("keep a first-level heading whose text is under second-level ones", () => {
     const { blocks } = parseWikiText("=Bruk=\n==Fordeler==\nMindre nitrogen.", { title: "Nitrox" });
     expect(blocks.filter((block) => block.type === "heading").map((block) => (block.type === "heading" ? block.text : ""))).toEqual(["Bruk", "Fordeler"]);
@@ -47,6 +67,31 @@ describe("pages built from the old wiki", () => {
   const build = (raw: string) => buildPage({ slug: "Sted", title: "Sted", raw, updated: null }, ctx).detail;
   const lines = (blocks: Block[]) => blocks.flatMap((block) => (block.type === "paragraph" ? [inlineText(block.content)] : []));
   const intro = "Et langt avsnitt om stedet, lengre enn førti tegn, som blir sidens sammendrag.";
+
+  it("keeps prose in the caption field visible when no picture was specified", () => {
+    const page = build("{{Infoboks dykkested\n|bildetekst=Vis hensyn til grunneier.\n}}\n==Dykket==\nVegg.");
+    expect(page.imageCaption).toBeNull();
+    expect(lines(page.blocks)).toEqual(["Vis hensyn til grunneier.", "Vegg."]);
+  });
+
+  it("retains credits for a video missing from an imported gallery", () => {
+    const page = build("<gallery>File:Modell.mp4|Modell laget av klubben.\nFile:Har.jpg|Foto</gallery>");
+    expect(lines(page.blocks)).toContain("Videoen mangler. Modell laget av klubben.");
+  });
+
+  it("keeps organisation contact details editable without publishing archive email addresses", () => {
+    const page = build("{{Infoboks organisasjon\n|besokadresse=Kaien 3\n|epost=private@example.invalid\n}}\nInnledning.");
+    expect(page.blocks.at(-1)).toMatchObject({ type: "table", rows: [
+      [{ header: true, colspan: 2 }], [{ header: true }, { content: [{ v: "Kaien 3" }] }],
+    ] });
+    expect(JSON.stringify(page)).not.toContain("private@example.invalid");
+  });
+
+  it("never constructs a Facebook URL from the first word of a name or treats planned fills as available", () => {
+    const page = build("{{Infoboks klubb\n|facebook=Et langt klubbnavn\n|luft=kommer\n|nitrox=planlagt\n}}");
+    expect(page.contact?.facebook).toBeNull();
+    expect(page.gas).toMatchObject({ air: false, nitrox: false, notes: "Luft: kommer. Nitrox: planlagt" });
+  });
 
   it("keep the captions of pictures the archive lacks, once per page, below the summary", () => {
     const detail = build(

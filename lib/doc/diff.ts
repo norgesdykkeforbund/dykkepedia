@@ -15,7 +15,7 @@
  */
 import { CMAS_LEVELS } from "@/lib/cmas";
 import type { Contact, GasInfo, ImageInfo, LevelInfo } from "@/lib/content/types";
-import { formatAccess, formatDepth } from "@/lib/format";
+import { accessNote, depthNote, formatAccess, formatDepth } from "@/lib/format";
 import { HANDLED_FIELDS, KIND_LABEL, TAG_LABEL, fieldLabel } from "@/lib/labels";
 import { type Block, type DiffMark, type ImageRef, type Inline, type ListBlock, type ListItem, type TableCell, inlineText } from "@/lib/doc/model";
 import { type DocFields, type PageDoc, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
@@ -527,8 +527,10 @@ function diffFields(older: DocFields, newer: DocFields, kind: PageDoc["kind"]): 
   compare("image", "Bilde", pictureName(older.image), pictureName(newer.image));
   compare("imageCaption", "Bildetekst", text(older.imageCaption), text(newer.imageCaption));
   compare("level", "Nivå", levelText(older.level), levelText(newer.level));
-  compare("depth", "Dybde", formatDepth(older.depth) ?? older.depth?.raw ?? null, formatDepth(newer.depth) ?? newer.depth?.raw ?? null);
-  compare("access", "Adkomst", formatAccess(older.access) ?? (older.access?.raw || null), formatAccess(newer.access) ?? (newer.access?.raw || null));
+  const depth = (f: DocFields) => [formatDepth(f.depth) ?? f.depth?.raw, depthNote(f.depth)].filter(Boolean).join(" · ") || null;
+  const access = (f: DocFields) => [formatAccess(f.access) ?? f.access?.raw, accessNote(f.access)].filter(Boolean).join(" · ") || null;
+  compare("depth", "Dybde", depth(older), depth(newer));
+  compare("access", "Adkomst", access(older), access(newer));
   compare("parking", "Parkering", text(older.parking), text(newer.parking));
   compare("notes", "Merknader", text(older.notes), text(newer.notes));
   compareList("life", "Liv", older.life, newer.life);

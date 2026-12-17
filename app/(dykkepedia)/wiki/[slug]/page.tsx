@@ -17,7 +17,7 @@ import { uploadsInBlocks } from "@/lib/doc/uploads";
 import { haversineKm } from "@/lib/geo";
 import { pictureDates } from "@/lib/page-pictures";
 import { pageVersions } from "@/lib/history";
-import { ABOUT_SLUG, splitNamespace, wikiHref } from "@/lib/wiki-namespaces";
+import { ABOUT_SLUG, decodedTitle, splitNamespace, wikiHref } from "@/lib/wiki-namespaces";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,18 +36,12 @@ function archivedView(requested: string): { profile: string } | { project: strin
   if (!namespaced || namespaced.ns === "talk") return null;
   const slug = resolveInNamespace(requested);
   if (!slug) return null;
-  let decoded = requested;
-  try {
-    decoded = decodeURIComponent(requested);
-  } catch {
-    // keep as is
-  }
-  if (slug !== decoded) return { redirect: slug };
+  if (slug !== requested) return { redirect: slug };
   return namespaced.ns === "profile" ? { profile: slug } : { project: slug };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodedTitle((await params).slug);
   const archived = archivedView(slug);
   if (archived && "profile" in archived) return { title: getPerson(archived.profile)?.name, robots: { index: false } };
   if (archived && "project" in archived) return { title: getProjectPage(archived.project)?.doc.title, alternates: { canonical: wikiHref(archived.project) } };
@@ -82,7 +76,7 @@ async function nearbyPoints(slug: string, lat: number, lon: number): Promise<Map
 }
 
 export default async function WikiPage({ params }: Props) {
-  const { slug } = await params;
+  const slug = decodedTitle((await params).slug);
   const archived = archivedView(slug);
   if (archived && "redirect" in archived) permanentRedirect(wikiHref(archived.redirect));
   if (archived) {

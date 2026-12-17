@@ -64,7 +64,7 @@ export function ArticleView({ page, summary, preview = false, changes, versions,
       {showToc ? <ContentsMenu headings={headings} className="mb-8 lg:hidden" /> : null}
       {changes ? <ChangedFacts changes={changes} className="mb-8" /> : null}
       {/* The picture is at the top; not again in the text. */}
-      {field("text", <WikiContent blocks={withoutImage(page.blocks, page.image)} aliases={!preview ? sectionAliases(page.kind, page.blocks, getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined} className="[&>h2:first-child]:mt-0" />)}
+      {field("text", <WikiContent blocks={withoutImage(page.blocks, page.image)} aliases={sectionAliases(page.kind, page.blocks, preview ? undefined : getImportedDoc(page.slug)?.doc.sections[0]?.blocks)} className="[&>h2:first-child]:mt-0" />)}
       {edit && !page.image && edit("image", null, "mt-8")}
       {preview ? null : (
         <div className="mt-12">

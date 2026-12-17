@@ -20,10 +20,16 @@ const nextConfig: NextConfig = {
   // Generated content is read with fs at runtime by API routes. The old wiki's
   // history (content/archive/) is read by the wiki pages and Siste endringer.
   outputFileTracingIncludes: {
+    "/lenke": ["./content/*.json", "./content/archive/*.json"],
+    "/lenke/**": ["./content/*.json", "./content/archive/*.json"],
+    "/bilder/fil/**": ["./content/*.json", "./content/archive/*.json"],
+    "/images/**": ["./content/archive/files.json", "./content/archive/links.json"],
+    "/media/**": ["./content/archive/files.json"],
     "/om": ["./content/archive/project.json"],
     "/api/**": ["./content/*.json", "./content/archive/*.json"],
     // archive/: page histories and old versions (lib/history.ts), and the old pictures' dates and places for the photo timeline (lib/content/archive-files.ts).
     "/wiki/**": ["./content/*.json", "./content/archive/*.json"],
+    "/sitemap.xml": ["./content/*.json", "./content/archive/project.json"],
     "/siste-endringer": ["./content/*.json", "./content/archive/history.json"],
     "/bilder": ["./content/*.json", "./content/archive/*.json"],
     // A club's tabs are its pages in Dykkepedia, and its dive sites the entries (lib/content/club-page.ts).
@@ -32,11 +38,36 @@ const nextConfig: NextConfig = {
   },
   // A club's own host is served the club's own site (lib/club-sites.ts). Before the files: its / is not Dykkepedia's.
   async rewrites() {
-    return { beforeFiles: clubSiteRewrites(), afterFiles: [], fallback: [] };
+    // Keep ordinary wiki pages static. Only legacy query links need a lookup.
+    const queryLinks = ["oldid", "diff", "curid", "action", "search"].map(key => ({
+      source: "/wiki/:slug",
+      has: [{ type: "query" as const, key }],
+      destination: "/lenke/:slug",
+    }));
+    return {
+      beforeFiles: [
+        ...clubSiteRewrites(),
+        ...queryLinks,
+        { source: "/wiki/:slug((?:fil|bilde|image|file)(?:%3A|:).+)", destination: "/bilder/fil/:slug" },
+        { source: "/wiki/:slug((?:spesial|special)(?:%3A|:).+)", destination: "/lenke/:slug" },
+        { source: "/wiki", destination: "/lenke" },
+        { source: "/mediawiki/images/:path+", destination: "/images/:path+" },
+        { source: "/w/images/:path+", destination: "/images/:path+" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   // The club's own site is reached through its host; at Dykkepedia's address the same pages are at /klubb, with the header.
   async redirects() {
-    return [{ source: `${OWN_SITE_ROUTE}/:path*`, destination: "/klubb/:path*", permanent: false }];
+    // Explicit edge redirects preserve the query, including title and oldid.
+    // Both script-style and PATH_INFO links occur in the archive.
+    const scripts = ["/mediawiki/index.php", "/w/index.php", "/index.php", "/index.php5", "/wiki/index.php"];
+    return [
+      { source: "/:path*", has: [{ type: "host", value: "www\\.dykkepedia\\.com" }], destination: "https://dykkepedia.com/:path*", permanent: true },
+      { source: `${OWN_SITE_ROUTE}/:path*`, destination: "/klubb/:path*", permanent: false },
+      ...scripts.map(script => ({ source: script + "/:title*", destination: "/lenke/:title*", permanent: true })),
+    ];
   },
   async headers() {
     return [

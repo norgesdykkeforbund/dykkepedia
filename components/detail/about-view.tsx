@@ -193,6 +193,15 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
         </p>
       </Section>
 
+      <Section id="personvern" title="Personvern">
+        <p>Artikler, endringshistorikk, bilder og kommentarer er offentlige. Tilbakemeldinger og kontaktopplysninger du sender med dem, går til administratorene.</p>
+        <p>En informasjonskapsel kjenner igjen nettleseren din når du stemmer eller sletter egne kommentarer. Ber du om kjøretid, sendes en avrundet posisjon til rutetjenesten OSRM.</p>
+        {accountsEnabled && (
+          <p>Brukernavnet og bidragene du signerer, vises på profilen din. E-postadressen for gjenoppretting og dokumentasjon for tidligere profiler publiseres ikke.</p>
+        )}
+        <p><a href="#kontakt" className="underline">Kontakt oss</a> for innsyn, retting eller sletting.</p>
+      </Section>
+
       <Section id="kontakt" title="Kontakt oss">
         <dl>
           {CONTACTS.map((contact) => (

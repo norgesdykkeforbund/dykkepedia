@@ -22,6 +22,20 @@ export function formatAccess(access: Pick<Access, "shore" | "boat"> | null | und
   return null;
 }
 
+// The source fields also held prose. Suppress a repeated label or ordinary
+// number, but retain qualifications, restrictions and multiple ranges.
+export function accessNote(access: Access | null) {
+  const raw = access?.raw?.trim();
+  if (!raw || !formatAccess(access)) return undefined;
+  return /^(?:(?:(?:fra|med|via) )?båt(?:dykk)?|tilkomst med båt|båt (?:er )?nødvendig|må ha båt|trenger båt|(?:fra )?land|(?:fra )?land\s*(?:\/|eller|og)\s*båt)\.?$/iu.test(raw) ? undefined : raw;
+}
+
+export function depthNote(depth: DepthRange | null) {
+  const raw = depth?.raw?.trim();
+  if (!raw || !formatDepth(depth)) return undefined;
+  return /^\d+(?:[.,]\d+)?\s*(?:m(?:eter|sv)?)?\s*(?:(?:[-–—]|til)\s*\d+(?:[.,]\d+)?\s*)?\+*\s*(?:m(?:eter|sv)?)?\+*\.?$/iu.test(raw) ? undefined : raw;
+}
+
 const dateFormat = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Oslo" });
 
 export function formatDate(iso: string | null | undefined) {

@@ -133,6 +133,12 @@ export function parseDepth(value: string | undefined, kind: EntryKind | PageKind
   }
 
   const range = text.match(/(\d+(?:\.\d+)?)\s*(?:m(?:eter)?\.?)?\s*(?:-|–|—|til|to)\s*(\d+(?:\.\d+)?)/);
+  // Do not turn a distance from land or one of several different depth
+  // ranges into an asserted maximum. Keep the original text on the page.
+  if ((!range && numbers.length > 1) || (!range && /^\d+\s*[-–—]/.test(text)) ||
+      (range && numbers.slice(2).some(n => n.value < Math.min(+range[1], +range[2]) || n.value > Math.max(+range[1], +range[2])))) {
+    return { min: null, max: null, open: false, raw };
+  }
   if (range) {
     const a = Number(range[1]);
     const b = Number(range[2]);
@@ -222,7 +228,7 @@ export function parseWreck(fields: Record<string, string>): WreckFacts {
 function yes(value: string | undefined) {
   const text = plainText(value).toLocaleLowerCase("nb-NO");
   if (!text) return false;
-  return !/^(nei|no|ikke|-|0|ukjent)\b/.test(text);
+  return !/^(?:nei|no|ikke|0|ukjent|kommer|planlagt)\b|^-$/.test(text);
 }
 
 const GAS_LABEL = { luft: "Luft", nitrox: "Nitrox", trimix: "Trimix", argon: "Argon", conti: "Conti" };
@@ -264,12 +270,13 @@ export function parseContact(fields: Record<string, string>): Contact {
 export function parseUrl(value: string | undefined, base?: string): string | null {
   if (!value) return null;
   const bracketed = value.match(/\[(https?:\/\/[^\s\]]+)/i)?.[1];
-  const text = bracketed ?? plainText(value).split(/\s/)[0] ?? "";
+  const plain = plainText(value);
+  const text = bracketed ?? plain.split(/\s/)[0] ?? "";
   if (!text || /^(nei|ingen|-)$/i.test(text)) return null;
   let candidate = text;
   if (!/^https?:\/\//i.test(candidate)) {
     if (/^www\.|\.[a-z]{2,}(\/|$)/i.test(candidate)) candidate = `https://${candidate}`;
-    else if (base && /^[\w.-]+$/.test(candidate)) candidate = `${base}${candidate}`;
+    else if (base && candidate === plain && /^[\w.-]+$/.test(candidate)) candidate = `${base}${candidate}`;
     else return null;
   }
   try {

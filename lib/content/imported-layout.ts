@@ -1,7 +1,30 @@
 import { isDeepStrictEqual } from "node:util";
 import { getImportedDoc } from "@/lib/content/load";
-import { bodyKind, fixedSections, type PageDoc } from "@/lib/doc/page-doc";
+import { bodyKind, fixedSections, SECTION_OUTLINES, type PageDoc } from "@/lib/doc/page-doc";
 import type { Block } from "@/lib/doc/model";
+
+/**
+ * A writer may have moved a named subsection into an empty standard section.
+ * Accept the new section title only when its complete contents match one
+ * original section and projecting the rename reproduces the entire saved body.
+ */
+function renamedSection(saved: PageDoc, expected: PageDoc["sections"], blocks: Block[]) {
+  const targets = saved.sections.filter((s, i) => s.blocks.length && !expected[i].blocks.length);
+  if (targets.length !== 1) return null;
+  const target = targets[0];
+  const title = SECTION_OUTLINES[saved.kind].find(s => s.key === target.key)?.title;
+  if (!title) return null;
+  const matches = blocks.flatMap((b, i) => {
+    if (b.type !== "heading" || b.level !== 2) return [];
+    const end = i + 1 + target.blocks.length;
+    const next = blocks[end];
+    if (next && (next.type !== "heading" || next.level !== 2)) return [];
+    return isDeepStrictEqual(blocks.slice(i + 1, end), target.blocks) ? [b] : [];
+  });
+  if (matches.length !== 1) return null;
+  const renamed = blocks.map(b => b === matches[0] ? { ...b, text: title } : b);
+  return isDeepStrictEqual(fixedSections(saved.kind, saved.title, renamed, true), saved.sections) ? renamed : null;
+}
 
 /**
  * Read a fixed-outline edit against its ordered import. Project the original
@@ -15,6 +38,8 @@ export function orderedRevision(saved: PageDoc, source?: PageDoc): PageDoc {
   const expected = fixedSections(source.kind, source.title, blocks, true);
   const replacements = new Map<Block, Block>();
   if (expected.length !== saved.sections.length) return saved;
+  const renamed = renamedSection(saved, expected, blocks);
+  if (renamed) return { ...saved, sections: [{ key: "tekst", blocks: renamed }] };
   const extra = saved.sections[0].blocks.length - expected[0].blocks.length;
   const lead = saved.sections[0].blocks.slice(0, Math.max(0, extra));
   if (lead.length && (blocks[0] !== expected[0].blocks[0] || !blocks.length ||

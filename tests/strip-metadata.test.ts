@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { exifFacts, parseExif } from "@/lib/upload/exif";
 import { exifBlock, metadataIn, readJpeg } from "@/lib/upload/jpeg";
-import { pictureKind, stripMetadata } from "../scripts/data/strip-metadata";
+import { pictureKind, stripMetadata } from "@/lib/upload/strip-metadata";
 
 const fixture = (name: string) => new Uint8Array(fs.readFileSync(path.join(__dirname, "fixtures", name)));
 const text = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");

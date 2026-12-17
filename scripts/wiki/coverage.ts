@@ -35,7 +35,7 @@ import path from "node:path";
 import type { EntryDetail } from "@/lib/content/types";
 import type { Block, Inline } from "@/lib/doc/model";
 import { type PageDoc, buildFromDoc } from "@/lib/doc/page-doc";
-import { formatAccess, formatDepth } from "@/lib/format";
+import { accessNote, depthNote, formatAccess, formatDepth } from "@/lib/format";
 import { DIVE_FIELDS, HANDLED_FIELDS, LOSS_FIELDS, SHOWN_ELSEWHERE, VESSEL_FIELDS } from "@/lib/labels";
 import { mediaKey, slugifyTitle } from "@/lib/utils";
 import { parseCoordinates } from "./lib/content/normalize";
@@ -462,12 +462,12 @@ export function shownTexts(detail: EntryDetail): string[] {
     out.push(inlineWords(detail.notes));
     if (isDive) {
       out.push(detail.level && detail.level.levels.length > 0 ? "" : (detail.level?.raw ?? ""));
-      out.push(formatDepth(detail.depth) ? "" : (detail.depth?.raw ?? ""));
-      out.push(formatAccess(detail.access) ? "" : (detail.access?.raw ?? ""));
+      out.push(formatDepth(detail.depth) ?? detail.depth?.raw ?? "", depthNote(detail.depth) ?? "");
+      out.push(formatAccess(detail.access) ?? detail.access?.raw ?? "", accessNote(detail.access) ?? "");
       out.push(inlineWords(detail.parking));
     } else {
       const gas = detail.gas;
-      if (gas && (gas.air || gas.nitrox || gas.trimix || gas.argon || gas.continuous)) out.push(gas.notes ?? "");
+      if (gas?.notes) out.push(gas.notes);
       for (const row of detail.openingHours) out.push(row.value);
     }
     if (detail.lat !== null && detail.lon !== null) out.push(inlineWords(detail.facts.find((fact) => fact.key === "gps")?.value));

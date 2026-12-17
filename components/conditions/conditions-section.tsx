@@ -1,5 +1,6 @@
 "use client";
 
+import { escapedAnchor } from "@/lib/wiki-namespaces";
 import { ChevronDown, Waves } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export function ConditionsSection({ slug, coastal, id }: { slug: string; coastal
   const panelId = useId();
   return (
     <section id={id} aria-labelledby="forhold" className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
+      {id && escapedAnchor(id) !== id && <span id={escapedAnchor(id)} className="block scroll-mt-[calc(var(--sticky-top)+1rem)]" />}
       <h2 id="forhold" className="hidden font-display text-xl font-bold tracking-tight text-ink lg:block">
         Forhold nå
       </h2>

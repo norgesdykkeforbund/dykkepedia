@@ -39,6 +39,41 @@ describe("Spring's free body", () => {
 });
 
 describe("ordered imports", () => {
+  it("preserves an exact section move and the earlier fragment, declining a partial move", () => {
+    const source = getImportedDoc("Helleneset")!.doc;
+    const body = source.sections[0].blocks;
+    const saved = newDoc(source.kind, source.title);
+    saved.sections = structuredClone(fixedSections(source.kind, source.title, body, true));
+    const from = saved.sections.find(s => s.key === "annet")!;
+    const to = saved.sections.find(s => s.key === "kilder")!;
+    const moved = from.blocks.pop()!;
+    expect(from.blocks.pop()).toMatchObject({ type: "heading", text: "links" });
+    to.blocks.push(moved);
+    const reconciled = orderedRevision(saved, source);
+    expect(bodyKind(reconciled)).toBe("article");
+    const { draft, initial } = startEditing(reconciled);
+    const rendered = buildFromDoc("Helleneset", finishEditing(reconciled, draft, key => initial.get(key)), null).detail.blocks;
+    expect(rendered.filter(b => b.type !== "heading")).toEqual(body.filter(b => b.type !== "heading"));
+    expect(sectionAliases(source.kind, rendered, body).get("lenker-og-kilder")).toContain("links");
+    to.blocks.push({ type: "paragraph", content: [{ t: "text", v: "Ny tekst" }] });
+    expect(orderedRevision(saved, source)).toBe(saved);
+  });
+
+  it("includes changes to qualifications in history even when the access type stays the same", () => {
+    const newer = structuredClone(spring);
+    newer.fields.access!.raw = "Fra land, parker ved kirken";
+    expect(diffDocs(spring, newer).fields).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "access", before: expect.stringContaining("privat område"), after: expect.stringContaining("parker ved kirken") }),
+    ]));
+  });
+  it("keeps the Kippenes road closure and the Nor29 notice in the editable article", () => {
+    const road = getImportedDoc("Kippenes")!.doc;
+    const wreck = getImportedDoc("Nor29")!.doc;
+    expect(road.sections[0].blocks[0]).toMatchObject({ type: "heading", text: expect.stringContaining("Veien er nå stengt") });
+    expect(wreck.fields.imageCaption).toBeNull();
+    expect(wreck.sections[0].blocks[0]).toMatchObject({ type: "paragraph", content: [{ t: "text", v: expect.stringContaining("forbudt å penetrere vraket") }] });
+  });
+
   it("reconciles field and gallery edits by content, preserving revisions with changed prose", () => {
     const source = newDoc("wreck", "Testvrak");
     source.sections = [{ key: "tekst", blocks: [

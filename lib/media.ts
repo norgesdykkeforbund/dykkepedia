@@ -1,5 +1,5 @@
-import path from "node:path";
 import { createClient } from "@libsql/client";
+import { storedPath } from "@/lib/legacy/media";
 import { servablePath } from "@/lib/media-url";
 
 const db = createClient({
@@ -8,28 +8,14 @@ const db = createClient({
 });
 
 export async function getMedia(parts: string[]) {
-  const requested = servablePath(parts);
+  const path = servablePath(parts);
+  const requested = path && storedPath(path);
   if (!requested) return null;
 
   const result = await db.execute({
-    sql: "select path, content from media_files where path = ? limit 1",
+    sql: "select content from media_files where path = ? limit 1",
     args: [requested],
   });
-  const row = result.rows[0];
-  if (!row || !(row.content instanceof ArrayBuffer)) return null;
-
-  return {
-    content: row.content,
-    contentType: contentTypeFor(row.path as string),
-  };
-}
-
-export function contentTypeFor(filePath: string) {
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
-  if (ext === ".png") return "image/png";
-  if (ext === ".gif") return "image/gif";
-  if (ext === ".pdf") return "application/pdf";
-  if (ext === ".mp4") return "video/mp4";
-  return "application/octet-stream";
+  const bytes = result.rows[0]?.content;
+  return bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : null;
 }

@@ -82,3 +82,23 @@ Second round (2026-12-05, after the picture-facts work found 113 pictures the ne
 - HMS_Glowworm: the position «64.5, 63» lies outside Norway and was rejected; it is in no field.
 - `{{Bilder af René B. Andersen}}` is used on pages but has no template page.
 - Blomster_tabell, Vrak_tabell, Vrak_tabell_fylke and Trimix_vrak were lists made by a query (DPL), which the import made empty pages. Since 2026-12-06 they are not imported (`NOT_IMPORTED` in scripts/wiki/build-content.ts; owner: the overview's filters do their work). Their histories and the discussion of Vrak tabell stay in content/archive/. A query inside a page's text (Kvitsøy Dykkerklubb, SDK Dykkested Dokumentasjon) is dropped, as before.
+
+## Import review · 2026-12-17
+
+The ordered import now retains the Kippenes road closure and the four
+infobox captions with no associated picture, including the Nor29 warning.
+The Short Sunderland gallery keeps the missing video's credit. Organisation
+articles retain dated public contact details in editable tables. The importer
+leaves private email addresses out of these tables.
+
+Access and depth fields show additional wording next to the standard label.
+Six ambiguous depth descriptions keep the author's text without a guessed
+maximum. A note-only gas field stays visible. Planned fills and closed
+businesses no longer appear as currently offering those gases through tags.
+A multiword Facebook name no longer creates a link to an unrelated first word.
+
+The converter matched all 1,230 baseline documents. The content word check
+counted 249,074 of 249,261 source words held (99.9%). Its separate estimate
+of displayed words was 99.3%. Both exclude standard empty scaffolding.
+They are approximate checks of text, with no claim that old observations,
+contact details or dive conditions are current.

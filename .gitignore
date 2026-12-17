@@ -41,7 +41,7 @@ package-lock.json
 yarn.lock
 
 # project-specific
-images/
+/images/
 data/*.sqlite
 data/*.sqlite-shm
 data/*.sqlite-wal
