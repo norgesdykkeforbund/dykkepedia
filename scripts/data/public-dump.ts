@@ -8,9 +8,10 @@
  *
  * Sources: the pictures of the earlier version (`media_files`) from the
  * archive database on disk, which holds the same files as production; the
- * tables visitors write to from TURSO_DATABASE_URL and TURSO_AUTH_TOKEN (a
- * read-only token is enough: `turso db tokens create dykkepedia -r -e 1d`),
- * else from data/edits.sqlite.
+ * tables visitors write to from EDITS_DATABASE_URL and EDITS_AUTH_TOKEN,
+ * else TURSO_DATABASE_URL and TURSO_AUTH_TOKEN, else data/edits.sqlite.
+ * Use a read-only token for Turso: `turso db tokens create dykkepedia -r -e 1d`.
+ * Choose an unused output path so this cannot overwrite a source or backup.
  *
  * In it, with the site's own table layout:
  * - `media_files`: every picture of the earlier version, without its camera
@@ -35,7 +36,9 @@ import { Database } from "bun:sqlite";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createClient, type InValue } from "@libsql/client";
+import { editsConfig, localEdits } from "@/lib/db";
 import { SITE_LICENCE } from "@/lib/licence";
 import { stripMetadata } from "@/lib/upload/strip-metadata";
 
@@ -62,11 +65,16 @@ const reviewedColumns: Record<(typeof VISITOR_TABLES)[number], string[]> = {
 };
 const REMOVED = "";
 
-const visitorUrl = process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite";
-const visitors = createClient({ url: visitorUrl, authToken: process.env.TURSO_AUTH_TOKEN });
+if (localEdits) {
+  const { url } = editsConfig;
+  const file = url.startsWith("file:/") ? fileURLToPath(url) : decodeURIComponent(url.slice("file:".length));
+  if (!fs.existsSync(file)) throw new Error("Missing edits database. Check EDITS_DATABASE_URL.");
+}
+const visitors = createClient(editsConfig);
 const archive = new Database(archivePath, { readonly: true });
 
 const present = new Set((await rowsOf("select name from sqlite_master where type = 'table'")).map((row) => String(row.name)));
+if (!present.has("revisions")) throw new Error("Missing revisions table. Check the source database.");
 const selectedColumns = new Map<string, string>();
 for (const table of VISITOR_TABLES) {
   if (!present.has(table)) continue;
@@ -78,8 +86,8 @@ for (const table of VISITOR_TABLES) {
 }
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.rmSync(outPath, { force: true });
-const out = new Database(outPath, { create: true });
+fs.closeSync(fs.openSync(outPath, "wx", 0o600));
+const out = new Database(outPath);
 out.exec("pragma journal_mode = off; pragma synchronous = off");
 
 /** The CREATE statements of `table` and its indexes, as the source has them. */
@@ -174,7 +182,7 @@ out.exec("create table about (key text primary key, value text not null)");
 const about: [string, string][] = [
   ["made", new Date().toISOString()],
   ["made_by", `scripts/data/public-dump.ts at ${commit}`],
-  ["source", visitorUrl.startsWith("file:") ? `local: ${visitorUrl}` : "production database"],
+  ["source", localEdits ? "local SQLite" : "remote database"],
   ["licence", `${SITE_LICENCE.short} (${SITE_LICENCE.url}) for text and pictures, unless a page or picture states other terms; credit «Dykkepedia og bidragsyterne». The name and logo are not licensed (NOTICE.md).`],
   ["pictures", `${kept} of ${kept + leftOut.length} pictures of the earlier version, camera metadata removed (${before} bytes before, ${after} after); the pixels are unchanged.`],
   ["pictures_left_out", leftOut.length ? leftOut.join("\n") : "none"],

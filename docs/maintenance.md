@@ -45,6 +45,11 @@ the public `data-<date>` release. Exclude visitor IDs, feedback, hidden or
 unsaved items, camera metadata and raw import tables. See findings 1 and 11
 in the [publication review](publication-review.md).
 
+On a server with separate files, pass `--archive /var/lib/dykkepedia/media.sqlite`
+and set `EDITS_DATABASE_URL=file:/var/lib/dykkepedia/edits.sqlite`. The latter
+takes precedence over `TURSO_DATABASE_URL`. Check the revision count and date
+against the active service. Choose an unused `--out` path for a second run.
+
 Keep `data/.gitkeep` so libSQL can create `data/edits.sqlite` on a fresh clone.
 
 ## Private archive

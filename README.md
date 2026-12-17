@@ -106,6 +106,21 @@ visitor ids, feedback to the maintainers or anything hidden. Its `about`
 table says when and from what it was made; `scripts/data/public-dump.ts`
 makes it and lists what is left out. Licence: as the content (NOTICE.md).
 
+To read the catalogue with the [SQLite CLI](https://sqlite.org/cli.html),
+run this [query](scripts/data/places.sql) at the repository root after
+unpacking a public release. It combines the imported pages with the latest
+saved version of each place, including new sites and cleared coordinates.
+Use `data/edits.sqlite` instead to include edits from your local installation.
+
+```sh
+sqlite3 -readonly -header -csv data/dykkepedia.sqlite < scripts/data/places.sql
+```
+
+The app uses parameterised SQL for [revisions](lib/revisions.ts),
+[votes and comments](lib/community.ts) and [pictures](lib/media.ts).
+The [same client](lib/db.ts) can open SQLite files on a single server
+or connect to Turso. See [self-hosting](docs/self-hosting.md).
+
 Maintainers can request access to the private archive for import work.
 It contains original wikitext, account details, IP addresses and picture
 metadata. See [MediaWiki sync](docs/old-wiki-sync.md). Production excludes

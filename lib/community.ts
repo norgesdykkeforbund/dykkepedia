@@ -101,18 +101,12 @@ export async function addComment(
     const result = await client.execute(insert);
     return { id: Number(result.lastInsertRowid), author, body, createdAt, mine: true, checkin: null, photos: [] };
   }
-  const tx = await client.transaction("write");
-  let id: number;
-  try {
-    id = Number((await tx.execute(insert)).lastInsertRowid);
+  const id = await client.write(async tx => {
+    const id = Number((await tx.execute(insert)).lastInsertRowid);
     await attachCheckin(tx, id, slug, voter, checkin, photoIds);
     await tx.commit();
-  } catch (error) {
-    await tx.rollback().catch(() => undefined);
-    throw error;
-  } finally {
-    tx.close();
-  }
+    return id;
+  });
   const details = await checkinDetails([id], false);
   return { id, author, body, createdAt, mine: true, checkin, photos: (details.photos.get(id) ?? []).map(publicPhoto) };
 }

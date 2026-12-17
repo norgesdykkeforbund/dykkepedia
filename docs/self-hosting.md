@@ -14,8 +14,9 @@ decisions. The existing site stays online during testing.
 | Edits, uploads, votes, moderation and accounts | Private persistent database, backed up separately |
 | DNS, billing, secrets and recovery | Organisation-controlled accounts with at least two maintainers |
 
-For the first hosting change, keep Turso. This avoids moving both the web
-service and live contributions at once. Use an isolated database for every
+Keep Turso on Vercel and during the first server rehearsal. A single server
+with persistent storage can use local SQLite once an independent backup
+and restore have been verified. Use an isolated database for every
 rehearsal. A public download omits private and moderation data and cannot
 restore the live service. Other frontends can use the structured
 [page documents](../content/docs.json), [document model](../lib/doc/page-doc.ts)
@@ -32,7 +33,16 @@ It checks the map, overview, Om, an article edited before startup, old URLs,
 search, pictures, native resizing, moderation, country limits and a save that
 must invalidate the cache. The build has no production database. Wiki pages
 render on first use, then cache until a save. The map, overview and Om read
-live data at request time.
+live data at request time. CI repeats the [historical URL checks](cutover-risk.md)
+using a generated image at each archived path. Check the original files
+separately with a local media copy before cutover.
+
+On 17 December 2026 the [Linux build](https://github.com/studentenesundervannsklubb/dykkepedia/actions/runs/50084754383)
+was 25 MiB compressed and 80 MiB extracted, excluding pictures and edits.
+The dedicated compatibility handlers, file view and feeds occupied about
+24 kB of source, including 2.9 kB for the two feeds. This excludes shared
+history, route integration and import scripts. The link and missing-file
+indexes used 127 kB. The public picture download was 1.56 GB compressed.
 
 To reproduce it from a clean archive with Node 24 and Bun 1.4.4, run the
 following from the repository root. The native libraries match the build
@@ -84,6 +94,27 @@ disabled at build time. Choose one storage setup.
   private database. Both files must exist. An empty edits file is suitable
   only for a new test. Keep the private file and its directory writable by
   the service. Migrate existing visitor data separately before any switch.
+
+### Concurrent edits
+
+Use one Node process and a local disk. SQLite permits
+[one writer at a time](https://sqlite.org/lang_transaction.html). The
+[database wrapper](../lib/db.ts) queues local operations across route bundles
+so a synchronous lock wait cannot block the JavaScript that commits a write.
+The five-second busy timeout on each new connection covers short locks
+held by other processes. Keep image processing and network calls outside
+transactions. Turso calls bypass the queue. Picture reads use a separate file.
+
+On 17 December 2026 two overlapping saves reproduced a lock error before
+this change. The [regression test](../tests/sqlite-writes.test.ts) saves 16
+independent edits alongside votes and check-ins. For 16 edits of the same
+revision, one wins and 15 report a conflict. The extracted server also handled
+105 mixed requests at each of 16 and 32 concurrent clients on a development
+machine. Both runs passed integrity checks without lock errors. Repeat on
+the actual disk and monitor failed saves and write latency. Revisit storage
+if writes consistently queue or more than one server needs to write.
+
+### Service
 
 Example systemd service with Node installed at `/usr/bin/node`. For SQLite
 also grant write access to its private directory using `ReadWritePaths`.

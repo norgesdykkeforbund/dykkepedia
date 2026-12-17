@@ -144,8 +144,7 @@ export async function finish(
 
   const now = Date.now();
   const token = secret();
-  const tx = await client.transaction("write");
-  try {
+  const refused = await client.write(async tx => {
     if (flow.purpose === "login") {
       const changed = await tx.execute({
         sql: "update credentials set counter=? where id=? and counter=? and revoked is null",
@@ -193,10 +192,9 @@ export async function finish(
     await tx.execute({ sql: "update sessions set expires=0 where digest=?", args: [hash(request.cookies.get(sessionCookie)?.value ?? "")] });
     await tx.execute({ sql: "insert into sessions values(?,?,?,?,?)", args: [hash(token), owner, response.id, now, now + lifetime * 1000] });
     await tx.commit();
-  } finally {
-    if (!tx.closed) await tx.rollback();
-    tx.close();
-  }
+    return null;
+  });
+  if (refused) return refused;
   const result = NextResponse.json({ ok: true });
   result.cookies.set(sessionCookie, token, { ...cookieOptions, maxAge: lifetime });
   result.cookies.set(flowCookie, "", { ...cookieOptions, maxAge: 0 });

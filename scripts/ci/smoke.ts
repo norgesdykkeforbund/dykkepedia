@@ -5,8 +5,11 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import displayCopies from "@/content/display-copies.json";
 import { getImportedDoc } from "@/lib/content/load";
 import { newDoc } from "@/lib/doc/page-doc";
+import { displayPath } from "@/lib/media-url";
+import { getPictureFacts } from "@/lib/pictures";
 import { ABOUT_SLUG } from "@/lib/wiki-namespaces";
 
 const tmp = process.argv[2];
@@ -15,7 +18,15 @@ const media = join(tmp, "media.sqlite");
 const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const pictures = new Database(media, { create: true });
 pictures.exec("create table media_files(path text primary key, content blob)");
-pictures.run("insert into media_files values (?, ?)", ["images/4/41/Ds_spring1.JPG", image]);
+// Exercise every original path and display copy without downloading the
+// archive. The separate replay against real pictures checks their contents.
+const insert = pictures.prepare("insert into media_files values (?, ?)");
+pictures.transaction(() => {
+  for (const path of Object.keys(getPictureFacts())) {
+    insert.run(path, image);
+    if (Object.hasOwn(displayCopies, path)) insert.run(displayPath(path), image);
+  }
+})();
 pictures.close();
 
 // Simulate revisions made before the new code was installed. The build
@@ -109,6 +120,10 @@ try {
   for (const country of ["", "DE"]) assert.equal((await write(country)).status, 403);
   assert.equal((await write("NO")).status, 200);
   assert(!(await (await read("/wiki/Spring")).text()).includes(marker), "Stale HTML after saving");
+  console.log("Replaying historical links with a test image at each archived path.");
+  const replay = spawn("bun", ["scripts/wiki/check-links.ts", String(address.port)], { stdio: "inherit" });
+  const [status] = await once(replay, "exit");
+  assert.equal(status, 0, "Historical links");
   console.log("Standalone release passed. Checked live edits, map, search, legacy URLs, pictures, access and cache invalidation.");
 } finally {
   server.kill("SIGTERM");

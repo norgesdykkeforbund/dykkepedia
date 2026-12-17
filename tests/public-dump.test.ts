@@ -35,9 +35,20 @@ it("keeps account tables and private data out of a downloadable database", async
     "insert into revision_authors values(1,'1')",
   ], "write");
   db.close();
-  execFileSync("bun", ["scripts/data/public-dump.ts", "--archive", source, "--out", output], {
-    env: { ...process.env, TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "" },
+  // A downloaded media file can also hold an older snapshot of revisions.
+  const media = join(dir, "media.sqlite");
+  const archive = createClient({ url: "file:" + media });
+  await archive.batch([
+    "create table media_files(id integer, filename_norm text, filename text, path text, content blob)",
+    "create table revisions(id integer primary key, slug text)",
+    "insert into revisions values(1,'Outdated snapshot')",
+  ], "write");
+  archive.close();
+  const env = { ...process.env, TURSO_DATABASE_URL: "file:" + media, TURSO_AUTH_TOKEN: "", EDITS_DATABASE_URL: url, EDITS_AUTH_TOKEN: "" };
+  const exportTo = (destination: string) => execFileSync("bun", ["scripts/data/public-dump.ts", "--archive", media, "--out", destination], {
+    env, stdio: "pipe",
   });
+  exportTo(output);
   const dump = createClient({ url: "file:" + output });
   try {
     const names = (await dump.execute("select name from sqlite_master where type='table' order by name")).rows.map(row => row.name);
@@ -48,14 +59,19 @@ it("keeps account tables and private data out of a downloadable database", async
     }
     expect((await dump.execute("select slug from revisions")).rows[0].slug).toBe("Public page");
     expect(readFileSync(output).includes("private-marker")).toBe(false);
+    expect(readFileSync(output).includes(dir)).toBe(false);
   } finally {
     dump.close();
   }
+  expect(() => exportTo(output)).toThrow(/EEXIST/);
+  expect(() => exportTo(source)).toThrow(/EEXIST/);
   const changed = createClient({ url });
   await changed.execute("alter table revisions add column private_contact text");
   changed.close();
+  const sharedEnv: NodeJS.ProcessEnv = { ...process.env, TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "" };
+  delete sharedEnv.EDITS_DATABASE_URL;
   expect(() => execFileSync("bun", ["scripts/data/public-dump.ts", "--archive", source, "--out", join(dir, "second.sqlite")], {
-    env: { ...process.env, TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "" },
+    env: sharedEnv,
     stdio: "pipe",
   })).toThrow(/Review the export columns for revisions/);
 });

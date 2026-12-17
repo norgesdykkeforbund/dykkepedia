@@ -11,12 +11,15 @@
  * and a write from each would lock a local SQLite file.
  */
 import { accountsEnabled } from "@/lib/accounts/enabled";
-import { createClient, type Client } from "@libsql/client";
+import { createClient, type Client, type Transaction } from "@libsql/client";
 import { accountTables } from "@/lib/accounts/schema";
 
-const editsUrl = process.env.EDITS_DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite";
+/** Shared with the public export. The media file can contain a stale snapshot of edits. */
+export const editsConfig = process.env.EDITS_DATABASE_URL !== undefined
+  ? { url: process.env.EDITS_DATABASE_URL, authToken: process.env.EDITS_AUTH_TOKEN }
+  : { url: process.env.TURSO_DATABASE_URL ?? "file:data/edits.sqlite", authToken: process.env.TURSO_AUTH_TOKEN };
 
-export const localEdits = editsUrl.startsWith("file:");
+export const localEdits = editsConfig.url.startsWith("file:");
 
 /** Saving to a local file on a serverless host would silently lose every write. */
 export const writingAvailable = !(process.env.VERCEL && localEdits);
@@ -135,23 +138,73 @@ const TABLES: Record<string, string[]> = {
   ],
 };
 
-let client: Client | null = null;
-let ready: Promise<void> | null = null;
+type Edits = Pick<Client, "batch"> & Pick<Transaction, "execute"> & {
+  /** Commit explicitly. Throws and early returns (e.g. a rejected signup) roll back. */
+  write<T>(work: (tx: Transaction) => Promise<T>): Promise<T>;
+};
+
+let ready: Promise<Edits> | undefined;
 
 async function ensureSchema(db: Client) {
-  if (localEdits) await db.execute("pragma busy_timeout = 5000");
   const existing = new Set((await db.execute("select name from sqlite_master where type = 'table'")).rows.map((row) => String(row.name)));
   const missing = Object.entries(TABLES).filter(([name]) => !existing.has(name));
   if (missing.length > 0) await db.batch(missing.flatMap(([, statements]) => statements), "write");
 }
 
-/** The database, with its tables in place. */
-export async function db(): Promise<Client> {
-  client ??= createClient({ url: editsUrl, authToken: process.env.EDITS_DATABASE_URL ? process.env.EDITS_AUTH_TOKEN : process.env.TURSO_AUTH_TOKEN });
-  ready ??= ensureSchema(client).catch((error) => {
-    ready = null;
+// Next can load the database module in several route bundles in one process.
+// A synchronous SQLite lock wait would block the JS that must commit the
+// previous transaction. Queue local operations across bundles instead.
+const processState = globalThis as typeof globalThis & { dykkepediaSqlite?: Promise<void> };
+
+async function openEdits(): Promise<Edits> {
+  const client = createClient(editsConfig);
+  let fresh = true;
+
+  function run<T>(task: () => Promise<T>): Promise<T> {
+    if (!localEdits) return task();
+    const result = (processState.dykkepediaSqlite ?? Promise.resolve()).then(async () => {
+      // The timeout handles other processes, e.g. a separate operator CLI.
+      if (fresh) {
+        await client.execute("pragma busy_timeout = 5000");
+        fresh = false;
+      }
+      return task();
+    });
+    processState.dykkepediaSqlite = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
+  try {
+    await run(() => ensureSchema(client));
+  } catch (error) {
+    client.close();
+    throw error;
+  }
+  return {
+    execute: stmt => run(() => client.execute(stmt)),
+    batch: (statements, mode) => run(() => client.batch(statements, mode)),
+    write: work => run(async () => {
+      const tx = await client.transaction("write");
+      // libSQL hands the connection to the transaction and creates a new
+      // one on the next client call. SQLite pragmas are per connection.
+      fresh = true;
+      try {
+        return await work(tx);
+      } finally {
+        try {
+          if (!tx.closed) await tx.rollback();
+        } finally {
+          tx.close();
+        }
+      }
+    }),
+  };
+}
+
+/** Keep network calls and file processing outside write callbacks. Use only tx inside. */
+export function db(): Promise<Edits> {
+  return ready ??= openEdits().catch(error => {
+    ready = undefined;
     throw error;
   });
-  await ready;
-  return client;
 }

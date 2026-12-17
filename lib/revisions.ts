@@ -195,8 +195,7 @@ export async function saveRevision(input: {
   if (isTalkSlug(input.slug)) built = { ...built, entry: null, article: null };
   else if (input.prepare) built = await input.prepare(built);
   const client = await db();
-  const tx = await client.transaction("write");
-  try {
+  return client.write(async tx => {
     const latest = await tx.execute({ sql: "select max(id) as id from revisions where slug = ?", args: [input.slug] });
     const latestId = latest.rows[0]?.id == null ? null : Number(latest.rows[0].id);
     if (input.create && latestId !== null) throw new SlugTakenError();
@@ -221,10 +220,5 @@ export async function saveRevision(input: {
     await claimPictures(tx, id, input.slug, input.doc);
     await tx.commit();
     return { id, built };
-  } catch (error) {
-    await tx.rollback().catch(() => undefined);
-    throw error;
-  } finally {
-    tx.close();
-  }
+  });
 }
