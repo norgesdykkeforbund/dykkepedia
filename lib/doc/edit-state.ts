@@ -51,7 +51,13 @@ function samePicture(a: ImageInfo, b: ImageInfo | null): boolean {
 export function startEditing(doc: PageDoc): { draft: Draft; initial: Map<string, JSONContent> } {
   const f = doc.fields;
   const initial = new Map<string, JSONContent>();
-  for (const section of doc.sections) initial.set(`section:${section.key}`, blocksToTiptap(section.blocks, doc.notes));
+  // An imported place shows its introduction above the map. Keep the two
+  // editors in those positions while persisting a single ordered body.
+  for (const section of doc.sections) {
+    const firstHeading = doc.kind !== "article" && section.key === "tekst" ? section.blocks.findIndex(block => block.type === "heading") : -1;
+    if (firstHeading > 0) initial.set("section:lead", blocksToTiptap(section.blocks.slice(0, firstHeading), doc.notes));
+    initial.set(`section:${section.key}`, blocksToTiptap(section.blocks.slice(Math.max(0, firstHeading)), doc.notes));
+  }
   for (const key of ["imageCaption", "parking", "notes"] as const) initial.set(key, inlineDoc(f[key], doc.notes));
   const seen = new Map<string, number>();
   const facts = f.facts.map((fact): FactRow => {
@@ -113,7 +119,10 @@ export function finishEditing(base: PageDoc, draft: Draft, json: (key: string) =
   };
   const sections = SECTION_OUTLINES[bodyKind(base)].map((def) => {
     const content = json(`section:${def.key}`);
-    return { key: def.key, blocks: content ? tiptapToBlocks(content, notes) : [] };
+    const lead = def.key === "tekst" && base.kind !== "article" ? json("section:lead") : undefined;
+    const blocks = lead ? tiptapToBlocks(lead, notes) : [];
+    if (content) blocks.push(...tiptapToBlocks(content, notes));
+    return { key: def.key, blocks };
   });
   return { v: DOC_VERSION, kind: base.kind, title: base.title, fields, sections, notes: notes.notes };
 }

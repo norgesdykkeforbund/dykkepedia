@@ -74,12 +74,16 @@ export function TextEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
     editorProps: {
+      // Leave room for the fixed save and formatting controls when typing.
+      scrollMargin: { top: 120, right: 0, bottom: 130, left: 0 },
+      scrollThreshold: { top: 110, right: 0, bottom: 110, left: 0 },
       attributes: {
         class: cn(
           "tiptap prose prose-slate max-w-none focus:outline-none prose-headings:text-ink prose-p:leading-7",
           variant === "section" ? "min-h-[3.25rem] px-3 py-2" : "px-2 py-1 prose-p:my-0 [&_p]:leading-6",
           className
         ),
+        "data-edit-field": id,
         "aria-label": label,
         role: "textbox",
         "aria-multiline": variant === "section" ? "true" : "false",

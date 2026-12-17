@@ -1,4 +1,5 @@
-import { ArrowLeft, History, MessageSquarePlus, MessagesSquare, Pencil } from "lucide-react";
+import type { RenderArea } from "@/components/edit/edit-area";
+import { ArrowLeft, History, MessageSquarePlus, MessagesSquare } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
 import type { ReactNode } from "react";
 import type { EntryDetail } from "@/lib/content/types";
@@ -6,7 +7,7 @@ import type { TalkOf } from "@/lib/content/live";
 import { formatDate } from "@/lib/format";
 import { wikiHref } from "@/lib/wiki-namespaces";
 import { WikiContent } from "@/components/wiki-content";
-import { Breadcrumbs } from "@/components/detail/parts";
+import { Breadcrumbs, EditLink } from "@/components/detail/parts";
 
 const button = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-ink no-underline hover:bg-muted";
 
@@ -45,7 +46,7 @@ export function TalkHeading({ title, talk, children }: { title: string; talk: Ta
 }
 
 /** A discussion: the page discussed, what is written, and the way to add to it. */
-export function TalkView({ page, talk }: { page: EntryDetail; talk: TalkOf }) {
+export function TalkView({ page, talk, edit }: { page: EntryDetail; talk: TalkOf; edit?: RenderArea }) {
   const main = talk.main;
   const title = talkTitle(page.title, talk);
   const href = wikiHref(page.slug);
@@ -62,10 +63,7 @@ export function TalkView({ page, talk }: { page: EntryDetail; talk: TalkOf }) {
               Til siden
             </Link>
           ) : null}
-          <Link href={`${href}/rediger`} className={button}>
-            <Pencil className="size-4" aria-hidden />
-            {empty ? "Start diskusjon" : "Rediger"}
-          </Link>
+          <EditLink slug={page.slug} editing={!!edit} label={empty ? "Start diskusjon" : "Rediger"} />
           <Link href={`${href}/historikk`} className={button}>
             <History className="size-4" aria-hidden />
             Historikk
@@ -74,7 +72,7 @@ export function TalkView({ page, talk }: { page: EntryDetail; talk: TalkOf }) {
       </TalkHeading>
 
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-        {!empty && <WikiContent blocks={page.blocks} className="mt-8 [&>h2:first-child]:mt-0" />}
+        {edit ? edit("talk", empty ? null : <WikiContent blocks={page.blocks} className="[&>h2:first-child]:mt-0" />, "mt-8") : !empty && <WikiContent blocks={page.blocks} className="mt-8 [&>h2:first-child]:mt-0" />}
         {!empty && updated && (
           <footer className="mt-12 border-t border-border pt-5 text-sm text-muted-foreground">Sist oppdatert {updated}</footer>
         )}

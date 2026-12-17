@@ -21,9 +21,9 @@ const TALK_PLACEHOLDER = "Første innlegg …";
  * the page shows it. An empty section's heading is greyed: it is left out of
  * the page until something is written in it.
  */
-export function SectionsEditor({ talk = false, className }: { talk?: boolean; className?: string }) {
+export function SectionsEditor({ talk = false, lead = false, className }: { talk?: boolean; lead?: boolean; className?: string }) {
   const { bodyKind: kind, initial, registry, empty } = useEdit();
-  const outline = SECTION_OUTLINES[kind];
+  const outline = lead ? [{ key: "lead", title: "", hint: "Innledning" }] : SECTION_OUTLINES[kind];
   return (
     <div className={cn("space-y-10", className)}>
       {outline.map((section) => {
@@ -41,7 +41,7 @@ export function SectionsEditor({ talk = false, className }: { talk?: boolean; cl
                 variant="section"
                 content={initial.get(id)}
                 placeholder={talk ? TALK_PLACEHOLDER : section.hint}
-                label={talk ? "Diskusjon" : section.title || "Tekst"}
+                label={lead ? "Innledning" : talk ? "Diskusjon" : section.title || "Tekst"}
                 registry={registry}
               />
             </div>

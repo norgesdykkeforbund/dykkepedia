@@ -8,6 +8,24 @@ Rediger shows the page in its own layout, and everything is edited where it stan
 
 New pictures go into a page's text and galleries with the check-ins' upload (`components/upload/`, `lib/upload/`), stored as page pictures (`page_pictures`, `lib/page-pictures.ts`) with a required «Foto» name and the site's licence, and can be hidden in `/moderering`.
 
+## Read-to-edit transition · 2026-12-17
+
+The owner asked for a stationary page when entering edit mode. The edit
+route passes editable regions to the same server views as the reading
+route. Keep scroll position, show controls at the bottom and expand
+fields on activation. The new-page form still shows all fields up front.
+An introduction and its body can be edited on either side of a mobile
+map. They are saved in one section with a shared footnote sequence.
+
+Verify Rediger at 390 and 1280 px in Chromium. On Helleneset the top of
+the facts used to move from 395 to 801 px on mobile and 341 to 713 px
+on desktop. The measured change is now zero at both widths. Check the
+title, picture, first facts and introduction on Spring, Plura and SUB-BSI
+as well. Test typing in both regions, opening other fields and canceling
+from the save dialog. Check the no-image layout on Achilles, an article
+on CMAS and a discussion on Diskusjon:Afrika. A regression test in
+`tests/edit-state.test.ts` covers edits and footnotes spanning the map.
+
 ## Checks
 
 - `bun run typecheck`, `bun run lint`, `bun run test` (`tests/edit-state.test.ts`: fact row ids are stable and unique, and the round trip is unchanged), `bun run content:check` (1287 pages, 0 differences through the save check).

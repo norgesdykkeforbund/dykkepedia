@@ -1,6 +1,7 @@
+import type { RenderArea } from "@/components/edit/edit-area";
 import { getImportedDoc } from "@/lib/content/load";
 import { ContentsMenu, contentsHeadings } from "@/components/detail/contents";
-import { Check, Globe, History, LayoutPanelTop, Mail, Map as MapIcon, MapPinOff, Navigation, Pencil, Phone, X } from "lucide-react";
+import { Check, Globe, History, LayoutPanelTop, Mail, Map as MapIcon, MapPinOff, Navigation, Phone, X } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
 import { clubHref, clubSiteOfClub } from "@/lib/club-sites";
 import { CMAS_LEVELS } from "@/lib/cmas";
@@ -15,7 +16,7 @@ import { TagBadge } from "@/components/ui";
 import { sectionAliases } from "@/lib/content/section-aliases";
 import { ConditionsSection } from "@/components/conditions/conditions-section";
 import { InlineContent, WikiContent } from "@/components/wiki-content";
-import { FactTable, PageHero, SectionHeading, heroFit } from "@/components/detail/parts";
+import { EditLink, FactTable, PageHero, SectionHeading, heroFit } from "@/components/detail/parts";
 import {
   Coordinates,
   EntryShell,
@@ -60,6 +61,7 @@ export function withoutImage(blocks: Block[], hero: ImageInfo | null): Block[] {
 }
 
 type Props = {
+  edit?: RenderArea;
   page: EntryDetail;
   summary: EntrySummary | null;
   /** Other places near this one, for the map. */
@@ -76,7 +78,7 @@ type Props = {
   talk?: { slug: string; exists: boolean } | null;
 };
 
-export function EntryView({ page, summary, nearby = [], pictures = [], preview = false, changes, versions, talk = null }: Props) {
+export function EntryView({ page, summary, nearby = [], pictures = [], preview = false, changes, versions, talk = null, edit }: Props) {
   const kind = page.kind === "article" ? "dive_site" : page.kind;
   const isDive = kind === "dive_site" || kind === "wreck";
   const hasPosition = page.lat !== null && page.lon !== null;
@@ -90,6 +92,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const headings = contentsHeadings(body);
   const aliases = page.freeBody && !preview ? sectionAliases(page.kind, body, getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined;
   const authorAnchors = new Set(aliases ? [...aliases.values()].flat() : []);
+  const field: RenderArea = edit ?? ((_, content) => content);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const changed = new Map((changes ?? []).map((change) => [change.key, change]));
   const tagChange = changed.get("tags");
@@ -101,66 +104,68 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
       summary={summary}
       breadcrumbs={!preview}
       compact={page.freeBody}
-      hero={page.image ? <PageHero image={page.image} caption={page.imageCaption} mark={changed.has("image") ? "diff-frame-ins" : undefined} /> : null}
+      hero={page.image ? field("image", <PageHero image={page.image} caption={page.imageCaption} mark={changed.has("image") ? "diff-frame-ins" : undefined} />) : null}
       heroFit={page.image ? heroFit(page.image) : null}
       actions={
         preview ? null : (
           <>
             <VoteButtons slug={page.slug} />
             {talk ? <TalkLink talk={talk} /> : null}
-            <Link href={editHref} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-ink no-underline hover:bg-muted">
-              <Pencil className="size-4" aria-hidden />
-              Rediger
-            </Link>
+            <EditLink slug={page.slug} editing={!!edit} />
             {versions && versions.length > 0 ? <HistoryLink slug={page.slug} count={versions.length} /> : null}
           </>
         )
       }
       top={
         <>
-          <Warnings page={page} />
-          {isDive ? <DiveFacts page={page} summary={preview ? null : summary} changed={changed} /> : <GasAndHours page={page} />}
-          {infoTags.length > 0 || tagChange?.removed?.length ? (
-            <ul className="-mt-4 flex flex-wrap gap-1.5" aria-label="Kjennetegn">
-              {infoTags.map((tag) => (
-                <li key={tag} className={tagChange?.added?.includes(TAG_LABEL[tag]) ? "diff-frame-ins rounded-full" : undefined}>
-                  <TagBadge tag={tag} />
-                </li>
-              ))}
-              {tagChange?.removed?.map((label) => (
-                <li key={label} className="inline-flex h-7 items-center rounded-full px-1 text-sm">
-                  <del className="diff-del">{label}</del>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {field("facts", <>
+            <Warnings page={page} />
+            {isDive ? <DiveFacts page={page} summary={preview ? null : summary} changed={changed} /> : <GasAndHours page={page} />}
+            {infoTags.length > 0 || tagChange?.removed?.length ? (
+              <ul className="-mt-4 flex flex-wrap gap-1.5" aria-label="Kjennetegn">
+                {infoTags.map((tag) => (
+                  <li key={tag} className={tagChange?.added?.includes(TAG_LABEL[tag]) ? "diff-frame-ins rounded-full" : undefined}>
+                    <TagBadge tag={tag} />
+                  </li>
+                ))}
+                {tagChange?.removed?.map((label) => (
+                  <li key={label} className="inline-flex h-7 items-center rounded-full px-1 text-sm">
+                    <del className="diff-del">{label}</del>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>)}
           {headings.length >= 3 ? <ContentsMenu headings={headings} className={page.freeBody ? "sm:[&_ol]:columns-2" : undefined} /> : null}
-          {lead.length > 0 ? <WikiContent blocks={lead} className="place-intro" /> : null}
+          {lead.length > 0 ? field("lead", <WikiContent blocks={lead} className="place-intro" />)
+            : edit && page.freeBody && page.blocks.findIndex(block => block.type === "heading") > 0 ? edit("lead") : null}
         </>
       }
       aside={
         <>
           {changes ? <ChangedFacts changes={changes} /> : null}
-          {hasPosition ? (
-            <PositionBlock anchor={page.freeBody && !preview && !authorAnchors.has("Kart_med_sjøkart") ? "Kart_med_sjøkart" : undefined} page={page} summary={summary} nearby={nearby} preview={preview} past={changes !== undefined} moved={changed.get("position")} />
-          ) : preview ? null : (
-            <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
-              <p>
-                <MapPinOff className="mx-auto mb-2 size-5" aria-hidden />
-                Ingen posisjon.{" "}
-                <Link href={editHref} className="font-semibold text-link underline underline-offset-2">
-                  Legg den til
-                </Link>
-              </p>
-            </div>
-          )}
-          {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody && !authorAnchors.has("Værvarsel") ? "Værvarsel" : undefined} /> : null}
-          {page.contact ? <ContactBlock page={page} /> : null}
+          {field("position", <>
+            {hasPosition ? (
+              <PositionBlock anchor={page.freeBody && !preview && !authorAnchors.has("Kart_med_sjøkart") ? "Kart_med_sjøkart" : undefined} page={page} summary={summary} nearby={nearby} preview={preview} past={changes !== undefined} moved={changed.get("position")} />
+            ) : preview ? null : (
+              <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
+                <p>
+                  <MapPinOff className="mx-auto mb-2 size-5" aria-hidden />
+                  Ingen posisjon.{" "}
+                  <Link href={editHref} className="font-semibold text-link underline underline-offset-2">
+                    Legg den til
+                  </Link>
+                </p>
+              </div>
+            )}
+            {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody && !authorAnchors.has("Værvarsel") ? "Værvarsel" : undefined} /> : null}
+            {page.contact ? <ContactBlock page={page} /> : null}
+          </>)}
         </>
       }
       body={
         <>
-          {body.length > 0 ? (
+          {field("text", body.length > 0 ? (
             <section aria-label="Beskrivelse">
               {!page.freeBody && body[0]?.type !== "heading" ? <SectionHeading className="mb-4">Beskrivelse</SectionHeading> : null}
               <WikiContent
@@ -169,11 +174,12 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
                 className="[&>h2:first-child]:mt-0"
               />
             </section>
-          ) : null}
+          ) : null)}
 
-          <FactSections page={page} lifeChange={changed.get("life")} />
+          {field("tables", page.facts.length || page.life.length ? <FactSections page={page} lifeChange={changed.get("life")} /> : null)}
+          {edit && !page.image && edit("image")}
 
-          {preview ? null : <Comments slug={page.slug} checkins={isDive} pictures={pictures} />}
+          {preview || edit ? null : <Comments slug={page.slug} checkins={isDive} pictures={pictures} />}
 
           {preview ? null : <PageFooter page={page} versions={versions} />}
         </>

@@ -4,7 +4,7 @@
  * Editing on the page itself: the page's own layout, with the text in
  * editors where it stands and each fact editable where the page shows it
  * (components/edit/entry-editor.tsx for places; articles and discussions
- * here). A bar under the site header holds the formatting tools, Avbryt and
+ * here). A floating bar holds the formatting tools, Avbryt and
  * Lagre; Lagre asks what was changed and saves. No preview: what is edited
  * already looks like the page.
  *
@@ -19,7 +19,7 @@ import type { Editor } from "@tiptap/core";
 import { ArrowLeft, Pencil, X } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ArticleSummary, EntryKind, EntrySummary } from "@/lib/content/types";
 import { slugForTitle } from "@/lib/doc/new-page";
 import type { TalkOf } from "@/lib/content/live";
@@ -30,7 +30,6 @@ import { cn } from "@/lib/utils";
 import { isProjectSlug, readingHref, wikiHref } from "@/lib/wiki-namespaces";
 import { ArticleShell } from "@/components/detail/article-layout";
 import { heroFit } from "@/components/detail/parts";
-import { TalkHeading, talkTitle } from "@/components/detail/talk-view";
 import { type EditContextValue, EditProvider } from "@/components/edit/edit-context";
 import { EntryEditor } from "@/components/edit/entry-editor";
 import { HeroEditor, SectionsEditor } from "@/components/edit/page-parts";
@@ -39,6 +38,7 @@ import type { Registry } from "@/components/edit/text-editor";
 import { type PageTitle, Toolbar } from "@/components/edit/toolbar";
 
 type Props = {
+  children?: ReactNode;
   /** The page being edited; null for a new page, which is created by the first save. */
   slug: string | null;
   doc: PageDoc;
@@ -55,7 +55,6 @@ type Props = {
   talk?: TalkOf;
 };
 
-const TALK_HINT = "Nye innlegg nederst, med navn og dato.";
 const LEAVE_WARNING = "Endringene dine er ikke lagret. Vil du forlate siden likevel?";
 
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "error"; message: string } | { kind: "stale"; message: string };
@@ -67,7 +66,7 @@ const SAVE_BLOCKERS: Record<string, string> = {
   depthMax: "dypest",
 };
 
-export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, titles, summary = null, onBack, talk }: Props) {
+export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, titles, summary = null, onBack, talk, children }: Props) {
   const router = useRouter();
   const ids = { comment: useId(), trap: useId(), panel: useId() };
   const creating = slug === null;
@@ -166,7 +165,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   useEffect(() => {
     const check = () => {
       const element = document.activeElement;
-      setTextFocused(Boolean(element?.closest(".ProseMirror, [data-edit-tools]")));
+      setTextFocused(Boolean(element?.closest(".ProseMirror, [data-formatting]")));
     };
     const later = () => window.setTimeout(check, 0);
     document.addEventListener("focusin", check);
@@ -246,6 +245,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   }, [canOpen, openPanel]);
 
   const context: EditContextValue = {
+    editorFor: id => editors.current.get(id),
     kind,
     bodyKind: bodyKind(doc),
     slug,
@@ -266,22 +266,24 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   return (
     <EditProvider value={context}>
       <PicturesProvider pictures={pictures}>
-        <div className="sticky top-[var(--sticky-top)] z-40 border-b border-border bg-card/95 shadow-sm backdrop-blur" data-edit-tools>
-          <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 pt-2 sm:px-6">
+        <div className={cn("z-40 border-border bg-card/95 backdrop-blur", creating
+          ? "sticky top-[var(--sticky-top)] border-b shadow-sm"
+          : "fixed inset-x-0 bottom-0 flex max-h-[65dvh] flex-col overflow-y-auto border-t pb-[calc(.5rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_#0001]")} data-edit-tools>
+          <div className="order-last mx-auto flex w-full max-w-6xl shrink-0 items-center gap-2 px-4 pt-2 sm:px-6">
             {onBack ? (
               <button type="button" onClick={onBack} className="grid size-9 shrink-0 place-items-center rounded-lg hover:bg-muted" aria-label="Endre navn, type eller posisjon" title="Endre navn, type eller posisjon">
                 <ArrowLeft className="size-4" aria-hidden />
               </button>
             ) : null}
-            <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-accent/15 px-2.5 text-xs font-semibold text-ink">
+            <span className="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full bg-accent/15 px-2.5 text-xs font-semibold text-ink">
               <Pencil className="size-3.5" aria-hidden />
-              {creating ? "Ny side" : talk ? "Redigerer diskusjonen" : "Redigerer"}
+              <span className="truncate">{creating ? "Ny side" : talk ? "Redigerer diskusjonen" : "Redigerer"}</span>
             </span>
             <p className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground md:block" aria-live="polite">
               {statusText}
             </p>
             <div className="ml-auto flex shrink-0 items-center gap-2">
-              <Link href={pageHref ?? "/"} className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-ink no-underline hover:bg-muted">
+              <Link href={pageHref ?? "/"} scroll={creating} className="inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold text-ink no-underline hover:bg-muted">
                 Avbryt
               </Link>
               <button
@@ -302,7 +304,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
             line={activeLine}
             titles={titles}
             onPicture={pictures ? () => activeEditor && !activeLine && pictures.open({ kind: "insert", editor: activeEditor }) : undefined}
-            className={cn("mx-auto w-full max-w-6xl px-2 pb-1 sm:block sm:px-5", textFocused || panelOpen ? "block" : "hidden")}
+            className={cn("mx-auto w-full max-w-6xl px-2 pb-1 sm:px-5", creating && "sm:block", textFocused && activeEditor && !panelOpen ? "block" : "hidden")}
           />
           {!canSave ? <p className="mx-auto max-w-6xl px-4 pb-2 text-sm text-danger-ink sm:px-6">Lagring er ikke satt opp på denne serveren.</p> : null}
           {panelOpen ? (
@@ -374,15 +376,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
           ) : null}
         </div>
 
-        {talk ? (
-          <article className="w-full pb-16">
-            <TalkHeading title={talkTitle(doc.title, talk)} talk={talk} />
-            <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-              <SectionsEditor talk className="mt-8" />
-              <p className="mt-3 text-sm text-muted-foreground">{TALK_HINT}</p>
-            </div>
-          </article>
-        ) : kind === "article" ? (
+        {children ?? (kind === "article" ? (
           <ArticleShell
             title={doc.title}
             summary={summary && "theme" in summary ? summary : null}
@@ -393,7 +387,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
           </ArticleShell>
         ) : (
           <EntryEditor kind={kind as EntryKind} title={doc.title} summary={summary && "region" in summary ? summary : null} />
-        )}
+        ))}
         {picturePanel}
       </PicturesProvider>
     </EditProvider>

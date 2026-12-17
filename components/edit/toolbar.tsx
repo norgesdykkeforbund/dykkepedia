@@ -230,7 +230,7 @@ export function Toolbar({ editor, kind, line, titles, onPicture, className }: { 
   const inList = Boolean(state?.bullet || state?.ordered);
 
   return (
-    <div className={className}>
+    <div data-formatting className={className}>
       <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto py-1 sm:flex-wrap" role="toolbar" aria-label="Formatering">
         <ToolButton label="Fet (⌘B)" active={state?.bold} disabled={off} onClick={run((e) => e.chain().focus().toggleBold().run())}>
           <Bold className="size-4" aria-hidden />

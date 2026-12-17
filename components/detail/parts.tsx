@@ -1,3 +1,5 @@
+import { Pencil, X } from "lucide-react";
+import { wikiHref } from "@/lib/wiki-namespaces";
 import Link from "@/components/hover-prefetch-link";
 import type { CSSProperties, ReactNode } from "react";
 import type { ImageInfo } from "@/lib/content/types";
@@ -6,6 +8,26 @@ import { imageSource } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { InlineContent } from "@/components/wiki-content";
 import { MediaImage } from "@/components/media-image";
+
+/** Keep the same footprint and scroll position when switching modes. */
+export function EditLink({ slug, editing, label = "Rediger" }: { slug: string; editing: boolean; label?: string }) {
+  const href = wikiHref(slug);
+  const Icon = editing ? X : Pencil;
+  return (
+    <Link
+      href={editing ? href : href + "/rediger"}
+      scroll={false}
+      className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-ink no-underline hover:bg-muted",
+        editing ? "bg-accent/20" : "bg-card")}
+    >
+      <Icon className="size-4" aria-hidden />
+      <span className="inline-grid text-center">
+        <span className="col-start-1 row-start-1 invisible" aria-hidden>{editing ? label : "Avbryt"}</span>
+        <span className="col-start-1 row-start-1">{editing ? "Avbryt" : label}</span>
+      </span>
+    </Link>
+  );
+}
 
 export function Breadcrumbs({ items }: { items: Array<{ href: string; label: string }> }) {
   return (
@@ -61,8 +83,8 @@ export function TitleBand({
     <header className="title-band">
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-6">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
-        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && (compact ? "flex-row items-center justify-between gap-x-4" : "lg:flex-row lg:items-center lg:justify-between"))}>
-          {hero ? <div className={cn("min-w-0", framed && "order-last", compact && framed && "w-24 shrink-0 sm:w-32 [&_figcaption]:text-xs")}>{hero}</div> : null}
+        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && (compact ? "flex-row items-center justify-between gap-x-4 has-[[data-edit-area=image][data-open]]:flex-col has-[[data-edit-area=image][data-open]]:items-start" : "lg:flex-row lg:items-center lg:justify-between"))}>
+          {hero ? <div className={cn("min-w-0", framed && "order-last", compact && framed && "w-24 shrink-0 sm:w-32 [&_figcaption]:text-xs has-[[data-edit-area=image][data-open]]:w-full")}>{hero}</div> : null}
           <div className="min-w-0 max-w-3xl">{children}</div>
         </div>
       </div>

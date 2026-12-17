@@ -3,6 +3,7 @@
  * contributor's profile (/wiki/Bruker:Name) and the project pages shown
  * (/wiki/Dykkepedia:Om and three more). Server components.
  */
+import type { RenderArea } from "@/components/edit/edit-area";
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import { ProfileLink } from "@/components/accounts/public-profile";
 import type { ReactNode } from "react";
@@ -48,7 +49,8 @@ function FromEarlierVersion({ children }: { children: ReactNode }) {
 
 /* Project pages ---------------------------------------------------------------- */
 
-export function ProjectView({ detail, original }: { detail: EntryDetail; original: boolean }) {
+export function ProjectView({ detail, original, edit }: { detail: EntryDetail; original: boolean; edit?: RenderArea }) {
+  const field: RenderArea = edit ?? ((_, content) => content);
   const { slug } = detail;
   const licence = slug === "Dykkepedia:Tillatelser";
   return (
@@ -58,12 +60,13 @@ export function ProjectView({ detail, original }: { detail: EntryDetail; origina
           <Breadcrumbs items={[{ href: "/om", label: "Om" }, licence ? { href: "/om#lisens", label: "Data og lisenser" } : { href: "/om#historie", label: "Historie" }]} />
           <h1 className="mt-4 text-balance break-words font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{detail.title}</h1>
           {original && <FromEarlierVersion>Sist oppdatert {formatDate(detail.updatedAt)}.</FromEarlierVersion>}
-          {accountsEnabled && <ProjectActions slug={slug} />}
+          {accountsEnabled && <ProjectActions slug={slug} editing={!!edit} />}
         </div>
       </header>
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-        {detail.image ? <WholeImage image={detail.image} /> : null}
-        <WikiContent blocks={detail.blocks} className="mt-8 [&>h2:first-child]:mt-0" />
+        {detail.image ? field("image", <WholeImage image={detail.image} />) : null}
+        {field("text", <WikiContent blocks={detail.blocks} className="mt-8 [&>h2:first-child]:mt-0" />)}
+        {edit && !detail.image && edit("image", null, "mt-8")}
       </div>
     </article>
   );

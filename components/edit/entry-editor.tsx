@@ -63,9 +63,7 @@ const EMPTY_GAS: GasInfo = { air: false, nitrox: false, trimix: false, argon: fa
 const EMPTY_CONTACT: Contact = { website: null, facebook: null, phone: null, email: null, visitAddress: null, postAddress: null, orgNumber: null };
 
 export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: string; summary: EntrySummary | null }) {
-  const { draft, bodyKind } = useEdit();
-  const dive = kind === "dive_site" || kind === "wreck";
-  const business = kind === "club" || kind === "shop";
+  const { draft } = useEdit();
   return (
     <EntryShell
       kind={kind}
@@ -74,29 +72,37 @@ export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: 
       hero={<HeroEditor />}
       heroFit={draft.image ? heroFit(draft.image) : "framed"}
       asideLabel="Posisjon og kontakt"
-      top={
-        <>
-          <Warnings page={{ kind, tags: draft.tags, depth: draft.depth, level: draft.level, notes: null }} notes={<NotesField />} />
-          {dive ? <KeyFactsEditor summary={summary} /> : <GasAndHoursEditor />}
-          <TagsEditor kind={kind} />
-        </>
-      }
-      aside={
-        <>
-          <PositionEditor kind={kind} />
-          {business ? <ContactEditor /> : null}
-        </>
-      }
+      top={<EntryFields kind={kind} summary={summary} />}
+      aside={<PositionFields kind={kind} />}
       body={
         <>
           <section aria-label="Beskrivelse">
-            {bodyKind !== "article" ? <p className="mb-4 text-xs text-muted-foreground">Tomme seksjoner skjules.</p> : null}
             <SectionsEditor />
           </section>
           <FactTablesEditor kind={kind} />
         </>
       }
     />
+  );
+}
+
+export function EntryFields({ kind, summary }: { kind: EntryKind; summary: EntrySummary | null }) {
+  const { draft } = useEdit();
+  return (
+    <>
+      <Warnings page={{ kind, tags: draft.tags, depth: draft.depth, level: draft.level, notes: null }} notes={<NotesField />} />
+      {kind === "dive_site" || kind === "wreck" ? <KeyFactsEditor summary={summary} /> : <GasAndHoursEditor />}
+      <TagsEditor kind={kind} />
+    </>
+  );
+}
+
+export function PositionFields({ kind }: { kind: EntryKind }) {
+  return (
+    <>
+      <PositionEditor kind={kind} />
+      {kind === "club" || kind === "shop" ? <ContactEditor /> : null}
+    </>
   );
 }
 
@@ -356,7 +362,7 @@ const HOME_GROUPS: Record<EntryKind, FactGroup[]> = {
  * stays in its table while edited; one added under a table gets that
  * table's usual names offered, and goes where its name belongs when saved.
  */
-function FactTablesEditor({ kind }: { kind: EntryKind }) {
+export function FactTablesEditor({ kind }: { kind: EntryKind }) {
   const { draft, update } = useEdit();
   const [placed, setPlaced] = useState<Record<string, FactGroup>>({});
   const [added, setAdded] = useState<string | null>(null);

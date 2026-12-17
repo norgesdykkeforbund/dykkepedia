@@ -73,3 +73,27 @@ describe("fact row ids", () => {
     expect([...ids].every((id) => id.startsWith("n:"))).toBe(true);
   });
 });
+
+describe("in-place editing", () => {
+  it("merges edits on either side of the map in source order with their own footnotes", () => {
+    const doc = newDoc("dive_site", "Teststed");
+    doc.notes = [[{ t: "text", v: "A" }], [{ t: "text", v: "B" }]];
+    doc.sections = [{ key: "tekst", blocks: [
+      { type: "paragraph", content: [{ t: "text", v: "Intro" }, { t: "ref", n: 1 }] },
+      { type: "heading", text: "Dykking", level: 2, id: "" },
+      { type: "paragraph", content: [{ t: "text", v: "Tekst" }, { t: "ref", n: 2 }] },
+    ] }];
+    const { initial, draft } = startEditing(doc);
+    expect(finishEditing(doc, draft, key => initial.get(key))).toEqual(doc);
+    initial.get("section:lead")!.content![0].content![0].text = "Ny intro";
+    initial.get("section:tekst")!.content![1].content![0].text = "Ny tekst";
+    const saved = finishEditing(doc, draft, key => initial.get(key));
+    expect(saved.notes).toEqual(doc.notes);
+    expect(saved.sections).toHaveLength(1);
+    expect(saved.sections[0].blocks).toEqual([
+      { type: "paragraph", content: [{ t: "text", v: "Ny intro" }, { t: "ref", n: 1 }] },
+      doc.sections[0].blocks[1],
+      { type: "paragraph", content: [{ t: "text", v: "Ny tekst" }, { t: "ref", n: 2 }] },
+    ]);
+  });
+});

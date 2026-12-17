@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { wikiHref } from "@/lib/wiki-namespaces";
+import { readingHref, wikiHref } from "@/lib/wiki-namespaces";
 import Link from "@/components/hover-prefetch-link";
 
 function useAccountStatus() {
@@ -19,12 +19,12 @@ function useAccountStatus() {
   return status;
 }
 
-export function ProjectActions({ slug }: { slug: string }) {
+export function ProjectActions({ slug, editing = false }: { slug: string; editing?: boolean }) {
   const { admin } = useAccountStatus();
-  if (!admin) return null;
+  if (!admin && !editing) return null;
   return (
     <nav className="mt-3 flex gap-4 text-sm font-semibold text-link underline">
-      <Link href={wikiHref(slug) + "/rediger"}>Rediger</Link>
+      <Link scroll={false} href={editing ? readingHref(slug) : wikiHref(slug) + "/rediger"}>{editing ? "Avbryt" : "Rediger"}</Link>
       <Link href={wikiHref(slug) + "/historikk"}>Historikk</Link>
     </nav>
   );

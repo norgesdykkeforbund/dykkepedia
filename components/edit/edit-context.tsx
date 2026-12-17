@@ -10,7 +10,7 @@
  * Tiptap editor per key, so a shared editing session can later bind each to
  * its own part of a shared document (docs/collaboration-plan.md, Phase 3).
  */
-import type { JSONContent } from "@tiptap/core";
+import type { Editor, JSONContent } from "@tiptap/core";
 import { type ReactNode, createContext, useContext, useId, useState } from "react";
 import type { ImageInfo, PageKind } from "@/lib/content/types";
 import { type Draft, parseNumber } from "@/lib/doc/edit-state";
@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { type Registry, TextEditor } from "@/components/edit/text-editor";
 
 export type EditContextValue = {
+  editorFor: (id: string) => Editor | undefined;
   kind: PageKind;
   bodyKind: PageKind;
   /** Null for a page not yet created. */
