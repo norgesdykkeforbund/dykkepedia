@@ -24,6 +24,9 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = true;
 
 export function generateStaticParams() {
+  // Generate on first request against the host's edit database, then cache
+  // until revalidatePage runs. A clean CI runner has no visitor revisions.
+  if (process.env.DYKKEPEDIA_STANDALONE === "true") return [];
   return getPageSlugs().map((slug) => ({ slug }));
 }
 

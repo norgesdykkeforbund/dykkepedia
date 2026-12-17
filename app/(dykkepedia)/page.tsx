@@ -1,8 +1,10 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { MapView } from "@/components/map/map-view";
 import { getLiveEntries } from "@/lib/content/live";
 
 export default async function MapPage() {
+  if (process.env.DYKKEPEDIA_STANDALONE === "true") await connection();
   const entries = (await getLiveEntries()).filter((entry) => entry.lat !== null && entry.lon !== null);
   return (
     <main className="flex-1">

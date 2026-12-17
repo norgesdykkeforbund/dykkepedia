@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { AboutView } from "@/components/detail/about-view";
 import { Footer } from "@/components/footer";
 import { getLivePage } from "@/lib/content/live";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
+  if (process.env.DYKKEPEDIA_STANDALONE === "true") await connection();
   const live = await getLivePage(ABOUT_SLUG);
   if (!live || !("page" in live)) throw new Error("Missing about page");
   const { page } = live;

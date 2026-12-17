@@ -27,9 +27,16 @@ export function rateLimited(kind: string, address: string, max: number, windowMs
   const now = Date.now();
   const recent = windows.get(kind) ?? new Map<string, number[]>();
   windows.set(kind, recent);
+  // Each action has one window. Keep its addresses in last-hit order so a
+  // long-running server can discard expired entries without a full scan.
+  for (const [key, hits] of recent) {
+    if (now - hits[hits.length - 1] < windowMs) break;
+    recent.delete(key);
+  }
   const times = (recent.get(address) ?? []).filter((time) => now - time < windowMs);
   if (times.length >= max) return true;
   times.push(now);
+  recent.delete(address);
   recent.set(address, times);
   return false;
 }

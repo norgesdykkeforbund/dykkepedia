@@ -6,6 +6,9 @@ see the [README](../README.md#run-it-locally).
 
 ## Production
 
+The [standalone build](self-hosting.md) exercises a separate hosting option.
+GitHub Actions cannot deploy it. The active site uses the Vercel procedure below.
+
 1. Check the [roadmap](roadmap-2026-12.md) and [deployment instructions](../AGENTS.md#checks-and-publication).
    Review the diff and confirm the intended commit is HEAD.
 2. Before a schema change, back up all visitor tables to `data/backups/`.

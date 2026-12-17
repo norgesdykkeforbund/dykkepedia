@@ -46,14 +46,16 @@ such limit.
 - [Bun](https://bun.sh) for packages and scripts, Vitest for tests
 - [Turso](https://turso.tech) (libSQL) in production; SQLite files locally
 - [MapLibre GL JS](https://maplibre.org) for the map, [Tiptap](https://tiptap.dev) for the editor
-- Hosted on Vercel
+- Hosted on Vercel, with a [standalone Node server](docs/self-hosting.md) for other hosts
 
 ## Run it locally
 
-You need Bun and Node.js 20.9 or newer.
+Use Node.js 24 LTS and Bun. CI uses Bun 1.4.4. The import tools have
+a separate lockfile and are needed for the full checks.
 
 ```sh
-bun install
+bun install --frozen-lockfile
+(cd scripts/wiki && bun install --frozen-lockfile)
 bun run dev
 ```
 
@@ -118,13 +120,17 @@ bun run test
 bun run content:check   # when content/ or the document model changes
 ```
 
-`bun run build` makes a production build.
+`bun run build` makes a production build. [GitHub Actions](.github/workflows/ci.yml)
+also checks both lockfiles and tests a standalone Linux package against
+disposable data. It has no deployment credentials.
 
 ## Deploying
 
-Maintainers deploy committed changes with `scripts/deploy.sh`. Check the
+Maintainers deploy committed changes to Vercel with `scripts/deploy.sh`. Check the
 [roadmap](docs/roadmap-2026-12.md) for holds and follow the
-[backup and deployment procedure](docs/maintenance.md#production).
+[backup and deployment procedure](docs/maintenance.md#production). See
+[self-hosting](docs/self-hosting.md) for building, testing and moving a
+release to a Debian VPS.
 
 ## Licence
 

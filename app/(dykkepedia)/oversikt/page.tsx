@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Footer } from "@/components/footer";
 import { OverviewDefault, OverviewView } from "@/components/overview/overview-view";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function OverviewPage() {
+  if (process.env.DYKKEPEDIA_STANDALONE === "true") await connection();
   // Each row shows its excerpt; together they add about 160 kB before compression.
   const entries = await getLiveEntries();
   // A club's own pages are read in tabs at /klubb/… (lib/club-sites.ts).

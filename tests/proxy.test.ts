@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { config, proxy } from "@/proxy";
 
 const request = (path: string, method = "GET", country: string | null = "NO") =>
@@ -14,6 +14,22 @@ function answer(path: string, method = "GET", country: string | null = "NO") {
 }
 
 describe("proxy", () => {
+  it("requires the standalone proxy's country even when a Vercel header is present", () => {
+    vi.stubEnv("DYKKEPEDIA_STANDALONE", "true");
+    try {
+      expect(answer("/api/pages", "POST", null)).toBe(403);
+      expect(answer("/api/pages", "POST", "NO")).toBe(403);
+      expect(answer("/wiki/Spring", "GET", null)).toBe("next");
+      for (const country of ["NO", "sj", "SE", "NO,SE", ""]) {
+        const write = request("/api/pages", "POST");
+        write.headers.set("x-dykkepedia-country", country);
+        expect(proxy(write).status).toBe(["NO", "sj"].includes(country) ? 200 : 403);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("lets everything through from Norway, Svalbard, and without the header (local development)", () => {
     for (const country of ["NO", "no", "SJ", null]) {
       expect(answer("/api/pages", "POST", country)).toBe("next");

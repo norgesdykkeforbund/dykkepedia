@@ -9,6 +9,15 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Keep the maintainer guide hand-written. CI checks package advisories.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  // The portable CI build has no access to production data. Carry the
+  // country policy with the build even when the runtime has a new environment.
+  ...(process.env.DYKKEPEDIA_STANDALONE === "true" && {
+    output: "standalone",
+    env: { DYKKEPEDIA_STANDALONE: "true" },
+  }),
   // A second build can go elsewhere (NEXT_DIST_DIR=.next-check) without disturbing a running `next start`.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   images: {

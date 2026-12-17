@@ -4,7 +4,8 @@
  *
  * Vercel sets `x-vercel-ip-country` on every request from the address it
  * sees; a visitor cannot set it themselves. Requests without the header
- * (local development, other hosts) are let through. `ALLOWED_COUNTRIES`
+ * (local development) are let through. Standalone releases require a country
+ * set by a trusted reverse proxy (lib/country.ts). `ALLOWED_COUNTRIES`
  * overrides the list, comma-separated ISO codes; SJ is Svalbard and Jan Mayen.
  *
  * From elsewhere:
