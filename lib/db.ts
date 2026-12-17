@@ -10,6 +10,7 @@
  * tables are created: a build renders pages in several processes at once,
  * and a write from each would lock a local SQLite file.
  */
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { createClient, type Client } from "@libsql/client";
 import { accountTables } from "@/lib/accounts/schema";
 
@@ -21,7 +22,7 @@ export const localEdits = editsUrl.startsWith("file:");
 export const writingAvailable = !(process.env.VERCEL && localEdits);
 
 const TABLES: Record<string, string[]> = {
-  ...accountTables,
+  ...(accountsEnabled ? accountTables : {}),
   revisions: [
     `create table if not exists revisions (
       id integer primary key autoincrement,

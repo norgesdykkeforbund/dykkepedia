@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleView } from "@/components/detail/article-view";
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (archived && "profile" in archived) return { title: getPerson(archived.profile)?.name, robots: { index: false } };
   if (archived && "project" in archived) return { title: getProjectPage(archived.project)?.doc.title, alternates: { canonical: wikiHref(archived.project) } };
   const ns = splitNamespace(slug);
-  if (ns?.ns === "profile") return { title: ns.rest.replaceAll("_", " "), robots: { index: false } };
+  if (accountsEnabled && ns?.ns === "profile") return { title: ns.rest.replaceAll("_", " "), robots: { index: false } };
   if (ns && ns.ns !== "talk") return {};
   const live = await getLivePage(slug);
   if (!live || "redirect" in live) return {};
@@ -98,7 +99,7 @@ export default async function WikiPage({ params }: Props) {
     );
   }
   const ns = splitNamespace(slug);
-  if (ns?.ns === "profile") return <><PublicProfile name={ns.rest} /><Footer /></>;
+  if (accountsEnabled && ns?.ns === "profile") return <><PublicProfile name={ns.rest} /><Footer /></>;
   if (ns && ns.ns !== "talk") notFound();
 
   const live = await getLivePage(slug);

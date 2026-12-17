@@ -1,11 +1,13 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { AccountPanel } from "@/components/accounts/account-panel";
 
 export const metadata: Metadata = { title: "Min konto", robots: { index: false, follow: false } };
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ bruker?: string; profil?: string }> }) {
+  if (!accountsEnabled) notFound();
   const { bruker, profil } = await searchParams;
   if (process.env.NODE_ENV === "development") {
     const host = (await headers()).get("host") ?? "";

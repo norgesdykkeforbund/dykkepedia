@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { AccountLink } from "@/components/accounts/account-link";
 import { Phone } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
@@ -22,7 +23,7 @@ export function Footer() {
             <Link href="/siste-endringer" className="text-muted-foreground underline">
               Siste endringer
             </Link>
-            <AccountLink />
+            {accountsEnabled && <AccountLink />}
           </p>
         </div>
         <div className="max-w-sm space-y-2 leading-6 text-muted-foreground">

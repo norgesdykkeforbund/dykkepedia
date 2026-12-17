@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { createHash, randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -11,7 +12,7 @@ export const hash = (value: string) => createHash("sha256").update(value).digest
 export const lifetime = 14 * 86400;
 
 export async function session(value?: string) {
-  if (!value) return null;
+  if (!accountsEnabled || !value) return null;
   const row = (
     await (
       await db()

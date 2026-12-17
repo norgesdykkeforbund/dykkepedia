@@ -73,6 +73,24 @@ order, a display name or a profile claim.
   database. Run `bun run test tests/accounts.test.ts` for origin, role,
   replay, attribution and claim checks.
 
+## Production hold · 2026-12-17
+
+The owner chose to keep accounts local if the two sites cannot share
+passkeys yet. The canonical host returned 404 for `/.well-known/webauthn`.
+Do not issue credentials bound to the temporary Vercel hostname. Prefer a
+single canonical sign-in origin. Related Origin Requests require support
+on the canonical host and in the browser.
+
+Production builds default to accounts off. Keep `MODERATION_TOKEN` in place
+for existing moderation. Once approved, back up visitor tables, configure
+the origin and recovery mail, set `NEXT_PUBLIC_ACCOUNTS_ENABLED=true` for
+the build and redeploy. Verify admin access before retiring the old secret.
+Account-enabled builds reject the old key.
+
+The public export creates a new file with selected tables. Run
+`bun run test tests/public-dump.test.ts` to check exclusion of account data.
+Full backups are private. Review new columns on exported tables separately.
+
 ## Release checks
 
 Keep staging accounts isolated. Use HTTPS on the canonical dykkepedia.com

@@ -2,19 +2,20 @@
 
 ## Current review · 2026-12-17
 
-**Deployment is on hold at the owner's request.** Continue on `develop`.
-The earlier batch approval does not lift this hold.
+The owner approved the UI and Spring release on scuba-smoky.vercel.app.
+Keep accounts local until the canonical domain and recovery mail are ready.
+DNS changes and deployment of accounts need separate approval.
 
 - [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
 - [x] Reproduce narrow header wrapping on Spring, check the two-row fix and section offsets locally, and confirm HTTPS on the current .com hosts.
 - [ ] Publish the mobile header and anchor offsets, map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
 - [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
-- [ ] Review the Spring preview before expanding. Reconcile the saved gallery order before release. Test the same migration against other edited pages without overwriting their versions.
+- [ ] Review the Spring preview before expanding. Test the same migration against other edited pages without overwriting their versions.
 - [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
 - [x] Surface profile claims on the login screen and in account settings. Remove redundant reader and editor instructions while preserving privacy and data loss warnings.
 - [x] Allow signed-out moderation on localhost in development with a local edits database. Keep production admin-only.
-- [ ] Before release, check real devices and SMTP delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
+- [ ] Before enabling production accounts, check real devices and SMTP delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 
 ## Earlier batch · 2026-12-05

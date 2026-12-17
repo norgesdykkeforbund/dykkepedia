@@ -1,5 +1,6 @@
 "use client";
 
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { AccountLink } from "@/components/accounts/account-link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -176,7 +177,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
           ))}
           {bounds && inView.length === 0 ? <li className="px-2 py-6 text-sm text-muted-foreground">Ingen treff her. Zoom ut eller endre filtrene.</li> : null}
         </ul>
-        <div className="border-t border-border px-4 py-2"><AccountLink /></div>
+        {accountsEnabled && <div className="border-t border-border px-4 py-2"><AccountLink /></div>}
       </aside>
 
       <div className="relative min-w-0 flex-1">
@@ -269,7 +270,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
             <button type="button" onClick={() => setSheetOpen(false)} className="mt-6 h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground">
               Vis {filtered.length} treff
             </button>
-            <div className="mt-4 text-center"><AccountLink /></div>
+            {accountsEnabled && <div className="mt-4 text-center"><AccountLink /></div>}
           </div>
         </div>
       ) : null}

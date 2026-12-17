@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { canModerate } from "@/lib/moderation";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Moderering", robots: { index: false,
 
 export default async function ModerationPage() {
   const user = await session((await cookies()).get(sessionCookie)?.value);
-  if (!canModerate(user, await headers())) {
+  if (accountsEnabled && !canModerate(user, await headers())) {
     if (!user) redirect("/konto");
     notFound();
   }

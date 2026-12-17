@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/hover-prefetch-link";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { FeedbackModeration } from "@/components/community/feedback-moderation";
 import type { ModeratedComment } from "@/lib/community";
 import type { ModeratedPhoto } from "@/lib/checkins/store";
@@ -10,33 +10,45 @@ import { cn } from "@/lib/utils";
 import { CheckinSummary } from "@/components/community/checkin-fields";
 
 import { ClaimReview } from "@/components/accounts/claim-review";
+import { accountsEnabled } from "@/lib/accounts/enabled";
+import { KEY, legacyHeaders } from "./moderation-headers";
 const when = new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" });
 
+/**
+ * For the owner: the newest comments, each of which can be hidden or shown
+ * again, and each check-in photo on its own. The key is kept for this tab only.
+ */
 export function Moderation() {
+  const id = useId();
+  const [token, setToken] = useState("");
   const [comments, setComments] = useState<ModeratedComment[] | null>(null);
   const [pictures, setPictures] = useState<ModeratedPagePicture[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = async (key = "") => {
     setError(null);
-    const response = await fetch("/api/moderering");
+    const response = await fetch("/api/moderering", { headers: accountsEnabled ? {} : { "x-moderation-token": key } });
     const data = (await response.json().catch(() => ({}))) as { comments?: ModeratedComment[]; pictures?: ModeratedPagePicture[]; error?: string };
     if (!response.ok || !data.comments) {
+      if (!accountsEnabled) sessionStorage.removeItem(KEY);
       setComments(null);
       return setError(data.error ?? "Kunne ikke hente kommentarene.");
     }
+    if (!accountsEnabled) sessionStorage.setItem(KEY, key);
     setComments(data.comments);
     setPictures(data.pictures ?? []);
   };
 
   useEffect(() => {
-    void load();
+    if (accountsEnabled) { void load(); return; }
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) void load(saved);
   }, []);
 
   const send = async (body: { id: number } | { photo: number } | { pagePicture: number }, hidden: boolean) => {
     const response = await fetch("/api/moderering", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...legacyHeaders() },
       body: JSON.stringify({ ...body, hidden }),
     });
     if (!response.ok) setError(((await response.json().catch(() => ({}))) as { error?: string }).error ?? "Kunne ikke endre.");
@@ -61,11 +73,29 @@ export function Moderation() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Moderering</h1>
-      <ClaimReview />
+      {accountsEnabled && <ClaimReview />}
       {comments !== null ? <FeedbackModeration /> : null}
       {comments !== null ? <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Kommentarer</h2> : null}
 
-      {comments === null ? null : comments.length === 0 ? (
+      {comments === null && !accountsEnabled ? (
+        <form
+          className="mt-6 flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void load(token);
+          }}
+        >
+          <div className="grid min-w-0 flex-1 gap-1">
+            <label htmlFor={id} className="text-sm font-semibold text-ink">
+              Nøkkel
+            </label>
+            <input id={id} type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="current-password" className="h-10 rounded-lg border border-border bg-card px-3 text-sm focus:border-ring focus:outline-none" />
+          </div>
+          <button type="submit" className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+            Åpne
+          </button>
+        </form>
+      ) : comments === null ? null : comments.length === 0 ? (
         <p className="mt-6 text-sm text-muted-foreground">Ingen kommentarer ennå.</p>
       ) : (
         <ol className="mt-6 divide-y divide-border border-y border-border">
@@ -145,7 +175,7 @@ function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPho
     let made: string | null = null;
     let live = true;
     const query = [page ? "side=1" : null, large ? "stor=1" : null].filter(Boolean).join("&");
-    fetch(`/api/moderering/bilder/${photo.id}${query ? `?${query}` : ""}`, { cache: "no-store" })
+    fetch(`/api/moderering/bilder/${photo.id}${query ? `?${query}` : ""}`, { headers: legacyHeaders(), cache: "no-store" })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
         if (!blob || !live) return;

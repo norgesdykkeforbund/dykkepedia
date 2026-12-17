@@ -9,6 +9,7 @@
  * its document in `content/docs.json`; a page created on the site starts
  * with its first row here.
  */
+import { springLayout } from "@/lib/content/spring-layout";
 import { db } from "@/lib/db";
 import { lookupKey } from "@/lib/content/load";
 import type { ArticleSummary, EntryDetail, EntrySummary } from "@/lib/content/types";
@@ -66,10 +67,12 @@ export async function latestRevision(slug: string): Promise<LatestRevision | nul
   });
   const row = result.rows[0];
   if (!row) return null;
+  const saved = rowDoc(String(row.raw_text), String(row.detail_json));
+  const doc = springLayout(slug, Number(row.id), saved);
   return {
     ...toRevision(row),
-    doc: rowDoc(String(row.raw_text), String(row.detail_json)),
-    detail: JSON.parse(String(row.detail_json)) as EntryDetail,
+    doc,
+    detail: doc === saved ? JSON.parse(String(row.detail_json)) as EntryDetail : buildFromDoc(slug, doc, String(row.created_at)).detail,
     entry: row.entry_json ? (JSON.parse(String(row.entry_json)) as EntrySummary) : null,
     article: row.article_json ? (JSON.parse(String(row.article_json)) as ArticleSummary) : null,
   };
@@ -119,7 +122,7 @@ export async function savedPagesSince(afterId: number): Promise<Array<{ id: numb
   return result.rows.map((row) => ({
     id: Number(row.id),
     slug: String(row.slug),
-    doc: rowDoc(String(row.raw_text), String(row.detail_json)),
+    doc: springLayout(String(row.slug), Number(row.id), rowDoc(String(row.raw_text), String(row.detail_json))),
     entry: row.entry_json ? (JSON.parse(String(row.entry_json)) as EntrySummary) : null,
     article: row.article_json ? (JSON.parse(String(row.article_json)) as ArticleSummary) : null,
   }));

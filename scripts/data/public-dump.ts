@@ -159,7 +159,7 @@ const about: [string, string][] = [
   ["rows", JSON.stringify(counts)],
   [
     "not_included",
-    "Visitor ids (replaced: '' or fjernet-<n>), feedback to the maintainers, hidden comments and pictures, pictures not yet saved, and the archive's import tables (content/ in git has the pages). IP addresses are never stored.",
+    "Account tables, visitor ids (replaced: '' or fjernet-<n>), feedback to the maintainers, hidden comments and pictures, pictures not yet saved, and the archive's import tables (content/ in git has the pages). IP addresses are never stored.",
   ],
 ];
 const addAbout = out.prepare("insert into about (key, value) values (?, ?)");

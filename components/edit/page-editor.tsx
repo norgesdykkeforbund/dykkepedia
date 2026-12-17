@@ -14,6 +14,7 @@
  * (lib/doc/validate.ts) and stored as a new version (409 when someone saved
  * in between).
  */
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import type { Editor } from "@tiptap/core";
 import { ArrowLeft, Pencil, X } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
@@ -226,6 +227,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const openPanel = useCallback(() => {
     setStatus((current) => (current.kind === "error" ? { kind: "idle" } : current));
     setPanelOpen(true);
+    if (!accountsEnabled) return;
     setAuthorName("");
     void fetch("/api/konto?status", { cache: "no-store" })
       .then(response => response.json()).then(data => setAuthorName(data.name ?? "")).catch(() => {});

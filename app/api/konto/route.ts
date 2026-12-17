@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { randomUUID } from "node:crypto";
 import { changesAllowed } from "@/lib/country";
 import { after, NextResponse, type NextRequest } from "next/server";
@@ -13,6 +14,7 @@ const json = (data: object) => NextResponse.json(data, { headers: { "cache-contr
 const ok = () => json({ ok: true });
 
 export async function GET(request: NextRequest) {
+  if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const user = await currentAccount(request);
   if (request.nextUrl.searchParams.has("status")) return json({ signedIn: !!user, name: user?.name });
   if (!user) return json({ user: null });
@@ -34,6 +36,7 @@ export async function GET(request: NextRequest) {
 type Input = { action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
 
 export async function POST(request: NextRequest) {
+  if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const origin = request.headers.get("origin") ?? "";
   const allowed = secure
     ? origin === (process.env.ACCOUNT_ORIGIN ?? "https://dykkepedia.com") && origin.startsWith("https:")

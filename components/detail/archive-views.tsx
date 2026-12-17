@@ -3,6 +3,7 @@
  * contributor's profile (/wiki/Bruker:Name) and the project pages shown
  * (/wiki/Dykkepedia:Om and three more). Server components.
  */
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { ProfileLink } from "@/components/accounts/public-profile";
 import type { ReactNode } from "react";
 import type { ImageInfo } from "@/lib/content/types";
@@ -128,7 +129,7 @@ export function ProfileView({ slug, person }: { slug: string; person: PersonReco
               </span>
             ) : null}
           </p>
-          <ProfileLink slug={slug} name={person.name} />
+          {accountsEnabled && <ProfileLink slug={slug} name={person.name} />}
         </div>
       </header>
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">

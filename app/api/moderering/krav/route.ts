@@ -1,3 +1,4 @@
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { NextResponse, type NextRequest } from "next/server";
 import { currentAccount } from "@/lib/accounts/session";
 import { db } from "@/lib/db";
@@ -7,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
 export async function GET(request: NextRequest) {
+  if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const denied = await moderatorRefusal(request);
   if (denied) return denied;
   const claims = await (
@@ -17,6 +19,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const reviewer = await currentAccount(request);
   if (sameOrigin(request) || !canModerate(reviewer, request.headers)) return fail(403, "Krever administratortilgang.");
   const body = await readJson<{ id: string; status: string }>(request, 1000);

@@ -10,6 +10,7 @@
  * Works for any slug, discussion pages (`Diskusjon:<slug>`) included.
  * Server only.
  */
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import fs from "node:fs";
 import path from "node:path";
 import { getImportedDoc, pageTitle } from "@/lib/content/load";
@@ -39,7 +40,7 @@ export function oldWikiHistories(): Record<string, OldHistory> {
 
 let oldVersions: Record<string, Record<string, PageDoc | null>> | null = null;
 
-const authorColumn = "(select name from accounts a join revision_authors ra on ra.account=a.id where ra.revision=revisions.id) as author";
+const authorColumn = accountsEnabled ? "(select name from accounts a join revision_authors ra on ra.account=a.id where ra.revision=revisions.id) as author" : "null as author";
 const authorOf = (name: unknown) => typeof name === "string" ? { name, slug: profileSlug(name) } : null;
 
 type SiteRow = { author: string | null; id: number; comment: string | null; createdAt: string; size: number; isDoc: boolean };

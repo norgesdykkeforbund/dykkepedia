@@ -1,5 +1,6 @@
 "use client";
 
+import { legacyHeaders } from "./moderation-headers";
 import Link from "@/components/hover-prefetch-link";
 import { useEffect, useState } from "react";
 import { formatPagePath } from "@/lib/format";
@@ -17,7 +18,7 @@ export function FeedbackModeration() {
 
   useEffect(() => {
     let live = true;
-    fetch(API)
+    fetch(API, { headers: legacyHeaders() })
       .then(async (response) => {
         const data = (await response.json().catch(() => ({}))) as { feedback?: Feedback[]; error?: string };
         if (!live) return;
@@ -33,7 +34,7 @@ export function FeedbackModeration() {
   const toggle = async (item: Feedback) => {
     const response = await fetch(API, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...legacyHeaders() },
       body: JSON.stringify({ id: item.id, handled: !item.handled }),
     });
     if (response.ok) setItems((current) => (current ?? []).map((other) => (other.id === item.id ? { ...other, handled: !item.handled } : other)));

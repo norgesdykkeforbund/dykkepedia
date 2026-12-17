@@ -213,3 +213,5 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - `components/accounts/claim-review.tsx` contains «Profilsøknader», review prompts and decisions. Admin and review errors live in `lib/moderation.ts` and `app/api/moderering/krav`. The former shared key prompt is retired.
 - The login screen and account settings link to «Knytt til tidligere profil». The application uses «Tidligere brukernavn», «Logg inn for å søke», «Opprett konto», «Nytt brukernavn», the evidence field, the privacy warning and «Send søknad».
 - The editor toolbar uses «Side eller nettadresse» and «Kilde». The controls replace the previous cursor and formatting instructions.
+
+- While production accounts are disabled, moderation retains the existing «Nøkkel» and «Åpne» controls. Account and claim links are hidden.
