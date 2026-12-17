@@ -23,7 +23,7 @@ import type { ArticleSummary, EntryKind, EntrySummary } from "@/lib/content/type
 import { slugForTitle } from "@/lib/doc/new-page";
 import type { TalkOf } from "@/lib/content/live";
 import { type Draft, finishEditing, startEditing } from "@/lib/doc/edit-state";
-import { type PageDoc, SECTION_OUTLINES } from "@/lib/doc/page-doc";
+import { type PageDoc, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
 import { SITE_LICENCE } from "@/lib/licence";
 import { cn } from "@/lib/utils";
 import { wikiHref } from "@/lib/wiki-namespaces";
@@ -87,7 +87,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const [trap, setTrap] = useState("");
   const [saving, setSaving] = useState(false);
   const [empty, setEmpty] = useState<ReadonlySet<string>>(
-    () => new Set(SECTION_OUTLINES[kind].filter((def) => !doc.sections.find((section) => section.key === def.key)?.blocks.length).map((def) => `section:${def.key}`))
+    () => new Set(SECTION_OUTLINES[bodyKind(doc)].filter((def) => !doc.sections.find((section) => section.key === def.key)?.blocks.length).map((def) => `section:${def.key}`))
   );
   const [textFocused, setTextFocused] = useState(false);
 
@@ -240,6 +240,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
 
   const context: EditContextValue = {
     kind,
+    bodyKind: bodyKind(doc),
     slug,
     draft,
     update,
@@ -290,7 +291,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
           </div>
           <Toolbar
             editor={activeEditor}
-            kind={kind}
+            kind={bodyKind(doc)}
             line={activeLine}
             titles={titles}
             onPicture={pictures ? () => activeEditor && !activeLine && pictures.open({ kind: "insert", editor: activeEditor }) : undefined}

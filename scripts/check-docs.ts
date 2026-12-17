@@ -19,7 +19,7 @@ import { DOMParser as PMDOMParser, DOMSerializer, type Node as PMNode, type Sche
 import { JSDOM } from "jsdom";
 import type { EntryDetail, PageKind } from "../lib/content/types";
 import type { Block, Inline } from "../lib/doc/model";
-import { type PageDoc, buildFromDoc, newDoc } from "../lib/doc/page-doc";
+import { type PageDoc, bodyKind, buildFromDoc, newDoc } from "../lib/doc/page-doc";
 import { NoteCollector, blocksToTiptap, bodyExtensions, inlineDoc, inlineExtensions, inlineFromDoc, tiptapToBlocks } from "../lib/doc/tiptap";
 import { getArchivePicture, getImportedDoc, getMediaIndex, getPageSlugs } from "../lib/content/load";
 import { archivedDocs } from "../lib/content/archive";
@@ -77,7 +77,7 @@ export function throughEditor(doc: PageDoc, checkHtml = false): PageDoc {
     notes: inline(doc.fields.notes),
     facts: doc.fields.facts.map((fact) => ({ ...fact, value: inline(fact.value) ?? [] })),
   };
-  const schema = bodySchema(doc.kind);
+  const schema = bodySchema(bodyKind(doc));
   const sections = doc.sections.map((section) => {
     const node = schema.nodeFromJSON(blocksToTiptap(section.blocks, doc.notes));
     node.check();
@@ -284,7 +284,7 @@ for (const slug of slugs) {
   const stored = getImportedDoc(slug)?.doc;
   if (!stored) continue;
   const sent = throughEditor(stored);
-  const empty = newDoc(stored.kind, stored.title);
+  const empty = { ...newDoc(bodyKind(stored), stored.title), kind: stored.kind };
   try {
     // The main picture goes too, chosen anew from the archive: its size comes back from the archive's index (all 667 have its size).
     const fields = { ...empty.fields, image: stored.fields.image, imageCaption: stored.fields.imageCaption };

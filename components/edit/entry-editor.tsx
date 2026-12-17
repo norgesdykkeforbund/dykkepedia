@@ -63,7 +63,7 @@ const EMPTY_GAS: GasInfo = { air: false, nitrox: false, trimix: false, argon: fa
 const EMPTY_CONTACT: Contact = { website: null, facebook: null, phone: null, email: null, visitAddress: null, postAddress: null, orgNumber: null };
 
 export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: string; summary: EntrySummary | null }) {
-  const { draft } = useEdit();
+  const { draft, bodyKind } = useEdit();
   const dive = kind === "dive_site" || kind === "wreck";
   const business = kind === "club" || kind === "shop";
   return (
@@ -90,7 +90,7 @@ export function EntryEditor({ kind, title, summary }: { kind: EntryKind; title: 
       body={
         <>
           <section aria-label="Beskrivelse">
-            <p className="mb-4 text-xs text-muted-foreground">Overskriftene er faste. Tomme deler vises ikke på siden.</p>
+            {bodyKind !== "article" ? <p className="mb-4 text-xs text-muted-foreground">Overskriftene er faste. Tomme deler vises ikke på siden.</p> : null}
             <SectionsEditor />
           </section>
           <FactTablesEditor kind={kind} />

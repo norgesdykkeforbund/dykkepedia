@@ -478,3 +478,23 @@ math {
 .diff-cell-del {
   background-color: oklch(0.97 0.02 25);
 }
+
+/* A lead gallery stays compact so the author's introduction is visible. */
+.place-intro > figure:first-child {
+  margin-top: 0;
+}
+.place-intro > figure:first-child > div.grid {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(8rem, 1fr);
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding-block: 0.25rem;
+  scroll-snap-type: x proximity;
+}
+.place-intro > figure:first-child > div.grid > figure {
+  scroll-snap-align: start;
+}
+.place-intro > p:has(> strong:only-child) {
+  border-left: 3px solid oklch(var(--warn));
+  padding-left: 1rem;
+}

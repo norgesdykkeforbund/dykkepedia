@@ -109,7 +109,7 @@ function onlyFormula(content: Inline[]) {
   return visible.length === 1 && visible[0].t === "math" ? visible[0] : null;
 }
 
-export function WikiContent({ blocks, className }: { blocks: Block[]; className?: string }) {
+export function WikiContent({ blocks, className, aliases }: { blocks: Block[]; className?: string; aliases?: ReadonlyMap<string, string[]> }) {
   return (
     <div className={cn("prose prose-slate max-w-none prose-headings:scroll-mt-20 prose-headings:text-ink prose-p:leading-7 prose-img:my-0", className)}>
       {blocks.map((block, index) =>
@@ -118,18 +118,23 @@ export function WikiContent({ blocks, className }: { blocks: Block[]; className?
             <BlockView block={block} />
           </div>
         ) : (
-          <BlockView key={index} block={block} />
+          <BlockView key={index} block={block} aliases={block.type === "heading" ? aliases?.get(block.id) : undefined} />
         )
       )}
     </div>
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, aliases }: { block: Block; aliases?: string[] }) {
   switch (block.type) {
     case "heading": {
       const Tag = `h${block.level}` as "h2" | "h3" | "h4";
-      return <Tag id={block.id}>{block.diffText ? <InlineContent nodes={block.diffText} /> : block.text}</Tag>;
+      return (
+        <Tag id={block.id}>
+          {aliases?.map((id) => <span key={id} id={id} className="block scroll-mt-[calc(var(--sticky-top)+1rem)]" />)}
+          {block.diffText ? <InlineContent nodes={block.diffText} /> : block.text}
+        </Tag>
+      );
     }
     case "paragraph": {
       const formula = onlyFormula(block.content);

@@ -19,6 +19,7 @@ import { type Registry, TextEditor } from "@/components/edit/text-editor";
 
 export type EditContextValue = {
   kind: PageKind;
+  bodyKind: PageKind;
   /** Null for a page not yet created. */
   slug: string | null;
   draft: Draft;

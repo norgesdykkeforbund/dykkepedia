@@ -47,6 +47,7 @@ export function EntryShell({
   title,
   summary,
   breadcrumbs = true,
+  compact = false,
   actions,
   hero,
   heroFit,
@@ -60,6 +61,7 @@ export function EntryShell({
   title: string;
   summary: EntrySummary | null;
   breadcrumbs?: boolean;
+  compact?: boolean;
   actions?: ReactNode;
   /** The page's picture, at the top (components/detail/parts.tsx `PageHero`). */
   hero?: ReactNode;
@@ -75,7 +77,7 @@ export function EntryShell({
   const place = [region?.municipality, region?.county].filter(Boolean).join(", ");
   return (
     <article className={cn("w-full pb-16", className)}>
-      <TitleBand breadcrumbs={breadcrumbs ? placeBreadcrumbs(kind, summary) : null} hero={hero} heroFit={heroFit}>
+      <TitleBand compact={compact} breadcrumbs={breadcrumbs ? placeBreadcrumbs(kind, summary) : null} hero={hero} heroFit={heroFit}>
         <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <KindBadge kind={kind} />

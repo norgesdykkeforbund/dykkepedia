@@ -17,6 +17,7 @@
  *   redirects.json, media.json), the same lookup the save check uses. The
  *   default, and what the archive conversion uses.
  */
+import { importDoc } from "./import-doc";
 import { Database } from "bun:sqlite";
 import path from "node:path";
 import { imageSize } from "image-size";
@@ -161,7 +162,7 @@ export function convertWikitext(wikitext: string, namespace: number, title: stri
   const context = options.context ?? (defaultContext ??= contentContext());
   if (namespace === 0) {
     const built = buildPage({ slug: options.slug ?? slugifyTitle(title), title, raw: wikitext, updated: options.updated ?? null }, context);
-    const doc = docFromDetail(built.detail);
+    const doc = importDoc(built.detail);
     return options.docTitle ? { ...doc, title: options.docTitle } : doc;
   }
   const name = title.replace(/^[^:]+:/, "");

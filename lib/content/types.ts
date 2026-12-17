@@ -141,6 +141,7 @@ export type WreckFacts = {
 };
 
 export type EntryDetail = {
+  freeBody?: boolean;
   slug: string;
   title: string;
   kind: PageKind;

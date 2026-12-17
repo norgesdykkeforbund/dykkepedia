@@ -1,10 +1,7 @@
 /**
- * A page as it is stored: typed facts plus text in fixed sections.
- *
- * Every place of one kind has the same sections in the same order
- * (`SECTION_OUTLINES`); the editor shows them as fixed headings. Articles
- * have one free section. `buildFromDoc` turns a document into the records
- * the site renders, the same for imported pages and edits.
+ * A page stores typed facts independently of its body. A single «tekst»
+ * section preserves author-defined headings and order on articles and
+ * opted-in places. Other places keep their original fixed outline.
  */
 import type {
   Access,
@@ -148,6 +145,11 @@ export const emptyFields = (): DocFields => ({
   infoboxType: null,
 });
 
+/** Use the stored document, never the incoming edit, to select the body schema. */
+export function bodyKind(doc: PageDoc): PageKind {
+  return doc.sections.length === 1 && doc.sections[0].key === "tekst" ? "article" : doc.kind;
+}
+
 /** A new, empty page of a kind. */
 export function newDoc(kind: PageKind, title: string): PageDoc {
   return { v: DOC_VERSION, kind, title, fields: emptyFields(), sections: SECTION_OUTLINES[kind].map((def) => ({ key: def.key, blocks: [] })), notes: [] };
@@ -164,7 +166,8 @@ export function isPageDoc(value: unknown): value is PageDoc {
  * for the archive (`scripts/migrate-to-docs.ts`) and for edits saved before
  * documents existed, which carry their rendered page in `detail_json`.
  *
- * Text before the first heading goes to the first section. Text under a
+ * With preserveOrder the body is kept intact. For fixed outlines,
+ * text before the first heading goes to the first section. Text under a
  * second-level heading goes to the section the heading matches, and the
  * heading gives way to the section's title; text under a heading that matches
  * nothing goes to "Annet" under that heading made smaller, so nothing is lost.
@@ -174,15 +177,15 @@ export function isPageDoc(value: unknown): value is PageDoc {
  * B. Andersen", "Historien av Skovheim", "Dykkeplass B") stays too, made
  * smaller, at the top of its text in that section.
  */
-export function docFromDetail(detail: EntryDetail, options: { keepNamedHeadings?: boolean } = {}): PageDoc {
+export function docFromDetail(detail: EntryDetail, options: { keepNamedHeadings?: boolean; preserveOrder?: boolean } = {}): PageDoc {
   const kind = detail.kind;
-  const outline = SECTION_OUTLINES[kind];
+  const outline = SECTION_OUTLINES[options.preserveOrder ? "article" : kind];
   const sections = outline.map((def) => ({ key: def.key, blocks: [] as Block[] }));
   const byKey = new Map(sections.map((section) => [section.key, section]));
   const notes = detail.blocks.find((block): block is Extract<Block, { type: "references" }> => block.type === "references")?.items ?? [];
   const body = detail.blocks.filter((block) => block.type !== "references");
 
-  if (kind === "article") {
+  if (kind === "article" || options.preserveOrder) {
     sections[0].blocks = body;
   } else {
     const first = sections[0];
@@ -215,6 +218,7 @@ export function docFromDetail(detail: EntryDetail, options: { keepNamedHeadings?
   const orphans = notes.filter((_, index) => !used.has(index + 1));
   if (orphans.length > 0) {
     const target = byKey.get("kilder") ?? sections[sections.length - 1];
+    if (options.preserveOrder) target.blocks.push({ type: "heading", level: 2, text: "Referanser", id: "referanser" });
     target.blocks.push({ type: "list", ordered: false, items: orphans.map((content) => ({ content, children: [] })) });
   }
 
@@ -286,7 +290,7 @@ export type BuiltPage = {
 
 export function buildFromDoc(slug: string, doc: PageDoc, updatedAt: string | null): BuiltPage {
   const { fields, kind } = doc;
-  const outline = SECTION_OUTLINES[kind];
+  const outline = SECTION_OUTLINES[bodyKind(doc)];
 
   // Number footnotes in reading order: the facts first, then the text.
   const notes: Inline[][] = [];
@@ -354,6 +358,7 @@ export function buildFromDoc(slug: string, doc: PageDoc, updatedAt: string | nul
     slug,
     title: doc.title,
     kind,
+    ...(kind !== "article" && bodyKind(doc) === "article" ? { freeBody: true } : {}),
     infoboxType: fields.infoboxType,
     image: fields.image,
     imageCaption: imageCaption && imageCaption.length > 0 ? imageCaption : null,

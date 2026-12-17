@@ -10,11 +10,11 @@ import { ConditionsPanel } from "@/components/conditions/conditions-panel";
  * open; on a phone it is one row that opens in place, so the text comes
  * early. The data is fetched either way, so opening it is instant.
  */
-export function ConditionsSection({ slug, coastal }: { slug: string; coastal: boolean }) {
+export function ConditionsSection({ slug, coastal, id }: { slug: string; coastal: boolean; id?: string }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   return (
-    <section aria-labelledby="forhold" className="scroll-mt-20">
+    <section id={id} aria-labelledby="forhold" className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
       <h2 id="forhold" className="hidden font-display text-xl font-bold tracking-tight text-ink lg:block">
         Forhold nå
       </h2>

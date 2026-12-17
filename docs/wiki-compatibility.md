@@ -11,11 +11,27 @@ Goal (2026-12-17). Check what a returning reader or contributor would lose if v2
 
 ## Decisions and release checks
 
-2026-12-17. Keep the stored documents unchanged in this review. Let readers jump to sections on places as they can on articles. Only index the four public project pages from the archive. Hover previews and their containers must let the pointer through to the map. Tapped cards must still receive taps.
+2026-12-17, initial review. The initial comparison left stored documents unchanged. Let readers jump to sections on places as they can on articles. Only index the four public project pages from the archive. Hover previews and their containers must let the pointer through to the map. Tapped cards must still receive taps.
 
 - At 1280 and 390 px, open Spring, expand Innhold and follow Viktig. The heading should clear the header. Check that the small map label and large map hover card cannot take pointer events and that tapping a marker still gives working controls.
 - Search for Team in the header and Dykkepedia Team on /sok. Check the destination and the shorter copy on /bilder, /tilbakemelding, /sok, /ny and the position editor.
 - Before cutover, preserve author order alongside structured map facts. Compare original heading order, warning placement, captions and fragment targets, including repeated headings, then test an editor round trip. Do not overwrite newer site revisions. Run the final [sync](old-wiki-sync.md) and reconcile conflicts. Check old index.php, oldid, file, category, help and special-page links. The current renderer does not run MediaWiki templates, semantic queries or wikitext edits. Account preferences, watchlists and the MediaWiki API need separate decisions.
+
+## Spring pilot · 2026-12-17
+
+The owner chose structured facts and a free body, starting with Spring only. Keep v2 navigation. Rebuilding the MediaWiki sidebar, category indexes and general meta pages is out of scope for launch.
+
+- The import selects Spring by slug. Its stored “tekst” section determines the outline on read, edit, save, compare and search. Existing fixed documents keep their schema. The intro comes before the map on phones so the access notice is easier to reach.
+- Compared with the 2017 revision, the pilot keeps all non-heading content blocks, brings back Bakgrunn and keeps Referanser with the two source entries. The two reference markers embedded in heading text are still represented by the source list. Map and forecast widgets stay in v2's standard panels.
+- Verified all 16 original fragment targets in Chromium at 1360 and 390 px. Compare the menu and editor headings, facts and gallery captions. The aliases in lib/content/section-aliases.ts cover Spring only.
+- Production revision 6 takes precedence over the imported page. Compared the public editor document with the prior import. The gallery in Dykking has its third picture moved to the front, and the redundant unreferenced notes array is empty. The local preview combines this order with the reimported body in a separate edits database. Before release, recheck the latest parent and save the reconciled document as a new revision. Publishing the baseline alone leaves the live layout unchanged.
+
+## Cutover checks
+
+1. Test certificates and redirects on the intended primary host and aliases before changing DNS. Chromium reported ERR_CERT_COMMON_NAME_INVALID for both dykkepedia.no and www.dykkepedia.no. The MediaWiki site responded at dykkepedia.com. Check mail records and set DYKKEPEDIA_ORIGIN for club links.
+2. Test important incoming article, picture, revision and fragment URLs. Both /mediawiki/index.php?title=Spring and /index.php?title=Spring returned 403 on the Vercel site. Confirm where they are blocked. Verify the indexing decision before launch. The current robots.txt disallows all crawling.
+3. Review privacy disclosures and contact details, original image metadata, moderation access and who checks the feedback queue. Check the current public media path against [publication review](publication-review.md) before indexing.
+4. Rehearse a restore of visitor data, freeze earlier edits briefly, run the [final sync](old-wiki-sync.md), reconcile edits on both sites and verify pages, credits, pictures and discussions. Keep a rollback plan covering new writes. Test reading abroad and writing from Norway, monitor failed links and errors, and retain read-only access to the earlier system for recovery.
 
 ## Accounts (proposal only)
 

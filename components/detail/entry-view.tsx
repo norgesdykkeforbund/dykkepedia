@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/format";
 import { directionsUrl, formatDuration } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { TagBadge } from "@/components/ui";
+import { sectionAliases } from "@/lib/content/section-aliases";
 import { ConditionsSection } from "@/components/conditions/conditions-section";
 import { InlineContent, WikiContent } from "@/components/wiki-content";
 import { FactTable, PageHero, SectionHeading, heroFit } from "@/components/detail/parts";
@@ -81,7 +82,11 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const freshwater = page.tags.includes("freshwater") || page.tags.includes("altitude");
   const infoTags = page.tags.filter((tag) => !WARNING_TAGS.includes(tag) && !(page.gas && GAS_TAGS.includes(tag)));
   const blocks = withoutImage(page.blocks, page.image);
-  const headings = contentsHeadings(blocks);
+  // Keep the introduction ahead of the map on phones as well as on desktop.
+  const firstHeading = page.freeBody ? blocks.findIndex((block) => block.type === "heading") : 0;
+  const lead = firstHeading > 0 ? blocks.slice(0, firstHeading) : [];
+  const body = blocks.slice(lead.length);
+  const headings = contentsHeadings(body);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const changed = new Map((changes ?? []).map((change) => [change.key, change]));
   const tagChange = changed.get("tags");
@@ -92,6 +97,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
       title={page.title}
       summary={summary}
       breadcrumbs={!preview}
+      compact={page.freeBody}
       hero={page.image ? <PageHero image={page.image} caption={page.imageCaption} mark={changed.has("image") ? "diff-frame-ins" : undefined} /> : null}
       heroFit={page.image ? heroFit(page.image) : null}
       actions={
@@ -125,7 +131,8 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               ))}
             </ul>
           ) : null}
-          {headings.length >= 3 ? <ContentsMenu headings={headings} /> : null}
+          {headings.length >= 3 ? <ContentsMenu headings={headings} className={page.freeBody ? "sm:[&_ol]:columns-2" : undefined} /> : null}
+          {lead.length > 0 ? <WikiContent blocks={lead} className="place-intro" /> : null}
         </>
       }
       aside={
@@ -144,16 +151,20 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               </p>
             </div>
           )}
-          {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} /> : null}
+          {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody ? "Værvarsel" : undefined} /> : null}
           {page.contact ? <ContactBlock page={page} /> : null}
         </>
       }
       body={
         <>
-          {blocks.length > 0 ? (
+          {body.length > 0 ? (
             <section aria-label="Beskrivelse">
-              {blocks[0]?.type !== "heading" ? <SectionHeading className="mb-4">Beskrivelse</SectionHeading> : null}
-              <WikiContent blocks={blocks} className="[&>h2:first-child]:mt-0" />
+              {!page.freeBody && body[0]?.type !== "heading" ? <SectionHeading className="mb-4">Beskrivelse</SectionHeading> : null}
+              <WikiContent
+                blocks={body}
+                aliases={page.freeBody && !preview ? sectionAliases(page.slug, body) : undefined}
+                className={cn("[&>h2:first-child]:mt-0", page.freeBody && "prose-headings:scroll-mt-[calc(var(--sticky-top)+1rem)]")}
+              />
             </section>
           ) : null}
 
@@ -266,7 +277,11 @@ function PositionBlock({
   const isDive = page.kind === "dive_site" || page.kind === "wreck";
   const kind = page.kind === "article" ? "dive_site" : page.kind;
   return (
-    <section aria-label="Posisjon" className={moved ? "diff-cell-ins -m-2 rounded-xl p-2" : undefined}>
+    <section
+      id={page.freeBody && !preview ? "Kart_med_sjøkart" : undefined}
+      aria-label="Posisjon"
+      className={cn("scroll-mt-[calc(var(--sticky-top)+1rem)]", moved && "diff-cell-ins -m-2 rounded-xl p-2")}
+    >
       {past ? null : preview ? (
         <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">Kartet vises etter lagring</div>
       ) : (

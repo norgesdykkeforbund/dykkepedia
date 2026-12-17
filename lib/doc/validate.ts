@@ -26,7 +26,7 @@
 import { LEVEL_ORDER, type CmasLevel } from "@/lib/cmas";
 import type { DepthRange, Fact, ImageInfo, Tag, WreckFacts } from "@/lib/content/types";
 import { type Block, type ImageRef, type Inline, type LinkKind, type ListBlock, MAX_TEX_LENGTH } from "@/lib/doc/model";
-import { type DocFields, type PageDoc, DOC_VERSION, SECTION_OUTLINES, insideNorway } from "@/lib/doc/page-doc";
+import { type DocFields, type PageDoc, DOC_VERSION, bodyKind, SECTION_OUTLINES, insideNorway } from "@/lib/doc/page-doc";
 import { mathInline } from "@/lib/doc/math";
 import { type LockedBlock, lockedKey } from "@/lib/doc/tiptap";
 import { type UsablePicture, uploadId } from "@/lib/doc/uploads";
@@ -202,7 +202,7 @@ export function validateDoc(input: unknown, ctx: ValidateContext): PageDoc {
       for (const image of images) if (image.src && image.width && image.height && !basePictures.has(image.src)) basePictures.set(image.src, { file: image.file, width: image.width, height: image.height });
     }
 
-  const headingLevels = kind === "article" ? [2, 3, 4] : [3, 4];
+  const headingLevels = bodyKind(base) === "article" ? [2, 3, 4] : [3, 4];
   const notes = notesIn.map((note) => inline(note, 0, false));
 
   /** An uploaded picture, rebuilt from what is stored; only its caption and description come from the browser. */
@@ -313,7 +313,13 @@ export function validateDoc(input: unknown, ctx: ValidateContext): PageDoc {
   };
 
   const sectionsIn = arr(doc.sections, 20, "seksjoner");
-  const sections = SECTION_OUTLINES[kind].map((def) => {
+  // A stale editor must not silently replace the body with an empty section.
+  const freeBody = bodyKind(base) === "article";
+  const hasText = sectionsIn.some((section) => isObject(section) && section.key === "tekst");
+  if (kind !== "article" && (freeBody !== hasText || (freeBody && sectionsIn.length !== 1))) {
+    fail("Siden har endret oppsett. Last siden på nytt.");
+  }
+  const sections = SECTION_OUTLINES[bodyKind(base)].map((def) => {
     const found = sectionsIn.find((section) => isObject(section) && section.key === def.key) as Record<string, unknown> | undefined;
     return { key: def.key, blocks: found ? arr(found.blocks, 2000, "avsnitt").map(block).filter((item) => !(item.type === "heading" && !item.text)) : [] };
   });

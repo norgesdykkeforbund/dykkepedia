@@ -9,7 +9,7 @@
  */
 import type { PageKind } from "@/lib/content/types";
 import { type Block, type Inline, inlineText } from "@/lib/doc/model";
-import { type PageDoc, SECTION_OUTLINES } from "@/lib/doc/page-doc";
+import { type PageDoc, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
 
 /** A page's text, folded for matching (`fold`). */
 export type PageText = {
@@ -135,7 +135,7 @@ export function pageText(doc: PageDoc): PageText {
   };
 
   // The sections a page of its kind shows, in their order (as `buildFromDoc` renders them).
-  for (const def of SECTION_OUTLINES[doc.kind]) doc.sections.find((section) => section.key === def.key)?.blocks.forEach(addBlock);
+  for (const def of SECTION_OUTLINES[bodyKind(doc)]) doc.sections.find((section) => section.key === def.key)?.blocks.forEach(addBlock);
   const { fields } = doc;
   addInline(fields.imageCaption);
   for (const fact of fields.facts) addInline(fact.value);

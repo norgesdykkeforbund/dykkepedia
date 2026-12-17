@@ -22,7 +22,7 @@ const TALK_PLACEHOLDER = "Skriv det første innlegget her.";
  * the page until something is written in it.
  */
 export function SectionsEditor({ talk = false, className }: { talk?: boolean; className?: string }) {
-  const { kind, initial, registry, empty } = useEdit();
+  const { bodyKind: kind, initial, registry, empty } = useEdit();
   const outline = SECTION_OUTLINES[kind];
   return (
     <div className={cn("space-y-10", className)}>

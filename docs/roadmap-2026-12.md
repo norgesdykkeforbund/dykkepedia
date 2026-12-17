@@ -7,7 +7,9 @@ The earlier batch approval does not lift this hold.
 
 - [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
 - [ ] Publish the map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
-- [ ] Before switching domains, inventory incoming links, review missing category, help and privacy destinations, and check author-defined order on long places. Include Spring's access notice and section links.
+- [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
+- [ ] Review the Spring preview before expanding. Reconcile the saved gallery order before release. Test the same migration against other edited pages without overwriting their versions.
+- [ ] Before switching domains, verify HTTPS and redirects for .no, www and .com, important historical article and media URLs, indexing, privacy, backups, final sync and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [ ] Decide how to verify historical contributors before enabling profile claims. Keep attribution intact for unclaimed profiles.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 

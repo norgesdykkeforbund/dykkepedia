@@ -45,10 +45,12 @@ export function Breadcrumbs({ items }: { items: Array<{ href: string; label: str
  */
 export function TitleBand({
   breadcrumbs,
+  compact = false,
   hero,
   heroFit,
   children,
 }: {
+  compact?: boolean;
   breadcrumbs?: Array<{ href: string; label: string }> | null;
   hero?: ReactNode;
   heroFit?: HeroFit | null;
@@ -59,8 +61,8 @@ export function TitleBand({
     <header className="title-band">
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-6">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
-        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && "lg:flex-row lg:items-center lg:justify-between")}>
-          {hero ? <div className={cn("min-w-0", framed && "order-last")}>{hero}</div> : null}
+        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && (compact ? "flex-row items-center justify-between gap-x-4" : "lg:flex-row lg:items-center lg:justify-between"))}>
+          {hero ? <div className={cn("min-w-0", framed && "order-last", compact && framed && "w-24 shrink-0 sm:w-32 [&_figcaption]:text-xs")}>{hero}</div> : null}
           <div className="min-w-0 max-w-3xl">{children}</div>
         </div>
       </div>

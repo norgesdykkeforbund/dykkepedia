@@ -17,7 +17,7 @@
 import type { JSONContent } from "@tiptap/core";
 import { inlineText } from "@/lib/doc/model";
 import type { Access, Contact, DepthRange, GasInfo, ImageInfo, LevelInfo, Tag, WreckFacts } from "@/lib/content/types";
-import { type DocFields, type PageDoc, DOC_VERSION, SECTION_OUTLINES } from "@/lib/doc/page-doc";
+import { type DocFields, type PageDoc, DOC_VERSION, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
 import { NoteCollector, blocksToTiptap, inlineDoc, inlineFromDoc, tiptapToBlocks } from "@/lib/doc/tiptap";
 import type { PageKind } from "@/lib/content/types";
 import { DIVE_FIELDS, HANDLED_FIELDS, LOSS_FIELDS, SHOWN_ELSEWHERE, VESSEL_FIELDS, fieldLabel } from "@/lib/labels";
@@ -111,7 +111,7 @@ export function finishEditing(base: PageDoc, draft: Draft, json: (key: string) =
     categories: base.fields.categories,
     infoboxType: base.fields.infoboxType,
   };
-  const sections = SECTION_OUTLINES[base.kind].map((def) => {
+  const sections = SECTION_OUTLINES[bodyKind(base)].map((def) => {
     const content = json(`section:${def.key}`);
     return { key: def.key, blocks: content ? tiptapToBlocks(content, notes) : [] };
   });

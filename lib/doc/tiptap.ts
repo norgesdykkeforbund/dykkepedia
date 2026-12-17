@@ -207,7 +207,7 @@ const OFF = {
   undoRedo: false,
 } as const;
 
-/** The editor for a section's text. Places get subheadings only; articles may use every level. */
+/** The editor for a section's text. Only fixed outlines reserve level two for section titles. */
 export function bodyExtensions(kind: PageKind): Extensions {
   return [
     Document.extend({ content: "block+" }),

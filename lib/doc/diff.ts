@@ -18,7 +18,7 @@ import type { Contact, GasInfo, ImageInfo, LevelInfo } from "@/lib/content/types
 import { formatAccess, formatDepth } from "@/lib/format";
 import { HANDLED_FIELDS, KIND_LABEL, TAG_LABEL, fieldLabel } from "@/lib/labels";
 import { type Block, type DiffMark, type ImageRef, type Inline, type ListBlock, type ListItem, type TableCell, inlineText } from "@/lib/doc/model";
-import { type DocFields, type PageDoc, SECTION_OUTLINES } from "@/lib/doc/page-doc";
+import { type DocFields, type PageDoc, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
 
 /** One fact that differs between the versions, as plain text for the sidebar. */
 export type FieldChange = {
@@ -58,7 +58,7 @@ export function diffDocs(older: PageDoc, newer: PageDoc): DocDiff {
   });
   const old = remapRefs({ sections: older.sections, fields: older.fields }, renumber);
 
-  const outline = SECTION_OUTLINES[newer.kind];
+  const outline = SECTION_OUTLINES[bodyKind(newer)];
   const blocksOf = (sections: PageDoc["sections"], key: string) => sections.find((section) => section.key === key)?.blocks ?? [];
   const sections = outline.map((def) => ({ key: def.key, blocks: diffBlocks(blocksOf(old.sections, def.key), blocksOf(newer.sections, def.key)) }));
   // Text from sections the newer kind of page does not have stays visible, struck out, under "Annet".
