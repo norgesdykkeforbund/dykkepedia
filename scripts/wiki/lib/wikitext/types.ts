@@ -50,7 +50,7 @@ export type ListBlock = { type: "list"; ordered: boolean; items: ListItem[] };
 export type TableCell = { header: boolean; content: Inline[]; colspan?: number; rowspan?: number };
 
 export type Block =
-  | { type: "heading"; level: 2 | 3 | 4; text: string; id: string }
+  | { type: "heading"; level: 2 | 3 | 4; originalAnchor?: string; text: string; id: string }
   | { type: "paragraph"; content: Inline[]; indent?: number }
   | ListBlock
   | { type: "image"; image: ImageRef; float: "left" | "right" | "none"; framed: boolean }

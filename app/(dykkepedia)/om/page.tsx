@@ -3,7 +3,12 @@ import Link from "@/components/hover-prefetch-link";
 import type { ReactNode } from "react";
 import { CMAS_LEVELS, LEVEL_ORDER } from "@/lib/cmas";
 import { SITE_LICENCE } from "@/lib/licence";
-import { wikiHref } from "@/lib/wiki-namespaces";
+import { accountsEnabled } from "@/lib/accounts/enabled";
+import { ProjectActions } from "@/components/accounts/account-link";
+import { WholeImage } from "@/components/detail/archive-views";
+import { WikiContent } from "@/components/wiki-content";
+import { getLivePage } from "@/lib/content/live";
+import { ABOUT_SLUG, wikiHref } from "@/lib/wiki-namespaces";
 import { Footer } from "@/components/footer";
 import { LevelBadge } from "@/components/ui";
 
@@ -87,26 +92,20 @@ function Definition({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const live = await getLivePage(ABOUT_SLUG);
+  if (!live || !("page" in live)) throw new Error("Missing about page");
+  const { page } = live;
   return (
     <>
       <main id="innhold" className="flex-1">
         <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6">
-          <header>
-            <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Om Dykkepedia</h1>
-            <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              Vi håper at engasjerte dykkere vil ønske å dele sin kunnskap og erfaringer på Dykkepedia slik at siden kan bli en levende og nyttig dykkewiki. Spennende
-              dykkesteder, informasjon om dykkekurs eller ekspertråd angående dykkeutstyr er typisk godt wiki stoff som mange vil ha glede av.
-            </p>
-          </header>
-
-          <Section id="historie" title="Historie">
-            <p>
-              Dykkepedia ble startet i 2008 av teamet bak DIN (Diving-In-Norway.com), dykkeportalen som var i drift fra 2003 til 2008, som en wiki der norske dykkere kunne dele
-              det de vet om dykkesteder og dykking. Forrige versjon av Dykkepedia lå på dykkepedia.com. Der skrev over 200 bidragsytere mer enn 1 200 sider, og sidene er med
-              videre her.
-            </p>
-            <ul className="divide-y divide-border border-y border-border">
+          <article>
+            <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{page.title}</h1>
+            {accountsEnabled && <ProjectActions slug={page.slug} />}
+            {page.image && <WholeImage image={page.image} />}
+            <WikiContent blocks={page.blocks} className="mt-4 mb-5 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />
+            <ul id={page.blocks.some(block => block.type === "heading" && block.id === "historie") ? undefined : "historie"} className="divide-y divide-border border-y border-border [&_a]:text-link">
               {HISTORY.map((item) => (
                 <li key={item.slug} className="py-3">
                   <Link href={wikiHref(item.slug)} className="font-semibold underline">
@@ -116,7 +115,7 @@ export default function AboutPage() {
                 </li>
               ))}
             </ul>
-          </Section>
+          </article>
 
           <Section id="nivaer" title="Nivåer">
             <ul className="divide-y divide-border border-y border-border">

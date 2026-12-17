@@ -139,7 +139,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
             Hvordan kan vi bekrefte at profilen er din?
             <textarea required name="evidence" className={field} rows={3} minLength={10} maxLength={1000} />
           </label>
-          <p className="text-muted-foreground">Søknaden er privat. Godkjente koblinger er offentlige. Ikke send passord eller legitimasjon.</p>
+          <p className="text-muted-foreground">Kun administratorer ser søknaden. Godkjente koblinger er offentlige. Ikke send passord eller legitimasjon.</p>
           <button className={primary}>Send søknad</button>
         </form>
       )}

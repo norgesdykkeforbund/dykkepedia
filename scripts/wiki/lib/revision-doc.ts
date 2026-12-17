@@ -11,7 +11,8 @@
 import { Database } from "bun:sqlite";
 import fs from "node:fs";
 import path from "node:path";
-import { type PageDoc, docFromDetail } from "@/lib/doc/page-doc";
+import { importDoc } from "./import-doc";
+import { type PageDoc } from "@/lib/doc/page-doc";
 import { type PageContext, buildPage, isRedirect, mediaKey } from "./content/build-page";
 
 type Row = { title: string; slug: string; redirect: string | null };
@@ -66,5 +67,5 @@ export function siteContext(archiveDb: string, contentDir: string): PageContext 
 export function revisionDoc(ctx: PageContext, revision: { slug: string; title: string; text: string; timestamp: string }): PageDoc | null {
   if (isRedirect(revision.text)) return null;
   const built = buildPage({ slug: revision.slug, title: revision.title, raw: revision.text, updated: revision.timestamp }, ctx);
-  return docFromDetail(built.detail);
+  return importDoc(built.detail);
 }

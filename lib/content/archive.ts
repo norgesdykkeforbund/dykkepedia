@@ -12,7 +12,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { PageDoc } from "@/lib/doc/page-doc";
-import { PREFIX, nameKey, userKey } from "@/lib/wiki-namespaces";
+import { aboutPage } from "./about";
+import { ABOUT_SLUG, PREFIX, nameKey, userKey } from "@/lib/wiki-namespaces";
 
 const ARCHIVE_DIR = path.join(process.cwd(), "content", "archive");
 
@@ -97,7 +98,7 @@ function load(): Store {
     talkSlugs: Object.keys(talk.pages),
     talkRedirects: talk.redirects,
     profileSlugs: Object.keys(people.people),
-    projectSlugs: Object.keys(project.pages),
+    projectSlugs: [ABOUT_SLUG, ...Object.keys(project.pages)],
   });
   store = { talk, project, people, index };
   return store;
@@ -122,16 +123,21 @@ export function getArchivedTalk(slug: string): ArchivedPage | null {
   return load().talk.pages[slug] ?? null;
 }
 
+export function projectTitle(slug: string, doc: PageDoc) {
+  return slug === "Dykkepedia:Om" ? "Om Dykkepedia (2010)" : doc.title;
+}
+
 /** Only the public project pages belong in search. Profiles and discussions stay out. */
 export function projectArticles() {
-  return Object.entries(load().project.pages).map(([slug, { doc }]) => ({
+  return Object.entries({ [ABOUT_SLUG]: aboutPage, ...load().project.pages }).map(([slug, { doc }]) => ({
     slug,
-    title: slug === "Dykkepedia:Om" ? "Om Dykkepedia" : doc.title,
+    title: projectTitle(slug, doc),
     doc,
   }));
 }
 
-export function getProjectPage(slug: string): ArchivedPage | null {
+export function getProjectPage(slug: string) {
+  if (slug === ABOUT_SLUG) return aboutPage;
   return load().project.pages[slug] ?? null;
 }
 

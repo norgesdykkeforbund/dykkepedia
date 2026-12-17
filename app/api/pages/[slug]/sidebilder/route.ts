@@ -10,6 +10,8 @@
  * Places and articles, and a page being made: then `:slug` is the address
  * its name gives, which no page may have yet. Not discussions.
  */
+import { currentAccount } from "@/lib/accounts/session";
+import { isProjectSlug } from "@/lib/wiki-namespaces";
 import { NextResponse, type NextRequest } from "next/server";
 import { findLiveSlug, getLivePage } from "@/lib/content/live";
 import { cleanTitle, slugForTitle, titleProblem } from "@/lib/doc/new-page";
@@ -26,6 +28,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const asked = (await params).slug;
   const live = await getLivePage(asked);
   if (live && "redirect" in live) return fail(404, "Fant ikke siden.");
+  if (live && isProjectSlug(live.page.slug) && !(await currentAccount(request))?.admin) return fail(403, "Krever administratortilgang.");
   if (live?.talk) return fail(400, "Bilder kan ikke legges inn i en diskusjon.");
   const slug = live ? live.page.slug : await newPageSlug(asked);
   if (!slug) return fail(404, "Fant ikke siden.");

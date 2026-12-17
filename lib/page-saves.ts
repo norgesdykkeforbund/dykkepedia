@@ -3,10 +3,11 @@ import { revalidatePath } from "next/cache";
 import { clubSiteOfClub, clubSiteOfPage } from "@/lib/club-sites";
 import { CHECKIN_KINDS } from "@/lib/checkins/rules";
 import { findLiveSlug, getLivePage } from "@/lib/content/live";
-import { mainOfTalk, wikiHref } from "@/lib/wiki-namespaces";
+import { ABOUT_SLUG, mainOfTalk, wikiHref } from "@/lib/wiki-namespaces";
 
 /** Refresh the cached page and the lists that show it. A discussion also refreshes its page, which says whether there is one, and is not on the map. */
 export function revalidatePage(slug: string) {
+  if (slug === ABOUT_SLUG) revalidatePath("/om");
   const main = mainOfTalk(slug);
   for (const page of main === null ? [slug] : [slug, main]) {
     for (const path of new Set([`/wiki/${page}`, `/wiki/${encodeURIComponent(page)}`, wikiHref(page)])) revalidatePath(path);

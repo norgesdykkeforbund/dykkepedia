@@ -19,6 +19,7 @@ import { db } from "@/lib/db";
 import type { PageDoc } from "@/lib/doc/page-doc";
 import { profileSlug } from "@/lib/accounts/names";
 import { revisionDoc } from "@/lib/revisions";
+import { ABOUT_SLUG } from "@/lib/wiki-namespaces";
 import { type Person, type Version, compareHref, wikiHref } from "@/lib/version";
 
 /** One old-wiki revision, as content/archive/history.json holds it. */
@@ -89,10 +90,10 @@ export async function pageVersions(slug: string, { imported, saved }: { imported
   if (imported) {
     versions.push({
       key: "import",
-      source: "wiki",
+      source: slug === ABOUT_SLUG ? "site" : "wiki",
       at: base?.at ?? importedPage?.updatedAt ?? null,
       by: base?.by ?? null,
-      comment: base ? (base.comment ?? null) : "Fra forrige versjon av Dykkepedia",
+      comment: slug === ABOUT_SLUG ? "Siden ble opprettet" : base ? (base.comment ?? null) : "Fra forrige versjon av Dykkepedia",
       delta: base?.delta ?? null,
       restore: rows.length > 0 ? "import" : null,
       current: rows.length === 0,

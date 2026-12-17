@@ -27,7 +27,7 @@ import { type Draft, finishEditing, startEditing } from "@/lib/doc/edit-state";
 import { type PageDoc, bodyKind, SECTION_OUTLINES } from "@/lib/doc/page-doc";
 import { SITE_LICENCE } from "@/lib/licence";
 import { cn } from "@/lib/utils";
-import { wikiHref } from "@/lib/wiki-namespaces";
+import { isProjectSlug, readingHref, wikiHref } from "@/lib/wiki-namespaces";
 import { ArticleShell } from "@/components/detail/article-layout";
 import { heroFit } from "@/components/detail/parts";
 import { TalkHeading, talkTitle } from "@/components/detail/talk-view";
@@ -71,7 +71,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const router = useRouter();
   const ids = { comment: useId(), trap: useId(), panel: useId() };
   const creating = slug === null;
-  const pageHref = slug === null ? null : wikiHref(slug);
+  const pageHref = slug === null ? null : readingHref(slug);
   const apiUrl = slug === null ? "/api/pages" : `/api/pages/${encodeURIComponent(slug)}`;
 
   // The version the edit started from, kept even if the page's data is refreshed underneath: saving must name it, or a save in between would be overwritten instead of refused (409).
@@ -259,7 +259,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
     basePosition: { lat: doc.fields.lat, lon: doc.fields.lon },
   };
 
-  const statusText = creating ? "Fyll inn det du vet; andre kan fylle på senere. Siden lages når du lagrer." : dirty ? "Endringene er ikke lagret ennå." : "Ingen endringer ennå.";
+  const statusText = dirty ? "Ulagrede endringer" : "";
   const activeEditor = active?.editor ?? null;
   const activeLine = Boolean(active && !active.id.startsWith("section:"));
 
@@ -317,7 +317,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
                   if (event.key === "Escape") setPanelOpen(false);
                 }}
               >
-                {authorName && <label className="mb-2 flex items-center gap-2 text-sm">
+                {authorName && !(slug && isProjectSlug(slug)) && <label className="mb-2 flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} />
                   Lagre anonymt <span className="text-muted-foreground">Innlogget som {authorName}</span>
                 </label>}
@@ -360,10 +360,10 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
                     {status.message}
                   </p>
                 ) : null}
-                {status.kind === "stale" ? (
+                {status.kind === "stale" && slug ? (
                   <p role="alert" className="mt-2 text-sm text-danger-ink">
                     {status.message} Åpne{" "}
-                    <a href={`${pageHref}/rediger`} target="_blank" rel="noopener" className="font-semibold underline">
+                    <a href={`${wikiHref(slug)}/rediger`} target="_blank" rel="noopener" className="font-semibold underline">
                       den nyeste versjonen i en ny fane
                     </a>{" "}
                     og legg inn endringen din der.

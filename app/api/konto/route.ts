@@ -16,7 +16,7 @@ const ok = () => json({ ok: true });
 export async function GET(request: NextRequest) {
   if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const user = await currentAccount(request);
-  if (request.nextUrl.searchParams.has("status")) return json({ signedIn: !!user, name: user?.name });
+  if (request.nextUrl.searchParams.has("status")) return json({ signedIn: !!user, name: user?.name, admin: user?.admin });
   if (!user) return json({ user: null });
   const client = await db();
   const keys = await client.execute({

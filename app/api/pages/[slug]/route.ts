@@ -4,10 +4,11 @@
  *   POST /api/pages/:slug  { doc, comment?, parent, preview? }  → { detail } | { id }
  *   POST /api/pages/:slug  { restore: id | "import" }            → { id }
  *
- * Editing is open to anyone (the owner accepted that); see lib/guards.ts for
+ * Only admins can edit project pages. Other pages are open to anyone; see lib/guards.ts for
  * what stops abuse. Every version is kept. The document is checked and
  * rebuilt by lib/doc/validate.ts before anything is stored or shown.
  */
+import { isProjectSlug } from "@/lib/wiki-namespaces";
 import { currentAccount } from "@/lib/accounts/session";
 import { NextResponse, type NextRequest } from "next/server";
 import { getArchivePicture, getImportedDoc } from "@/lib/content/load";
@@ -30,6 +31,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const live = await getLivePage((await params).slug);
   if (!live || "redirect" in live) return fail(404, "Siden finnes ikke.");
   const slug = live.page.slug;
+  const account = await currentAccount(request);
+  if (isProjectSlug(slug) && !account?.admin) return fail(403, "Krever administratortilgang.");
 
   const body = await readJson<Body>(request, MAX_DOC_LENGTH);
   if (!body) return fail(413, "Siden er for stor, eller forespørselen er ugyldig.");
@@ -83,7 +86,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   try {
-    const { id } = await saveRevision({ slug, doc, comment, author: body.anonymous === true ? undefined : (await currentAccount(request))?.id, parentId: parent, prepare: withPlaceFacts(live.entry) });
+    const { id } = await saveRevision({ slug, doc, comment, author: body.anonymous === true && !isProjectSlug(slug) ? undefined : account?.id, parentId: parent, prepare: withPlaceFacts(live.entry) });
     revalidatePage(slug);
     return NextResponse.json({ id });
   } catch (error) {

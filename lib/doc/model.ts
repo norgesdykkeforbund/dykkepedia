@@ -77,7 +77,7 @@ export type TableCell = { header: boolean; content: Inline[]; colspan?: number; 
 /** In a comparison, a block marked as a whole was added or removed. */
 export type Block = (
   /** `diffText`, only in a comparison: the text with the changes marked. */
-  | { type: "heading"; level: 2 | 3 | 4; text: string; id: string; diffText?: Inline[] }
+  | { type: "heading"; level: 2 | 3 | 4; originalAnchor?: string; text: string; id: string; diffText?: Inline[] }
   | { type: "paragraph"; content: Inline[]; indent?: number }
   | ListBlock
   | { type: "image"; image: ImageRef; float: "left" | "right" | "none"; framed: boolean }

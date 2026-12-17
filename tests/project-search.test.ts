@@ -15,6 +15,6 @@ it("finds the team in both searches and limits archived results to public projec
   expect(await response.json()).toEqual([expect.objectContaining(team)]);
   expect((await searchPages("Dykkepedia Team")).hits[0]).toMatchObject(team);
   expect(projectArticles().map(({ slug }) => slug).sort()).toEqual([
-    team.slug, "Dykkepedia:Nyhetsbrev_1", "Dykkepedia:Om", "Dykkepedia:Tillatelser",
+    team.slug, "Dykkepedia:Nyhetsbrev_1", "Dykkepedia:Om", "Dykkepedia:Om_nettstedet", "Dykkepedia:Tillatelser",
   ]);
 });

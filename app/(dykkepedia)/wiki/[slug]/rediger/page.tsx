@@ -1,3 +1,4 @@
+import { canEditPage } from "@/lib/accounts/page-access";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { PageEditor } from "@/components/edit/page-editor";
@@ -25,6 +26,7 @@ export default async function EditPage({ params }: Props) {
   if (!live) notFound();
   if ("redirect" in live) permanentRedirect(`${wikiHref(live.redirect)}/rediger`);
 
+  if (!(await canEditPage(live.page.slug))) notFound();
   const [entries, articles] = await Promise.all([getLiveEntries(), getLiveArticles()]);
   const titles = [...entries, ...articles].map(({ slug, title }) => ({ slug, title }));
   const summary = live.talk ? null : live.page.kind === "article" ? (articles.find((article) => article.slug === live.page.slug) ?? null) : live.entry;

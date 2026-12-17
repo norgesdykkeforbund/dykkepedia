@@ -9,7 +9,7 @@
  * its document in `content/docs.json`; a page created on the site starts
  * with its first row here.
  */
-import { springLayout } from "@/lib/content/spring-layout";
+import { currentDocument } from "@/lib/content/imported-layout";
 import { db } from "@/lib/db";
 import { lookupKey } from "@/lib/content/load";
 import type { ArticleSummary, EntryDetail, EntrySummary } from "@/lib/content/types";
@@ -68,7 +68,7 @@ export async function latestRevision(slug: string): Promise<LatestRevision | nul
   const row = result.rows[0];
   if (!row) return null;
   const saved = rowDoc(String(row.raw_text), String(row.detail_json));
-  const doc = springLayout(slug, Number(row.id), saved);
+  const doc = currentDocument(slug, saved);
   return {
     ...toRevision(row),
     doc,
@@ -122,7 +122,7 @@ export async function savedPagesSince(afterId: number): Promise<Array<{ id: numb
   return result.rows.map((row) => ({
     id: Number(row.id),
     slug: String(row.slug),
-    doc: springLayout(String(row.slug), Number(row.id), rowDoc(String(row.raw_text), String(row.detail_json))),
+    doc: currentDocument(String(row.slug), rowDoc(String(row.raw_text), String(row.detail_json))),
     entry: row.entry_json ? (JSON.parse(String(row.entry_json)) as EntrySummary) : null,
     article: row.article_json ? (JSON.parse(String(row.article_json)) as ArticleSummary) : null,
   }));

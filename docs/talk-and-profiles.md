@@ -6,7 +6,7 @@ Roadmap item 4 (`docs/roadmap-2026-12.md`): what the earlier version of Dykkeped
 
 - Discussion pages (`/wiki/Diskusjon:<page>`) shown with their page and editable wiki-style, through the same document model, save check, `revisions` table, editor and history as any page. Never mixed into search, Oversikt or the map.
 - A read-only profile for every contributor (`/wiki/Bruker:<Name>`, noindex): their user page as the earlier version showed it, their edits and their uploads.
-- Four project pages (`/wiki/Dykkepedia:Om`, `Dykkepedia_Team`, `Nyhetsbrev_1`, `Tillatelser`), read-only, linked from `/om`.
+- Four project pages (`/wiki/Dykkepedia:Om`, `Dykkepedia_Team`, `Nyhetsbrev_1`, `Tillatelser`), linked from `/om`. Since 2026-12-17 these and the current introduction are editable by admins. See [wiki compatibility](wiki-compatibility.md).
 - One converter entry point for every namespace (`scripts/wiki/lib/convert.ts`, `convertWikitext(wikitext, namespace, title)`), and one link resolver shared by the converter and the save check (`lib/content/namespaces.ts`).
 
 `bun scripts/wiki/archive.ts` reads `data/dykkepedia-com/` and writes `content/archive/talk.json`, `people.json` and `project.json`; `--dry-run` prints the report without writing.

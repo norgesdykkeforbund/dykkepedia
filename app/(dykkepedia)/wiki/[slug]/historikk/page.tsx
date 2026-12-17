@@ -1,3 +1,5 @@
+import { readingHref } from "@/lib/wiki-namespaces";
+import { canEditPage } from "@/lib/accounts/page-access";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleView } from "@/components/detail/article-view";
@@ -39,7 +41,8 @@ export default async function HistoryPage({ params, searchParams }: Props) {
   if (!live) notFound();
   if ("redirect" in live) permanentRedirect(`${wikiHref(live.redirect)}/historikk`);
   const { slug, title } = live.page;
-  const pageHref = wikiHref(slug);
+  const canRestore = editingAvailable && await canEditPage(slug);
+  const pageHref = readingHref(slug);
   const versions = await pageVersions(slug, { imported: live.imported, saved: live.revisionId !== null });
   const { vis, fra, til } = await searchParams;
   const indexOf = (key: string | undefined) => (key ? versions.findIndex((version) => version.key === key) : -1);
@@ -97,7 +100,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
               <HoverPrefetchLink href={`?vis=${version.key}`} scroll={false} className="text-xs font-semibold text-link underline underline-offset-2">
                 Vis
               </HoverPrefetchLink>
-              {version.restore === null || !editingAvailable ? null : <RestoreButton slug={slug} target={version.restore} label="Gjenopprett" />}
+              {version.restore === null || !canRestore ? null : <RestoreButton slug={slug} target={version.restore} label="Gjenopprett" />}
             </div>
           </li>
         );
@@ -115,9 +118,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
             </Link>
           </nav>
           <h1 className="mt-4 text-balance break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Historikk for {title}</h1>
-          <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
-            Gjenoppretting lager en ny versjon. Historikken beholdes.
-          </p>
+
         </div>
       </header>
       <div className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6">

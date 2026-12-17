@@ -17,7 +17,7 @@ import { uploadsInBlocks } from "@/lib/doc/uploads";
 import { haversineKm } from "@/lib/geo";
 import { pictureDates } from "@/lib/page-pictures";
 import { pageVersions } from "@/lib/history";
-import { splitNamespace, wikiHref } from "@/lib/wiki-namespaces";
+import { ABOUT_SLUG, splitNamespace, wikiHref } from "@/lib/wiki-namespaces";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,7 +28,7 @@ export function generateStaticParams() {
 }
 
 /**
- * A profile or project page (read-only, from content/archive/): its slug as
+ * A profile or project page (from content/archive/): its slug as
  * written here, a redirect for other spellings, or null.
  */
 function archivedView(requested: string): { profile: string } | { project: string } | { redirect: string } | null {
@@ -87,12 +87,13 @@ export default async function WikiPage({ params }: Props) {
   if (archived && "redirect" in archived) permanentRedirect(wikiHref(archived.redirect));
   if (archived) {
     const person = "profile" in archived ? getPerson(archived.profile) : null;
-    const project = "project" in archived ? getProjectPage(archived.project) : null;
+    if ("project" in archived && archived.project === ABOUT_SLUG) permanentRedirect("/om");
+    const project = "project" in archived ? await getLivePage(archived.project) : null;
     return (
       <>
         <main id="innhold" className="flex-1">
           {"profile" in archived && person ? <ProfileView slug={archived.profile} person={person} /> : null}
-          {"project" in archived && project ? <ProjectView slug={archived.project} page={project} /> : null}
+          {project && "page" in project ? <ProjectView detail={project.page} original={project.revisionId === null} /> : null}
         </main>
         <Footer />
       </>

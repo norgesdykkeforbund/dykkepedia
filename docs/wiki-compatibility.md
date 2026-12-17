@@ -21,10 +21,19 @@ Goal (2026-12-17). Check what a returning reader or contributor would lose if v2
 
 The owner chose structured facts and a free body, starting with Spring only. Keep v2 navigation. Rebuilding the MediaWiki sidebar, category indexes and general meta pages is out of scope for launch.
 
-- The import selects Spring by slug. Its stored “tekst” section determines the outline on read, edit, save, compare and search. Existing fixed documents keep their schema. The intro comes before the map on phones so the access notice is easier to reach.
+- The initial pilot selected Spring by slug. Its stored “tekst” section determines the outline on read, edit, save, compare and search. Existing fixed documents keep their schema. The intro comes before the map on phones so the access notice is easier to reach.
 - Compared with the 2017 revision, the pilot keeps all non-heading content blocks, brings back Bakgrunn and keeps Referanser with the two source entries. The two reference markers embedded in heading text are still represented by the source list. Map and forecast widgets stay in v2's standard panels.
-- Verified all 16 original fragment targets in Chromium at 1360 and 390 px. Compare the menu and editor headings, facts and gallery captions. The aliases in lib/content/section-aliases.ts cover Spring only.
-- Production revision 6 takes precedence over the imported page. Compared the public editor document with the prior import. The gallery in Dykking has its third picture moved to the front, and the redundant unreferenced notes array is empty. The local preview combines this order with the reimported body in a separate edits database. The public editor still returned that exact parent at release. The read path in `lib/content/spring-layout.ts` checks hashes of both documents and uses the saved gallery on the hybrid page, in search and in the editor. Any other revision passes through unchanged. This preserves historical versions without a production write. The next normal edit stores the hybrid layout.
+- Verified all 16 original fragment targets in Chromium at 1360 and 390 px. Compare the menu and editor headings, facts and gallery captions. The pilot covered Spring only.
+- Production revision 6 takes precedence over the imported page. Compared the public editor document with the prior import. The gallery in Dykking has its third picture moved to the front, and the redundant unreferenced notes array is empty. The local preview combines this order with the reimported body in a separate edits database. The public editor still returned that exact parent at release. The initial read path used document hashes. The general conversion below replaces it.
+
+## Ordered imports and project pages · 2026-12-17
+
+Goal: keep standard facts and author order across imports, preserve saved work and let admins maintain the project pages. New places start with the structured outline.
+
+- Run `bun scripts/wiki/article-order.ts` with the maintainer archive and the latest revision export available. It compares every baseline with the prior fixed conversion or ordered import. Any mismatch blocks `--write`. The second run reported zero differences for 1,230 pages.
+- Compared with the pilot, 1,055 more places use a free body. All facts, notes, timestamps and non-heading blocks survived. The order of non-heading blocks changed on 243 pages (122 dive sites, 115 wrecks, four clubs and two shops), including the placement of sources under Referanser. Check Begonia, Blücher, Roma and Bjorøy. Section aliases derive from headings and reference markers. Page widgets and repeated headings have distinct IDs.
+- Compared the public editor documents linked from recent changes. Spring 6 retains the gallery order, Plura 7 retains the new lead, SUB-BSI 3 retains the edited paragraphs. Helleneset 1 has a removed heading and a moved paragraph. Its saved outline wins. Comparing all four showed identical non-heading blocks, fields and notes before and after reconciliation. No revision rows changed. New edits are stored in the displayed layout.
+- The current /om article has its own first version in `lib/content/about.ts`. The level definitions, licence, credits, repository and contact panels remain part of the site. The four linked articles use `content/archive/project.json` for their first versions. All five use normal revisions. Test anonymous and member denial, attributed admin saves, conflict detection and restoration with `tests/project-pages.test.ts`. The local moderation exception does not grant page access.
 
 ## Cutover checks
 

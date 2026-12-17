@@ -18,7 +18,7 @@ import type { ArticleSummary, DiscussionSummary, EntryDetail, EntrySummary } fro
 import { type PageDoc, buildFromDoc, newDoc } from "@/lib/doc/page-doc";
 import { withoutHiddenMainPictures, withoutHiddenPictures } from "@/lib/page-pictures";
 import { createdSlug, editedSummaries, latestRevision, savedDiscussions } from "@/lib/revisions";
-import { mainOfTalk, nameKey, splitNamespace, talkSlug } from "@/lib/wiki-namespaces";
+import { isProjectSlug, mainOfTalk, nameKey, splitNamespace, talkSlug } from "@/lib/wiki-namespaces";
 
 export type LivePage = {
   page: EntryDetail;
@@ -58,7 +58,16 @@ export const getLivePage = cache(async (requested: string): Promise<LivePage | {
 
 async function findLivePage(requested: string): Promise<LivePage | { redirect: string } | null> {
   const namespaced = splitNamespace(requested);
-  // Profiles and project pages are read-only views, not pages (lib/content/archive.ts).
+  if (namespaced?.ns === "project") {
+    const slug = resolveInNamespace(requested);
+    if (!slug) return null;
+    if (slug !== decode(requested)) return { redirect: slug };
+    const base = getImportedDoc(slug);
+    if (!base) return null;
+    const revision = await latestRevision(slug);
+    const page = revision?.detail ?? buildFromDoc(slug, base.doc, base.updatedAt).detail;
+    return { page, entry: null, doc: revision?.doc ?? base.doc, revisionId: revision?.id ?? null, imported: true };
+  }
   if (namespaced) return namespaced.ns === "talk" ? getLiveTalk(requested, namespaced.rest) : null;
   const resolved = resolveSlug(requested);
   if (resolved && "redirect" in resolved) return resolved;
@@ -150,7 +159,7 @@ export async function getLiveArticles(): Promise<ArticleSummary[]> {
   const edited = await overlays();
   if (edited.size === 0) return getArticles();
   const articles = getArticles().filter((article) => !edited.has(article.slug));
-  for (const { article } of edited.values()) if (article) articles.push(article);
+  for (const { article } of edited.values()) if (article && !isProjectSlug(article.slug)) articles.push(article);
   return articles.sort((a, b) => a.title.localeCompare(b.title, "nb"));
 }
 

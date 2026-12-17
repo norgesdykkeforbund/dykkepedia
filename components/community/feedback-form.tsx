@@ -10,7 +10,7 @@ import { formatPagePath } from "@/lib/format";
  * page is named rather than linked, since the reader is on it; the thank-you closes the popover.
  */
 export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: string | null; maxLength: number; onClose?: () => void; onSent?: () => void }) {
-  const ids = { body: useId(), email: useId(), emailHint: useId(), trap: useId() };
+  const ids = { body: useId(), email: useId(), trap: useId() };
   const [body, setBody] = useState("");
   const [email, setEmail] = useState("");
   const [trap, setTrap] = useState("");
@@ -96,7 +96,7 @@ export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: strin
         </div>
         <div className="grid gap-1">
           <label htmlFor={ids.email} className="text-sm font-semibold text-ink">
-            E-post (valgfritt)
+            E-post for svar (valgfritt)
           </label>
           <input
             id={ids.email}
@@ -104,12 +104,8 @@ export function FeedbackForm({ page, maxLength, onClose, onSent }: { page: strin
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
-            aria-describedby={ids.emailHint}
             className="h-10 rounded-lg border border-border bg-card px-3 text-sm focus:border-ring focus:outline-none sm:max-w-sm"
           />
-          <p id={ids.emailHint} className="text-xs text-muted-foreground">
-            Privat. Brukes bare til svar.
-          </p>
         </div>
         <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
           <label htmlFor={ids.trap}>Ikke fyll ut</label>

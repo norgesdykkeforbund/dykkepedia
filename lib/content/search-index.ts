@@ -8,10 +8,10 @@
  * newest version's id, and only when it is higher than the last one seen
  * reads the pages saved since. Versions are never changed or deleted, so
  * nothing else can make the index stale. Like the title search, it holds the
- * places, clubs, shops, articles and four public project pages. Profiles,
+ * places, clubs, shops, articles and public project pages. Profiles,
  * discussions and the earlier front page are left out.
  */
-import { projectArticles } from "@/lib/content/archive";
+import { projectArticles, projectTitle } from "@/lib/content/archive";
 import { isEnglishClubPage } from "@/lib/club-sites";
 import { enrichEntry, getArticles, getEntry, getImportedDoc, getPageSlugs } from "@/lib/content/load";
 import type { EntrySummary } from "@/lib/content/types";
@@ -32,7 +32,7 @@ let refreshing: Promise<void> | null = null;
 function indexed(slug: string, doc: PageDoc, entry: EntrySummary | null, article: boolean): IndexedPage | null {
   if (isEnglishClubPage(slug)) return null;
   if (entry) return { slug, title: entry.title, kind: entry.kind, place: entry.region.municipality ?? entry.region.county, text: pageText(doc) };
-  if (article) return { slug, title: doc.title, kind: "article", place: null, text: pageText(doc) };
+  if (article) return { slug, title: projectTitle(slug, doc), kind: "article", place: null, text: pageText(doc) };
   return null;
 }
 

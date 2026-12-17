@@ -1,3 +1,5 @@
+import { sectionAliases } from "@/lib/content/section-aliases";
+import { getImportedDoc } from "@/lib/content/load";
 import { ContentsMenu, TocList, contentsHeadings } from "@/components/detail/contents";
 import { Pencil } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
@@ -65,7 +67,7 @@ export function ArticleView({ page, summary, preview = false, changes, versions,
       {showToc ? <ContentsMenu headings={headings} className="mb-8 lg:hidden" /> : null}
       {changes ? <ChangedFacts changes={changes} className="mb-8" /> : null}
       {/* The picture is at the top; not again in the text. */}
-      <WikiContent blocks={withoutImage(page.blocks, page.image)} className="[&>h2:first-child]:mt-0" />
+      <WikiContent blocks={withoutImage(page.blocks, page.image)} aliases={!preview ? sectionAliases(page.kind, page.blocks, getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined} className="[&>h2:first-child]:mt-0" />
       {preview ? null : (
         <div className="mt-12">
           <PageFooter page={page} versions={versions} />

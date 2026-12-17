@@ -1,5 +1,5 @@
 /**
- * Read-only pages from the old wiki (docs/talk-and-profiles.md): a
+ * Pages from the previous wiki (docs/talk-and-profiles.md): a
  * contributor's profile (/wiki/Bruker:Name) and the project pages shown
  * (/wiki/Dykkepedia:Om and three more). Server components.
  */
@@ -7,7 +7,9 @@ import { accountsEnabled } from "@/lib/accounts/enabled";
 import { ProfileLink } from "@/components/accounts/public-profile";
 import type { ReactNode } from "react";
 import type { ImageInfo } from "@/lib/content/types";
-import { type ArchivedPage, type PersonRecord, SHOW_USER_PAGE_TEXT, editedPage } from "@/lib/content/archive";
+import { ProjectActions } from "@/components/accounts/account-link";
+import type { EntryDetail } from "@/lib/content/types";
+import { type PersonRecord, SHOW_USER_PAGE_TEXT, editedPage } from "@/lib/content/archive";
 import { getMediaIndex } from "@/lib/content/load";
 import { oldPageSlug } from "@/lib/content/namespaces";
 import { buildFromDoc } from "@/lib/doc/page-doc";
@@ -46,8 +48,8 @@ function FromEarlierVersion({ children }: { children: ReactNode }) {
 
 /* Project pages ---------------------------------------------------------------- */
 
-export function ProjectView({ slug, page }: { slug: string; page: ArchivedPage }) {
-  const detail = buildFromDoc(slug, page.doc, page.updatedAt).detail;
+export function ProjectView({ detail, original }: { detail: EntryDetail; original: boolean }) {
+  const { slug } = detail;
   const licence = slug === "Dykkepedia:Tillatelser";
   return (
     <article className="w-full pb-16">
@@ -55,7 +57,8 @@ export function ProjectView({ slug, page }: { slug: string; page: ArchivedPage }
         <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-5 sm:px-6 sm:pt-6">
           <Breadcrumbs items={[{ href: "/om", label: "Om" }, licence ? { href: "/om#lisens", label: "Data og lisenser" } : { href: "/om#historie", label: "Historie" }]} />
           <h1 className="mt-4 text-balance break-words font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{detail.title}</h1>
-          <FromEarlierVersion>Sist oppdatert {formatDate(page.updatedAt)}.</FromEarlierVersion>
+          {original && <FromEarlierVersion>Sist oppdatert {formatDate(detail.updatedAt)}.</FromEarlierVersion>}
+          {accountsEnabled && <ProjectActions slug={slug} />}
         </div>
       </header>
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
@@ -67,7 +70,7 @@ export function ProjectView({ slug, page }: { slug: string; page: ArchivedPage }
 }
 
 /** The project pages lead with Dykkepedia's logo: shown whole, at most its own size, not cropped to a photo frame. */
-function WholeImage({ image }: { image: ImageInfo }) {
+export function WholeImage({ image }: { image: ImageInfo }) {
   const source = imageSource(image);
   if (!source) return null;
   return (

@@ -10,10 +10,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { getArchivedTalk } from "@/lib/content/archive";
+import { getArchivedTalk, getProjectPage } from "@/lib/content/archive";
 import type { ArticleSummary, Enrichment, EntryDetail, EntrySummary } from "@/lib/content/types";
 import { type PageDoc, buildFromDoc } from "@/lib/doc/page-doc";
-import { isTalkSlug } from "@/lib/wiki-namespaces";
+import { isProjectSlug, isTalkSlug } from "@/lib/wiki-namespaces";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -69,6 +69,7 @@ function load(): Store {
 
 /** The imported version of a page as a document: its first version. A discussion's is in content/archive/talk.json. */
 export function getImportedDoc(slug: string): ImportedPage | null {
+  if (isProjectSlug(slug)) return getProjectPage(slug);
   if (isTalkSlug(slug)) return getArchivedTalk(slug);
   return load().docs[slug] ?? null;
 }
@@ -176,5 +177,6 @@ export function resolveSlug(requested: string): { page: EntryDetail } | { redire
 
 /** Map of existing slugs, for rendering links in client components. */
 export function pageTitle(slug: string): string | null {
+  if (isProjectSlug(slug)) return getProjectPage(slug)?.doc.title ?? null;
   return load().pages[slug]?.title ?? null;
 }

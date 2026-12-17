@@ -1,3 +1,4 @@
+import { getImportedDoc } from "@/lib/content/load";
 import { ContentsMenu, contentsHeadings } from "@/components/detail/contents";
 import { Check, Globe, History, LayoutPanelTop, Mail, Map as MapIcon, MapPinOff, Navigation, Pencil, Phone, X } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
@@ -87,6 +88,8 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
   const lead = firstHeading > 0 ? blocks.slice(0, firstHeading) : [];
   const body = blocks.slice(lead.length);
   const headings = contentsHeadings(body);
+  const aliases = page.freeBody && !preview ? sectionAliases(page.kind, body, getImportedDoc(page.slug)?.doc.sections[0]?.blocks) : undefined;
+  const authorAnchors = new Set(aliases ? [...aliases.values()].flat() : []);
   const editHref = `/wiki/${encodeURIComponent(page.slug)}/rediger`;
   const changed = new Map((changes ?? []).map((change) => [change.key, change]));
   const tagChange = changed.get("tags");
@@ -139,7 +142,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
         <>
           {changes ? <ChangedFacts changes={changes} /> : null}
           {hasPosition ? (
-            <PositionBlock page={page} summary={summary} nearby={nearby} preview={preview} past={changes !== undefined} moved={changed.get("position")} />
+            <PositionBlock anchor={page.freeBody && !preview && !authorAnchors.has("Kart_med_sjøkart") ? "Kart_med_sjøkart" : undefined} page={page} summary={summary} nearby={nearby} preview={preview} past={changes !== undefined} moved={changed.get("position")} />
           ) : preview ? null : (
             <div className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-border px-6 text-center text-sm text-muted-foreground">
               <p>
@@ -151,7 +154,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               </p>
             </div>
           )}
-          {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody ? "Værvarsel" : undefined} /> : null}
+          {isDive && hasPosition && !preview ? <ConditionsSection slug={page.slug} coastal={!freshwater} id={page.freeBody && !authorAnchors.has("Værvarsel") ? "Værvarsel" : undefined} /> : null}
           {page.contact ? <ContactBlock page={page} /> : null}
         </>
       }
@@ -162,7 +165,7 @@ export function EntryView({ page, summary, nearby = [], pictures = [], preview =
               {!page.freeBody && body[0]?.type !== "heading" ? <SectionHeading className="mb-4">Beskrivelse</SectionHeading> : null}
               <WikiContent
                 blocks={body}
-                aliases={page.freeBody && !preview ? sectionAliases(page.slug, body) : undefined}
+                aliases={aliases}
                 className="[&>h2:first-child]:mt-0"
               />
             </section>
@@ -256,6 +259,7 @@ function FactSections({ page, lifeChange }: { page: EntryDetail; lifeChange?: Fi
 /* Map column ---------------------------------------------------------------- */
 
 function PositionBlock({
+  anchor,
   page,
   summary,
   nearby,
@@ -263,6 +267,7 @@ function PositionBlock({
   past = false,
   moved,
 }: {
+  anchor?: string;
   page: EntryDetail;
   summary: EntrySummary | null;
   nearby: MapPoint[];
@@ -278,7 +283,7 @@ function PositionBlock({
   const kind = page.kind === "article" ? "dive_site" : page.kind;
   return (
     <section
-      id={page.freeBody && !preview ? "Kart_med_sjøkart" : undefined}
+      id={anchor}
       aria-label="Posisjon"
       className={cn("scroll-mt-[calc(var(--sticky-top)+1rem)]", moved && "diff-cell-ins -m-2 rounded-xl p-2")}
     >

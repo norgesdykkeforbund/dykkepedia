@@ -1,7 +1,7 @@
 /**
  * A page stores typed facts independently of its body. A single «tekst»
  * section preserves author-defined headings and order on articles and
- * opted-in places. Other places keep their original fixed outline.
+ * imported places. New places start with a fixed outline.
  */
 import type {
   Access,
@@ -161,6 +161,36 @@ export function isPageDoc(value: unknown): value is PageDoc {
 
 /* Import ---------------------------------------------------------------------- */
 
+/** The original fixed-outline conversion, also used to match pre-migration edits. */
+export function fixedSections(kind: PageKind, title: string, body: Block[], keepNamedHeadings: boolean): DocSection[] {
+  const outline = SECTION_OUTLINES[kind];
+  const sections = outline.map((def) => ({ key: def.key, blocks: [] as Block[] }));
+  const byKey = new Map(sections.map((section) => [section.key, section]));
+  const first = sections[0];
+  const other = byKey.get("annet")!;
+  let target = first;
+  let demote = false;
+  for (const block of body) {
+    if (block.type === "heading" && block.level === 2) {
+      const key = block.text.toLocaleLowerCase("nb-NO").trim();
+      const def = outline.find((candidate) => candidate.match?.test(key));
+      target = def ? byKey.get(def.key)! : other;
+      // A heading that matches a section is replaced by its fixed title;
+      // any other becomes a subheading under "Annet".
+      demote = true;
+      if (def && !(keepNamedHeadings && saysMore(block.text, title))) continue;
+      target.blocks.push({ ...block, level: 3 });
+      continue;
+    }
+    if (block.type === "heading" && demote) {
+      target.blocks.push({ ...block, level: Math.min(4, block.level + 1) as 3 | 4 });
+      continue;
+    }
+    target.blocks.push(block);
+  }
+  return sections;
+}
+
 /**
  * Turn a page as the old wiki import rendered it into a document. Used once
  * for the archive (`scripts/migrate-to-docs.ts`) and for edits saved before
@@ -172,54 +202,35 @@ export function isPageDoc(value: unknown): value is PageDoc {
  * heading gives way to the section's title; text under a heading that matches
  * nothing goes to "Annet" under that heading made smaller, so nothing is lost.
  *
- * With `keepNamedHeadings` (the old wiki import, scripts/wiki/migrate-to-docs.ts)
+ * With `keepNamedHeadings` (reconstructing the previous fixed import)
  * a matching heading that says more than the section's name ("Bilder af René
  * B. Andersen", "Historien av Skovheim", "Dykkeplass B") stays too, made
  * smaller, at the top of its text in that section.
  */
 export function docFromDetail(detail: EntryDetail, options: { keepNamedHeadings?: boolean; preserveOrder?: boolean } = {}): PageDoc {
   const kind = detail.kind;
-  const outline = SECTION_OUTLINES[options.preserveOrder ? "article" : kind];
-  const sections = outline.map((def) => ({ key: def.key, blocks: [] as Block[] }));
-  const byKey = new Map(sections.map((section) => [section.key, section]));
   const notes = detail.blocks.find((block): block is Extract<Block, { type: "references" }> => block.type === "references")?.items ?? [];
   const body = detail.blocks.filter((block) => block.type !== "references");
 
-  if (kind === "article" || options.preserveOrder) {
-    sections[0].blocks = body;
-  } else {
-    const first = sections[0];
-    const other = byKey.get("annet")!;
-    let target = first;
-    let demote = false;
-    for (const block of body) {
-      if (block.type === "heading" && block.level === 2) {
-        const key = block.text.toLocaleLowerCase("nb-NO").trim();
-        const def = outline.find((candidate) => candidate.match?.test(key));
-        target = def ? byKey.get(def.key)! : other;
-        // A heading that matches a section is replaced by its fixed title;
-        // any other becomes a subheading under "Annet".
-        demote = true;
-        if (def && !(options.keepNamedHeadings && saysMore(block.text, detail.title))) continue;
-        target.blocks.push({ ...block, level: 3 });
-        continue;
-      }
-      if (block.type === "heading" && demote) {
-        target.blocks.push({ ...block, level: Math.min(4, block.level + 1) as 3 | 4 });
-        continue;
-      }
-      target.blocks.push(block);
-    }
-  }
+  const sections = kind === "article" || options.preserveOrder
+    ? [{ key: "tekst", blocks: body }]
+    : fixedSections(kind, detail.title, body, !!options.keepNamedHeadings);
 
   // Footnotes whose marker the import lost (they sat in a heading) become a
   // list of sources, so their text stays on the page and in the editor.
   const used = new Set((JSON.stringify(detail).match(/"t":"ref","n":\d+/g) ?? []).map((match) => Number(match.split(":").pop())));
   const orphans = notes.filter((_, index) => !used.has(index + 1));
   if (orphans.length > 0) {
-    const target = byKey.get("kilder") ?? sections[sections.length - 1];
-    if (options.preserveOrder) target.blocks.push({ type: "heading", level: 2, text: "Referanser", id: "referanser" });
-    target.blocks.push({ type: "list", ordered: false, items: orphans.map((content) => ({ content, children: [] })) });
+    const target = sections.find(section => section.key === "kilder") ?? sections[sections.length - 1];
+    const sources: Block = { type: "list", ordered: false, items: orphans.map((content) => ({ content, children: [] })) };
+    const heading = options.preserveOrder ? body.findIndex(block => block.type === "heading" && block.text === "Referanser") : -1;
+    if (heading >= 0) {
+      const next = body.findIndex((block, index) => index > heading && block.type === "heading");
+      target.blocks.splice(next < 0 ? body.length : next, 0, sources);
+    } else {
+      if (options.preserveOrder) target.blocks.push({ type: "heading", level: 2, text: "Referanser", id: "referanser" });
+      target.blocks.push(sources);
+    }
   }
 
   return {
@@ -344,7 +355,7 @@ export function buildFromDoc(slug: string, doc: PageDoc, updatedAt: string | nul
     const section = doc.sections.find((candidate) => candidate.key === def.key);
     if (!section || section.blocks.length === 0) continue;
     if (def.title) blocks.push({ type: "heading", level: 2, text: def.title, id: "" });
-    blocks.push(...section.blocks.map(renumberBlock));
+    blocks.push(...section.blocks.map(block => block.type === "heading" ? { ...block } : renumberBlock(block)));
   }
   if (notes.length > 0) blocks.push({ type: "references", items: notes });
   assignHeadingIds(blocks);
@@ -413,14 +424,19 @@ export function buildFromDoc(slug: string, doc: PageDoc, updatedAt: string | nul
   return { detail, entry, article: null };
 }
 
+// Widgets own these fragment targets even when the article has a heading
+// of the same name. The contents menu links to the unique author heading.
+export const PAGE_ANCHORS = ["innhold", "bilder", "kommentarer", "kontakt", "fakta"];
+
 function assignHeadingIds(blocks: Block[]) {
-  const used = new Map<string, number>();
+  const used = new Set(PAGE_ANCHORS);
   for (const block of blocks) {
     if (block.type !== "heading") continue;
     const base = slugifyHeading(block.text);
-    const count = used.get(base) ?? 0;
-    used.set(base, count + 1);
-    block.id = count === 0 ? base : `${base}-${count + 1}`;
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = base + "-" + n;
+    used.add(id);
+    block.id = id;
   }
 }
 

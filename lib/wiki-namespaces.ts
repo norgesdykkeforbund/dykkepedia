@@ -14,6 +14,10 @@ export type Namespace = "talk" | "profile" | "project";
 
 export const PREFIX: Record<Namespace, string> = { talk: "Diskusjon:", profile: "Bruker:", project: "Dykkepedia:" };
 
+export const ABOUT_SLUG = PREFIX.project + "Om_nettstedet";
+export const isProjectSlug = (slug: string) => slug.startsWith(PREFIX.project);
+export const readingHref = (slug: string) => slug === ABOUT_SLUG ? "/om" : wikiHref(slug);
+
 const ALIASES: Array<[RegExp, Namespace]> = [
   [/^(?:diskusjon|talk)\s*:\s*/i, "talk"],
   [/^(?:bruker|user)\s*:\s*/i, "profile"],

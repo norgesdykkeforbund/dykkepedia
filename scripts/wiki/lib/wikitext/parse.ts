@@ -252,6 +252,10 @@ function parseBlocks(
       const textValue = inlineText(content);
       if (textValue) {
         const block: Block = { type: "heading", level: heading.level, text: textValue, id: "" };
+        // MediaWiki includes numbered footnote markers in fragment identifiers.
+        if (heading.text.includes(MARK.ref)) {
+          block.originalAnchor = inlineText(parseInline(heading.text.replace(/\u0001R(\d+)\u0001/g, "[$1]"), ctx)).replace(/\s+/g, "_");
+        }
         headingDepth.set(block, heading.depth);
         blocks.push(block);
       }

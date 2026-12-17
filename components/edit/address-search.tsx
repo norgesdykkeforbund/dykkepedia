@@ -126,7 +126,7 @@ export function AddressSearch({ onPick, className }: { onPick: (lat: number, lon
           {answer.failed ? (
             <li className="px-3 py-2.5 text-sm text-muted-foreground">Adressesøket svarer ikke nå. Prøv igjen, eller klikk i kartet.</li>
           ) : hits.length === 0 ? (
-            <li className="px-3 py-2.5 text-sm text-muted-foreground">Fant ingen adresse. Skriv gate og husnummer, gjerne med postnummer.</li>
+            <li className="px-3 py-2.5 text-sm text-muted-foreground">Fant ingen adresse.</li>
           ) : (
             hits.map((hit, index) => (
               <li

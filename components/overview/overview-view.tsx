@@ -269,7 +269,7 @@ function Overview({ entries, articles, discussions, url }: Props & { url: Url })
             {sort === "avstand" && locationError ? <p className="mt-2 text-sm text-warn-ink">{locationError}</p> : null}
 
             {results.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Ingen treff. Prøv å fjerne et filter.</div>
+              <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Ingen treff.</div>
             ) : (
               <div className="mt-4 space-y-8">
                 {groups.map((group) => (

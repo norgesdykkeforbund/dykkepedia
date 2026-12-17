@@ -175,7 +175,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
               </HoverPrefetchLink>
             </li>
           ))}
-          {bounds && inView.length === 0 ? <li className="px-2 py-6 text-sm text-muted-foreground">Ingen treff her. Zoom ut eller endre filtrene.</li> : null}
+          {bounds && inView.length === 0 ? <li className="px-2 py-6 text-sm text-muted-foreground">Ingen treff i kartutsnittet.</li> : null}
         </ul>
         {accountsEnabled && <div className="border-t border-border px-4 py-2"><AccountLink /></div>}
       </aside>
