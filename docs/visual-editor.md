@@ -26,6 +26,12 @@ from the save dialog. Check the no-image layout on Achilles, an article
 on CMAS and a discussion on Diskusjon:Afrika. A regression test in
 `tests/edit-state.test.ts` covers edits and footnotes spanning the map.
 
+2026-12-17. The owner wanted a more prominent main picture. Let the
+framed picture use its natural aspect ratio up to 34% of a phone header
+and 38% on larger screens. Helleneset measures 122 px wide at 390 px
+and 220 px at 1280 px in both modes. Its facts start at 395 and 458 px
+respectively after this change.
+
 ## Checks
 
 - `bun run typecheck`, `bun run lint`, `bun run test` (`tests/edit-state.test.ts`: fact row ids are stable and unique, and the round trip is unchanged), `bun run content:check` (1287 pages, 0 differences through the save check).

@@ -88,7 +88,7 @@ export function EntryShell({
             </span>
           ) : null}
         </p>
-        {actions ? <div className="mt-5 flex flex-wrap items-start gap-2">{actions}</div> : null}
+        {actions ? <div className={cn("mt-5 flex flex-wrap items-start gap-2", compact && heroFit === "framed" && "max-sm:[&_a]:px-1.5 max-sm:[&_button]:px-1.5")}>{actions}</div> : null}
       </TitleBand>
 
       {/* The second row takes the sidebar's extra height, so the text starts right under the key facts. */}

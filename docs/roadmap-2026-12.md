@@ -12,6 +12,7 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Pilot Spring locally with standard facts, original article order and working section links. Keep v2 navigation. The owner retired category navigation and general meta-page parity as launch requirements.
 - [x] Replace the Spring pilot with ordered imports and generic section links. Verify the saved revisions of Spring, Plura, SUB-BSI and Helleneset without overwriting them.
 - [x] Allow admin edits of /om and the four linked project pages. Verify authorization, uploads, history, stale edits and restore.
+- [x] Enlarge framed main pictures on imported places. Check the full image and matching read and edit geometry at phone and desktop sizes.
 - [x] Keep the title, hero, facts and first text stationary on Rediger at desktop and phone widths. Verify field activation, typing, save dialog and cancel. See [visual editor](visual-editor.md).
 - [x] Shorten the feedback, editor, address and empty-state copy.
 - [ ] Review the intentional section changes in Helleneset before converting its saved version. It retains the fixed layout.

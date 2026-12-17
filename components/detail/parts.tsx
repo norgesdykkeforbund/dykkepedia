@@ -83,8 +83,8 @@ export function TitleBand({
     <header className="title-band">
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pt-6">
         {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
-        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && (compact ? "flex-row items-center justify-between gap-x-4 has-[[data-edit-area=image][data-open]]:flex-col has-[[data-edit-area=image][data-open]]:items-start" : "lg:flex-row lg:items-center lg:justify-between"))}>
-          {hero ? <div className={cn("min-w-0", framed && "order-last", compact && framed && "w-24 shrink-0 sm:w-32 [&_figcaption]:text-xs has-[[data-edit-area=image][data-open]]:w-full")}>{hero}</div> : null}
+        <div className={cn("flex flex-col gap-x-12 gap-y-6", breadcrumbs && "mt-4", framed && (compact ? "flex-row items-center justify-between gap-x-3 sm:gap-x-4 has-[[data-edit-area=image][data-open]]:flex-col has-[[data-edit-area=image][data-open]]:items-start" : "lg:flex-row lg:items-center lg:justify-between"))}>
+          {hero ? <div className={cn("min-w-0", framed && "order-last", compact && framed && "w-fit max-w-[34%] shrink-0 sm:max-w-[38%] max-sm:[&_figcaption]:text-xs has-[[data-edit-area=image][data-open]]:max-w-full")}>{hero}</div> : null}
           <div className="min-w-0 max-w-3xl">{children}</div>
         </div>
       </div>
