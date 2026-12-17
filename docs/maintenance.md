@@ -1,0 +1,63 @@
+# Maintainer procedures
+
+The public repository is `studentenesundervannsklubb/dykkepedia`. The owner's
+fork is `kluvin/dykkepedia`. For local setup and the public picture download,
+see the [README](../README.md#run-it-locally).
+
+## Production
+
+1. Check the [roadmap](roadmap-2026-12.md) and [deployment instructions](../AGENTS.md#checks-and-publication).
+   Review the diff and confirm the intended commit is HEAD.
+2. Before a schema change, back up all visitor tables to `data/backups/`.
+   Check [lib/db.ts](../lib/db.ts) for additions. The current tables are
+   `revisions`, `votes`, `comments`, `feedback`, `checkins`, `checkin_photos`
+   and `page_pictures`. Keep backups private.
+3. Run `scripts/deploy.sh` from the linked Vercel checkout. It uploads the
+   committed tree as one archive, excluding `data/` and `scripts/`. Plain
+   `vercel deploy` risks exhausting the daily file upload allowance.
+4. Smoke-test affected pages and APIs on <https://scuba-smoky.vercel.app>
+   at desktop and phone widths. Test saving, comments and votes from Norway.
+   Check [proxy.ts](../proxy.ts) for country restrictions. Record any gaps.
+
+Use a short-lived read-only token for production reads. Keep it out of logs
+and version control.
+
+```sh
+turso db tokens create dykkepedia -r -e 1d
+```
+
+Ask before making a full copy. The December 2026 estimate was 1.4 GB against
+a 5 GB Turso allowance with overages off.
+
+## Public data releases
+
+Read the header of [public-dump.ts](../scripts/data/public-dump.ts) before
+changing the export. With the local archive database and read-only production
+credentials, `bun scripts/data/public-dump.ts` builds the SQLite file for
+the public `data-<date>` release. Exclude visitor IDs, feedback, hidden or
+unsaved items, camera metadata and raw import tables. See findings 1 and 11
+in the [publication review](publication-review.md).
+
+Keep `data/.gitkeep` so libSQL can create `data/edits.sqlite` on a fresh clone.
+
+## Private archive
+
+Maintainers can request access to `studentenesundervannsklubb/dykkepedia-arkiv`.
+Keep raw files and metadata out of the public repository and its releases.
+They include IP addresses, contributor details and original camera metadata.
+
+| Release | Contents and use |
+| --- | --- |
+| `archive-db-<date>` | Imported database with original pictures and wikitext. Unpack with `zstd -d --long=27` for the wiki tools. |
+| `old-wiki-<date>` | MediaWiki export. Unpack the zip into ignored `data/dykkepedia-com/`. The December release also includes `dykkepedia-com-metadata-6083776-2026-12-05.tar.zst`. |
+| `history-before-noreply-2026-12-05` | Code history before the privacy rewrite. Never publish this history. |
+
+For the December snapshots, run the relevant command in a private working directory.
+
+```sh
+gh release download archive-db-2026-12-05 -R studentenesundervannsklubb/dykkepedia-arkiv
+gh release download old-wiki-2026-12-05 -R studentenesundervannsklubb/dykkepedia-arkiv
+```
+
+See [MediaWiki sync](old-wiki-sync.md) before fetching changes or reconciling
+pages edited in both versions.

@@ -1,4 +1,17 @@
-# Batch of work agreed on 2026-12-05
+# December 2026 roadmap
+
+## Current review · 2026-12-17
+
+**Deployment is on hold at the owner's request.** Continue on `develop`.
+The earlier batch approval does not lift this hold.
+
+- [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
+- [ ] Publish the map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
+- [ ] Before switching domains, inventory incoming links, review missing category, help and privacy destinations, and check author-defined order on long places. Include Spring's access notice and section links.
+- [ ] Decide how to verify historical contributors before enabling profile claims. Keep attribution intact for unclaimed profiles.
+- [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
+
+## Earlier batch · 2026-12-05
 
 From the owner's review feedback and answers. This is the task list: done in this order, ticked off as each item is finished and deployed; work found on the way is added at the end. Every item is done only when the checks in AGENTS.md pass, the live site has been smoke-tested, and the authored text is listed in `docs/authored-content.md`.
 
@@ -121,10 +134,3 @@ From the owner's review feedback and answers. This is the task list: done in thi
   Done means: deployed, and the header and a button sampled as #001947 on the live site at desktop and phone widths.
 - [x] An address sets a position (owner, 2026-12-07: "add support for reverse geocoding [an address] to coordinates", with Plura Valley AS's letterhead as the example; `docs/address-search.md`). On `/ny` and in the editor, a search over Kartverket's address register (Geonorge, `/api/adresser`); a pasted letterhead finds Plurdalsveien 1495, 8615 Skonseng at 66.28217 N, 14.73153 Ø. Plura itself keeps no position: the owner places it (the address is the dive centre's, not where one enters the water). Live since 2026-12-07 (873efb8): the pasted letterhead gives 66.28217 N, 14.73153 Ø on `/ny` and `/wiki/Plura/rediger` at 1280 and 390 px with a real paste in Chrome, «Plurdalsv» lists addresses, an unknown address says so, no errors; nothing was saved.
   Done means: the checks in `docs/address-search.md` pass, deployed, and the paste tested live on `/ny` and `/wiki/Plura/rediger` at desktop and phone widths, without saving.
-
-## 2026-12-17 review (deployment on hold at the owner's request)
-
-- [x] Compare long pages, navigation and account migration with MediaWiki. Record examples and release checks in `docs/wiki-compatibility.md`.
-- [ ] Publish the map hover fixes, shorter interface text, contents menu for places and project search after owner approval. Repeat the local checks in the note on the live site.
-- [ ] Before switching domains, inventory incoming links, review missing category, help and privacy destinations, and check author-defined order on long places. Include Spring's access notice and section links.
-- [ ] Decide how to verify historical contributors before enabling profile claims. Keep attribution intact for unclaimed profiles.

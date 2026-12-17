@@ -16,8 +16,9 @@ site, that shouldn't be public.
 
 ## Scope
 
-This code and the site that runs it, <https://scuba-smoky.vercel.app> (only
-reachable from Norway). For example: getting past the moderation key, saving
+This policy covers the code and <https://scuba-smoky.vercel.app>. Anyone can
+read the site. Public contributions are restricted to Norway. Report problems
+such as bypassing the moderation key or editing restrictions, saving
 page content that the save checks should refuse, uploads that keep what they
 should strip (such as a photo's position when the uploader chose not to keep
 it), hidden photos still being served, or anything that exposes visitors'

@@ -1,24 +1,19 @@
 # Contributing to Dykkepedia
 
-Thank you for helping. Dykkepedia is a Norwegian site: everything readers see
-is in Norwegian (bokmål). Code, comments, commit messages and the documents in
-this repository are in English.
+Use Norwegian bokmål for interface text and English for code, comments,
+commit messages and project notes.
 
 ## Pages are edited on the site
 
-To correct or add a dive site, wreck, club or shop, edit it on the site
-itself: anyone can, and every version is kept. Pull requests are for the code.
-`content/docs.json` is the imported starting point; edits made on the site are
-stored in the database, not in git.
+Anyone in Norway can edit a page on the site. Use pull requests for code.
+`content/docs.json` holds the imported documents. Subsequent edits live in
+the database and take precedence over the imported version.
 
 ## Getting started
 
-See [README.md](README.md) for running the site locally. No secrets are
-needed. The pictures are in the public data dump (README.md, "Data"). The
-archive database as imported, and the raw archive of the earlier version of
-Dykkepedia (with its metadata, `data/dykkepedia-com/`, which git ignores), are
-not public; maintainers can share what a change needs on request. Maintainers with access to the archive repository get it with
-`gh release download old-wiki-2026-12-05 -R studentenesundervannsklubb/dykkepedia-arkiv`.
+Follow the [local setup](README.md#run-it-locally). No secrets are required.
+The public data dump supplies pictures. Maintainers can request access to
+the private archive for changes to the MediaWiki import.
 
 ## Branches and pull requests
 
@@ -29,15 +24,7 @@ not public; maintainers can share what a change needs on request. Maintainers wi
 
 ## Checks
 
-Run these before you open a pull request; they must pass:
-
-```sh
-bun run typecheck
-bun run lint
-bun run test
-bun run content:check   # when you change content/ or the document model (lib/doc/)
-```
-
+Run the [repository checks](README.md#checks) before opening a pull request.
 Tests live in `tests/` (Vitest).
 
 ## Commits
@@ -53,7 +40,7 @@ Tests live in `tests/` (Vitest).
 
 ## Text on the site
 
-- Write it in Norwegian bokmål.
+- Keep labels concise. Avoid instructions that repeat obvious controls.
 - Every text written for the site (labels, hints, notices, error messages) is
   listed in [`docs/authored-content.md`](docs/authored-content.md). Add or
   update its entry in the same pull request. Text on the wiki's pages belongs

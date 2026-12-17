@@ -9,6 +9,10 @@ The owner asked (2026-12-05): "Possible to add full text search?" The header sea
 
 The owner then asked that it tolerate typos: «kompresor» should find «kompressor».
 
+Both searches also include the four public project pages as of 2026-12-17
+on `develop`. Profiles and discussions stay out of both indexes. See
+[the compatibility review](wiki-compatibility.md).
+
 ## Checks
 
 - `bun run typecheck`, `bun run lint`, `bun run test`.

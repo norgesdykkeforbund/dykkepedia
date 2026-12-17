@@ -1,8 +1,16 @@
 # Feedback form
 
-## Goal
+## Where feedback goes
 
-Roadmap item 10 (owner, 2026-12-05): readers can tell the people who run the site about errors and ideas without leaving it. A «Gi tilbakemelding» link in the footer opens a short form; what is sent is stored, and only the owner reads it, in `/moderering`.
+The floating button and footer link open a popover. On phones the form
+slides up from the bottom. The floating button is hidden on the feedback
+page, in moderation and while creating or editing a page. Without JavaScript
+the link opens `/tilbakemelding`. Sending requires JavaScript.
+
+`POST /api/tilbakemelding` stores messages in `feedback`. Read and mark them
+handled at `/moderering` using `MODERATION_TOKEN`. There is no email notification.
+The optional reply address is private. The [proxy](../proxy.ts) restricts
+submissions to Norway and allows key-protected moderation from abroad.
 
 ## Checks
 
@@ -12,7 +20,7 @@ Roadmap item 10 (owner, 2026-12-05): readers can tell the people who run the sit
 
 ## Decisions
 
-- 2026-12-05. A page (`/tilbakemelding?fra=<path>`), not a dialog: the link works without script, and the footer stays a server component. The link is a small client component that reads the path with `usePathname()`, so static pages need no change.
+- 2026-12-05. Keep `/tilbakemelding?fra=<path>` for direct links and as a fallback for the popover.
 - 2026-12-05. Sent by `fetch` as JSON, like comments, to `POST /api/tilbakemelding`, with the guards of `lib/guards.ts`: same-origin, the `website` honeypot, 5 per 10 minutes per address. No second form-post path for browsers without script; the form says so instead.
 - 2026-12-05. The page is stored only when it is a path on this site (one leading `/`, no `//`, no spaces or control characters, at most 300 characters); anything else is stored as no page rather than refusing the message, because the value becomes a link in `/moderering`. The form itself and `/_not-found` count as no page.
 - 2026-12-05. The e-mail check is loose (something@something.something) but refuses `?`, `&`, `#`, `/` and quotes, since the address becomes a `mailto:` link. It is only ever returned by the moderation API.
@@ -21,6 +29,5 @@ Roadmap item 10 (owner, 2026-12-05): readers can tell the people who run the sit
 
 ## Discoveries
 
-- The footer is rendered only on place and article pages, `/om`, `/oversikt`, the 404 page and now `/tilbakemelding`. The map front page, `/ny`, the editor, history and `/moderering` have no footer, so no feedback link.
 - `usePathname()` gives the path percent-encoded (`/wiki/M%C3%B8llesteinvraket`); it is stored that way, a valid link, and shown decoded.
 - In `next dev`, a 404 thrown by `notFound()` in `/wiki/[slug]` has its footer only in the RSC payload, not the HTML; once loaded, the link is there with its path (checked in a browser for `/wiki/Finnes_ikke_side`). `/om`, `/oversikt`, place pages and a plain unknown path have it in the HTML. Not yet checked in a production build, where an unknown path may render as `/_not-found` (then sent as no page).

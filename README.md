@@ -2,10 +2,9 @@
 
 Dykkepedia er et kart og en wiki over dykkesteder, vrak, dykkeklubber og
 dykkebutikker i Norge. Dykkepedia ble startet i 2008, og dette er neste
-versjon: sidene, bildene og historikken fra forrige versjon av Dykkepedia er
-med videre, og alle kan redigere. Siden ligger på
-<https://scuba-smoky.vercel.app> (adressen kan endre seg) og er bare
-tilgjengelig i Norge.
+versjon. Sidene, bildene og den bevarte historikken fra forrige versjon av
+Dykkepedia er med videre. Alle kan lese <https://scuba-smoky.vercel.app>.
+Du må være i Norge for å redigere eller sende inn bidrag.
 
 Koden er fri programvare under AGPL-3.0. Innholdet, tekst og bilder, er under
 CC BY-NC-SA 3.0, slik det har vært i tidligere versjoner av Dykkepedia. Navnet
@@ -20,18 +19,21 @@ meldes privat: se [SECURITY.md](SECURITY.md).
 ## What it is
 
 Dykkepedia is a map and wiki of Norwegian dive sites, wrecks, dive clubs and
-shops. It began in 2008; this repository is its next version, which carries
-over the pages, pictures and edit history of the earlier version of Dykkepedia
-(at dykkepedia.com) and lets anyone edit. Everything readers see is in
-Norwegian (bokmål).
+shops. It began in 2008. This version carries forward pages, pictures and
+surviving edit history from the MediaWiki site at dykkepedia.com.
+The main interface is in Norwegian bokmål.
 
 - A map of every place, with sea depth from Kartverket up close.
 - Place pages with facts, pictures, conditions (weather and sea forecast,
   tides, recent sea temperature) and drive time from the nearest towns.
-- Editing on the page itself, with every version kept, compared and
-  restorable; discussions; profiles of everyone who has written or uploaded.
+- On-page editing, discussions and read-only contributor profiles. Readers
+  can compare archived revisions and restore versions saved in v2.
 - Check-ins with photos, votes and comments, a feedback form, and a
   moderation page for the people who run the site.
+
+Feedback goes to the private queue at `/moderering`. The site sends no email
+notification. See [feedback](docs/feedback.md) for the submission flow and
+the [compatibility review](docs/wiki-compatibility.md) for migration gaps.
 
 The live site is <https://scuba-smoky.vercel.app> (the address may change).
 Anyone may read it, but it can only be edited from Norway (`proxy.ts`); from
@@ -101,21 +103,10 @@ visitor ids, feedback to the maintainers or anything hidden. Its `about`
 table says when and from what it was made; `scripts/data/public-dump.ts`
 makes it and lists what is left out. Licence: as the content (NOTICE.md).
 
-The archive database as imported (the pictures with their original camera
-metadata, and the earlier version's wikitext) and the raw archive of the
-earlier version (every revision's text, as fetched by
-`scripts/wiki/fetch.ts`) are not public: they hold IP addresses, details of
-the earlier version's accounts and photographers' contact details that the
-site never shows. They are kept in a private repository and are available to
-maintainers on request
-(maintainers with access: `gh release download old-wiki-2026-12-05 -R
-studentenesundervannsklubb/dykkepedia-arkiv`, unpacked into
-`data/dykkepedia-com/`, which git ignores). The same goes for that archive's
-metadata files (revisions, accounts, the pictures' camera metadata), which
-were in this repository until 2026-12-05. `scripts/wiki/`
-holds the tools that brought the earlier version's content across
-(`docs/old-wiki-sync.md`); they need that archive. Nothing in `data/` or
-`scripts/` is deployed.
+Maintainers can request access to the private archive for import work.
+It contains original wikitext, account details, IP addresses and picture
+metadata. See [MediaWiki sync](docs/old-wiki-sync.md). Production excludes
+`data/` and `scripts/`.
 
 ## Checks
 
@@ -130,10 +121,9 @@ bun run content:check   # when content/ or the document model changes
 
 ## Deploying
 
-For maintainers with access to the Vercel project: `scripts/deploy.sh`
-deploys a clean copy of the committed `HEAD` to production as one archive
-upload, then smoke-test the live site. Before a deploy that adds or changes
-tables, back up the tables visitors write to.
+Maintainers deploy committed changes with `scripts/deploy.sh`. Check the
+[roadmap](docs/roadmap-2026-12.md) for holds and follow the
+[backup and deployment procedure](docs/maintenance.md#production).
 
 ## Licence
 

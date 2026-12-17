@@ -2,7 +2,7 @@
 
 Everything a reader sees on the site is either page text from the wiki (the imported pages and every edit since) or text written for the site itself. This file lists the second kind, so it can be reviewed, rewritten or removed. Page text is not listed; it belongs to whoever wrote and edits the pages.
 
-Last reviewed: 2026-12-03 (after the release).
+Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 ## Still on the site
 
@@ -111,7 +111,7 @@ Last reviewed: 2026-12-03 (after the release).
 
 ### Feedback
 
-- `components/feedback-link.tsx`: the footer link "Gi tilbakemelding", and the floating button at the bottom right of every page: "Tilbakemelding" (icon only on phones, labelled "Gi tilbakemelding").
+- `components/feedback-link.tsx`: the footer link "Gi tilbakemelding", and the floating button outside the editors, moderation and feedback page: "Tilbakemelding" (icon only on phones, labelled "Gi tilbakemelding").
 - `components/feedback-popover.tsx` (2026-12-05): both open the form below in a popover beside them (a panel from the bottom on phones), labelled "Gi tilbakemelding", with a close button labelled "Lukk". In the popover the thank-you ends with the button "Lukk" instead of "Tilbake til {side}", and "Sendes fra {side}" names the page without linking it.
 - `components/community/feedback-form.tsx` (`/tilbakemelding`): the heading "Gi tilbakemelding", "Sendes fra {side}", the labels Melding and "E-post (valgfritt)", the privacy line "Brukes bare til å svare deg, og vises ikke for andre.", "{n} tegn igjen", the button "Send" / "Sender …", "Skjemaet trenger JavaScript for å sende.", the errors, and the thank-you: "Takk for tilbakemeldingen", "Tilbake til {side}" or "Til kartet". A page is named as in `formatPagePath` (`lib/format.ts`): a wiki page by its name, the front page "Kartet".
 - `components/community/feedback-moderation.tsx` (in `/moderering`): "Tilbakemeldinger", "Fra «Gi tilbakemelding». Bare du ser dem.", "Henter tilbakemeldinger …", "Ingen tilbakemeldinger ennå.", "Uten side", "Uten e-post", "Behandlet", "Merk som behandlet" and "Merk som ubehandlet"; `components/community/moderation.tsx` got the heading "Kommentarer" above the comments.
