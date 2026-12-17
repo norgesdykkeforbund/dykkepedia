@@ -49,6 +49,10 @@ wiki-pages.xml
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+*.sqlite-journal
+*.sqlite.age
+*.agekey
+.private-backup-*/
 auth
 auth-wal
 seed-turso.mjs

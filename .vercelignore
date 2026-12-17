@@ -22,6 +22,10 @@ scripts/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+*.sqlite-journal
+*.sqlite.age
+*.agekey
+.private-backup-*/
 auth
 auth-wal
 

@@ -39,6 +39,11 @@ jobs:
       - run: bun run lint
       - run: bun run test
       - run: bun run content:check
+      - name: Check encrypted backup and restore with disposable data
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+          bun scripts/ci/backup.ts
       - name: Build and test the standalone server
         run: bash scripts/ci/standalone.sh
 
@@ -54,8 +59,6 @@ jobs:
             echo "::notice::No release recipient configured. Checks only."
             exit 0
           fi
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends age
           age -r "$RECIPIENT" -o dist/dykkepedia.tar.gz.age dist/dykkepedia.tar.gz
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Keep encrypted release for seven days

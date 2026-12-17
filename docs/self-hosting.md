@@ -15,8 +15,8 @@ decisions. The existing site stays online during testing.
 | DNS, billing, secrets and recovery | Organisation-controlled accounts with at least two maintainers |
 
 Keep Turso on Vercel and during the first server rehearsal. A single server
-with persistent storage can use local SQLite once an independent backup
-and restore have been verified. Use an isolated database for every
+with persistent storage can use local SQLite after verifying an independent
+[offsite backup and restore](backups.md). Use an isolated database for every
 rehearsal. A public download omits private and moderation data and cannot
 restore the live service. Other frontends can use the structured
 [page documents](../content/docs.json), [document model](../lib/doc/page-doc.ts)
@@ -113,6 +113,11 @@ revision, one wins and 15 report a conflict. The extracted server also handled
 machine. Both runs passed integrity checks without lock errors. Repeat on
 the actual disk and monitor failed saves and write latency. Revisit storage
 if writes consistently queue or more than one server needs to write.
+
+Keep the default rollback journal for now. Our local libSQL build reported
+SQLite 3.45.1. Before enabling WAL, confirm the
+[WAL-reset fix](https://www.sqlite.org/wal.html#walreset) in every writer and
+checkpoint process. A backport in this driver has not been verified.
 
 ### Service
 
