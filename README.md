@@ -3,7 +3,7 @@
 Dykkepedia er et kart og en wiki over dykkesteder, vrak, dykkeklubber og
 dykkebutikker i Norge. Dykkepedia ble startet i 2008, og dette er neste
 versjon. Sidene, bildene og den bevarte historikken fra forrige versjon av
-Dykkepedia er med videre. Alle kan lese <https://scuba-smoky.vercel.app>.
+Dykkepedia er med videre. Alle kan lese <https://46.101.232.190>.
 Du må være i Norge for å redigere eller sende inn bidrag.
 
 Koden er fri programvare under AGPL-3.0. Innholdet, tekst og bilder, er under
@@ -35,7 +35,7 @@ Feedback goes to the private queue at `/moderering`. The site sends no email
 notification. See [feedback](docs/feedback.md) for the submission flow and
 the [compatibility review](docs/wiki-compatibility.md) for migration gaps.
 
-The live site is <https://scuba-smoky.vercel.app> (the address may change).
+The live site is <https://46.101.232.190> (the address may change).
 Anyone may read it, but it can only be edited from Norway (`proxy.ts`); from
 elsewhere the editing pages show a short notice. Running it locally has no
 such limit.
@@ -44,9 +44,9 @@ such limit.
 
 - [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, Tailwind CSS
 - [Bun](https://bun.sh) for packages and scripts, Vitest for tests
-- [Turso](https://turso.tech) (libSQL) in production; SQLite files locally
+- Separate SQLite files for imported pictures and private contributions
 - [MapLibre GL JS](https://maplibre.org) for the map, [Tiptap](https://tiptap.dev) for the editor
-- Hosted on Vercel, with a [standalone Node server](docs/self-hosting.md) for other hosts
+- [Standalone Node server](docs/self-hosting.md) behind Nginx on Debian
 
 ## Run it locally
 
@@ -94,8 +94,8 @@ load: the `/media/...` route has no `media_files` table to read from.
   pictures, old page names and resized picture copies.
 - `content/enrichment.json`: county, municipality and drive times for the
   imported places (`bun run content:enrich`, from Geonorge and OSRM).
-- Pictures: their bytes are in the database's `media_files` table (Turso in
-  production; locally `data/dykkepedia.sqlite`).
+- Pictures: their bytes are in the database's `media_files` table (locally
+  `data/dykkepedia.sqlite`).
 - `lib/db.ts` creates the tables for what visitors write on first use.
 
 The public data dump (releases `data-<date>`, about 1.6 GB as one SQLite
@@ -126,7 +126,7 @@ disposable data. It has no deployment credentials.
 
 ## Deploying
 
-Maintainers deploy committed changes to Vercel with `scripts/deploy.sh`. Check the
+Maintainers activate reviewed Linux packages with `scripts/deploy.sh --droplet`. Check the
 [roadmap](docs/roadmap-2026-12.md) for holds and follow the
 [backup and deployment procedure](docs/maintenance.md#production). See
 [self-hosting](docs/self-hosting.md) for building, testing and moving a

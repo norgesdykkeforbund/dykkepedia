@@ -4,7 +4,16 @@
 
 The owner approved launch on dykkepedia.com, redirects from .no and www,
 a preserved MediaWiki at arkiv.dykkepedia.no and retirement of the Vercel
-site after verification. Keep Next.js standalone and Turso initially.
+site after verification. The owner subsequently chose local SQLite for the new server.
+
+- [x] Replace the Vercel preview with <https://46.101.232.190> on release
+  19044ea. Vercel is paused. After the pause, the private snapshot matched
+  the installed file byte for byte. Keep Turso untouched for rollback.
+- [x] Verify public HTTPS, certificate renewal rehearsal, no indexing, local
+  image reads and all seven revisions. Accounts remain off on the IP address.
+- [ ] Back up new local writes before any rollback or upgrade. Offsite
+  scheduling remains deferred. Never resume the old writer without reconciling data.
+
 The owner approved a separate $24/month Frankfurt droplet (Debian 13,
 2 vCPUs, 4 GB). Both wiki hosts together cost $48/month during overlap.
 Target a single paid host after verifying an isolated read-only archive,
@@ -16,7 +25,7 @@ backups and rollback. Retirement of the previous server needs approval.
 - [ ] Allow one month of overlap. Check traffic, archive isolation and rollback before retiring the earlier server. Its SSH server rejected the operator key over both public and private routes.
 - [x] Backfill and verify 786 capture dates across 2,097 originals on Turso and local SQLite.
 - [x] Rehearse release 454b4a2 on the new server behind loopback TLS with read-only media and disposable edits. Check redirects, Spring, historical revisions, profile claims, passkey domain, image resizing and forged country headers. Peak app memory was 179.4 MiB during this light smoke test.
-- [ ] Before public activation, supply production settings and a trusted certificate, extract a fresh release, enable the services and allow web traffic. The rehearsal database, test certificate and environment were removed. The firewall permits only Tailscale UDP traffic. SSH works over Tailscale. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
+- [ ] Before domain activation, obtain trusted domain certificates and test the account release. The firewall allows public HTTP and HTTPS plus Tailscale UDP. SSH works over Tailscale. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
 
 - [x] Verify the private Turso snapshot by restoring it in isolation. Keep
   the operator key separate. Independent custody and automated offsite checks remain open.

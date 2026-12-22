@@ -14,9 +14,9 @@ decisions. The existing site stays online during testing.
 | Edits, uploads, votes, moderation and accounts | Private persistent database, backed up separately |
 | DNS, billing, secrets and recovery | Organisation-controlled accounts with at least two maintainers |
 
-Keep Turso on Vercel and during the first server rehearsal. A single server
-with persistent storage can use local SQLite after verifying an independent
-[offsite backup and restore](backups.md). Use an isolated database for every
+The public preview uses local SQLite. The owner deferred automated offsite
+storage. Keep making and verifying private [backups](backups.md) before
+changes. Turso stopped receiving writes at the preview cutover. Use an isolated database for every
 rehearsal. Other frontends can use the structured
 [page documents](../content/docs.json), [document model](../lib/doc/page-doc.ts)
 and [public releases](https://github.com/studentenesundervannsklubb/dykkepedia/releases).
