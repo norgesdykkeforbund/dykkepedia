@@ -2,6 +2,7 @@ import { accountsEnabled } from "@/lib/accounts/enabled";
 import { AccountLink } from "@/components/accounts/account-link";
 import { Phone } from "lucide-react";
 import Link from "@/components/hover-prefetch-link";
+import Image from "next/image";
 import { FeedbackLink } from "@/components/feedback-link";
 import { SITE_LICENCE } from "@/lib/licence";
 
@@ -26,6 +27,11 @@ export function Footer() {
             <Link href="/om#personvern" className="text-muted-foreground underline">Personvern</Link>
             {accountsEnabled && <AccountLink />}
           </p>
+        </div>
+        <div className="shrink-0 md:order-last">
+          <a href="https://ndf.no/" className="inline-flex rounded-lg bg-primary px-3 py-2 outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
+            <Image unoptimized src="/logo/norges-dykkeforbund.png" width={1641} height={442} className="h-auto w-32" alt="Norges Dykkeforbund" />
+          </a>
         </div>
         <div className="max-w-sm space-y-2 leading-6 text-muted-foreground">
           <p>

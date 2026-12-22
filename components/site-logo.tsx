@@ -22,13 +22,13 @@ import { BUBBLES, LOGO, MARK } from "./site-logo-markup";
  * inside its edge: a ring around the link itself would be cut off by the top of the window. Expects `group` on the
  * link, which carries the accessible name; the picture's alt text is empty.
  */
-export function SiteLogo() {
+export function SiteLogo({ beta = false }: { beta?: boolean }) {
   return (
     <span className="-mx-2 flex h-full w-[86.4px] items-center overflow-hidden rounded-lg px-2 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-ring min-[360px]:w-[98.1px] min-[480px]:w-auto">
       <span className="relative block aspect-[178/91] h-9 flex-none [--dl-rise:.7] min-[360px]:h-[42px] min-[480px]:aspect-[577/91] min-[480px]:h-[33px] min-[480px]:translate-y-1 min-[480px]:[--dl-rise:1] min-[560px]:h-10 min-[560px]:translate-y-[5.5px]">
         <picture>
-          <source media="(min-width: 480px)" srcSet={LOGO.src} width={LOGO.width} height={LOGO.height} />
-          <img src={MARK.src} width={MARK.width} height={MARK.height} alt="" className="block h-full w-full" />
+          <source media="(min-width: 480px)" srcSet={beta ? "/logo/dykkepedia-beta-on-dark.svg" : LOGO.src} width={LOGO.width} height={LOGO.height} />
+          <img src={beta ? "/logo/dykkepedia-mark-beta-on-dark.svg" : MARK.src} width={MARK.width} height={MARK.height} alt="" className="block h-full w-full" />
         </picture>
         <svg
           viewBox={BUBBLES.viewBox}

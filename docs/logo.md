@@ -76,3 +76,10 @@ What the site itself uses:
 ## Narrow header · 2026-12-17
 
 At 313 CSS pixels the navigation wrapped below the mark and the search input ended at y=151 in a 104 px header. Use two explicit grid rows below 1024 px, tighter links below 360 px and the existing desktop flex row. Keep section destinations below the sticky header using `--sticky-top`. Check the logo, menu and search together at 313, 320, 360, 480, 1024 and 1360 px. Follow #bilder and open search while scrolled.
+
+## Beta header
+
+The generator adds red vector lettering to the two on-dark beta SVGs.
+Use `<SiteLogo />` without the `beta` prop in the wiki layout to switch
+back to the original wordmark and compact mark. The separate federation
+wordmark appears only in the footer.

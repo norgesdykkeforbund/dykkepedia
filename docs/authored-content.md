@@ -6,6 +6,11 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 ## Still on the site
 
+### Branding and agent search
+
+- The header shows a red BETA label. The footer links the Norges Dykkeforbund logo to ndf.no.
+- The public search tool description lives in `lib/agent-search.ts`. Browser input and error messages live in `components/webmcp.tsx`.
+
 ### Safety
 
 - The footer: "Dykkerulykke? Ring 113". This is the only advice the site gives in its own voice. The `/om` callout "Ved dykkerulykke: ring 113" was removed on 2026-12-03 at the owner's request.

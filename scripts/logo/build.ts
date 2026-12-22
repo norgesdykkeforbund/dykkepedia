@@ -57,6 +57,7 @@ type Logo = {
   /** Only the diver and the D. */
   mark?: boolean;
   tagline?: boolean;
+  beta?: boolean;
   /**
    * The diver breathes out (BUBBLES below): "frozen" draws the bubbles mid-rise, "loop" has them rise for ever
    * with CSS inside the file. The header's own bubbles are drawn into the page apart from the picture (headerBubbles).
@@ -200,8 +201,10 @@ ${arrowPart}${tagline}${diver}${flag}${bubbles}`,
 /** A logo file. */
 function logo(o: Logo): string {
   const { viewBox, inner } = logoParts(o);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="Dykkepedia">
-${inner}
+  // Outlined BETA fits below the baseline without changing the header or the bubble coordinates.
+  const beta = o.beta ? `<path transform="${o.mark ? "translate(4 77) scale(.86)" : "translate(507 73)"}" fill="#ff565a" fill-rule="evenodd" d="M0 0h8q7 0 7 5 0 3-3 4 4 1 4 5 0 6-8 6H0zM5 4v4h3q2 0 2-2t-2-2zM5 12v4h3q3 0 3-2t-3-2zM19 0h14v4H24v4h8v4h-8v4h9v4H19zM35 0h17v4h-6v16h-5V4h-6zM57 0h6l7 20h-5l-1.5-4h-7L55 20h-5zM60 5l-2.3 7h4.6z"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="Dykkepedia${o.beta ? " beta" : ""}">
+${inner}${beta}
 </svg>
 `;
 }
@@ -310,6 +313,8 @@ for (const [ground, theme] of [["on-light", LIGHT], ["on-dark", DARK]] as const)
   });
 }
 Object.assign(files, {
+  "public/logo/dykkepedia-beta-on-dark.svg": logo({ theme: DARK, box: SHORT, arrow: SHORT_ARROW, beta: true }),
+  "public/logo/dykkepedia-mark-beta-on-dark.svg": logo({ theme: DARK, box: MARK, mark: true, beta: true }),
   // For showing the header's hover outside the site: the bubbles stopped mid-rise, and rising for ever.
   "public/logo/dykkepedia-bubbles-on-dark.svg": logo({ theme: DARK, box: ROW, arrow: SHORT_ARROW, background: NAVY, bubbles: "frozen" }),
   "public/logo/dykkepedia-bubbles-animated-on-dark.svg": logo({ theme: DARK, box: ROW, arrow: SHORT_ARROW, background: NAVY, bubbles: "loop" }),

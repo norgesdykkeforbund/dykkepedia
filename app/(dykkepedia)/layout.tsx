@@ -11,7 +11,7 @@ import { MAX_FEEDBACK_BODY } from "@/lib/feedback";
 export default function DykkepediaLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SiteHeader logo={<SiteLogo />} />
+      <SiteHeader logo={<SiteLogo beta />} />
       <div data-page>{children}</div>
       <Lightbox />
       <FeedbackButton />

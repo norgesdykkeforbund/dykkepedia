@@ -161,3 +161,9 @@ link to Google Maps for directions.
 
 `tests/fixtures/` holds two recorded Geonorge answers and two recorded OSRM
 answers as test input; the terms above apply to them.
+
+## Norges Dykkeforbund
+
+The footer wordmark in `public/logo/norges-dykkeforbund.png` comes from
+[Norges Dykkeforbund](https://ndf.no/). The code and wiki content licences
+do not cover this logo.

@@ -2,11 +2,10 @@
 
 import { useEffect } from "react";
 import type { PageHit } from "@/app/api/sok/route";
-import { readingHref } from "@/lib/wiki-namespaces";
+import { publicResults, searchTool } from "@/lib/agent-search";
 
 const search = {
-  name: "search_dykkepedia",
-  description: "Finn offentlige sider etter navn på dykkesteder, vrak, klubber, butikker og artikler. Gir opptil åtte treff med lenker. Søker bare i titler.",
+  ...searchTool,
   annotations: { readOnlyHint: true, untrustedContentHint: true },
   inputSchema: {
     type: "object",
@@ -23,11 +22,7 @@ const search = {
       });
       if (response.ok) {
         const hits: PageHit[] = await response.json();
-        return {
-          results: hits.map(({ slug, title, kind, place }) => ({
-            title, kind, place, url: new URL(readingHref(slug), window.location.origin).href,
-          })),
-        };
+        return publicResults(hits, window.location.origin);
       }
     } catch (error) {
       signal?.throwIfAborted();

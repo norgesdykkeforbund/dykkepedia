@@ -1,4 +1,4 @@
-# Browser search with WebMCP
+# Public title search with MCP and WebMCP
 
 A compatible browser can discover `search_dykkepedia` while the wiki is
 open. The tool takes a title fragment such as `{"query":"Spring"}` and
@@ -9,8 +9,18 @@ full-text query belongs on `/sok`.
 [WebMcp](../components/webmcp.tsx) registers the tool in the wiki layout.
 It uses [document.modelContext](https://developer.chrome.com/docs/ai/webmcp/updates)
 with a fallback for earlier browsers. Ordinary browsers keep the same
-search UI. This integration needs a page in a browser. It does not
-provide a remote MCP endpoint.
+search UI.
+
+## Remote clients
+
+Connect a Streamable HTTP client to `https://46.101.232.190/mcp` on the
+beta. Use the canonical site origin after cutover. The stateless endpoint
+accepts POST requests without a login. It exposes the same read-only tool
+for queries of 2–60 characters. It rejects cross-origin browser requests
+and limits requests to 16 KiB and 60 per minute per IP, subject to the
+reverse proxy's limits. Run `bun run test tests/mcp.test.ts` to check it.
+
+## Browser privacy and checks
 
 Each search makes a same-origin GET to `/api/sok` with credentials and
 referrer omitted. It cannot navigate, edit or access a personal account.
