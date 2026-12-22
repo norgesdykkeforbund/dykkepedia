@@ -1,5 +1,20 @@
 # December 2026 roadmap
 
+## Production migration · 2026-12-22
+
+The owner approved launch on dykkepedia.com, redirects from .no and www,
+a preserved MediaWiki at arkiv.dykkepedia.no and retirement of the Vercel
+site after verification. Keep Next.js standalone and Turso initially.
+Prefer the existing droplet if OS, capacity and process isolation permit.
+A second paid server needs cost approval.
+
+- [x] Verify the private Turso snapshot by restoring it in isolation. Keep
+  the operator key separate. Independent custody and automated offsite checks remain open.
+- [x] Add a reviewed invitation request for returning contributors. Retain passkeys and independent historical attribution checks.
+- [x] Check the standalone account build against historical URLs, including dynamic profiles behind TLS termination.
+- [ ] Confirm SSH access and archive DNS, check host resources and HTTPS, freeze MediaWiki writes, perform the final sync and verify the read-only archive.
+- [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
+
 ## Current review · 2026-12-17
 
 The owner approved the UI and Spring release, then the tested compatibility

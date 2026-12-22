@@ -24,6 +24,9 @@ export NEXT_TELEMETRY_DISABLED=1
 DYKKEPEDIA_STANDALONE=true bun run build
 
 app=.next/standalone
+if [[ -n ${GITHUB_SHA:-} ]]; then
+  echo "$GITHUB_SHA" > "$app/revision"
+fi
 echo "$NEXT_PUBLIC_ACCOUNTS_ENABLED" > "$app/accounts-enabled"
 cp -R public "$app/"
 cp -R .next/static "$app/.next/"

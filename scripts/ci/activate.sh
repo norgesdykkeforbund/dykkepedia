@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Called on the Debian host by scripts/deploy.sh. Only accept a trusted
+# operator package, decrypted locally after verifying the CI run and SHA.
+set -euo pipefail
+umask 077
+archive=$1
+sha=$2
+base=/srv/dykkepedia
+[[ $sha =~ ^[0-9a-f]{40}$ && $EUID == 0 && $(uname -sm) == "Linux x86_64" ]]
+[[ -f /etc/dykkepedia.env && -d $base/releases ]]
+[[ ! -e $base/current || -L $base/current ]]
+id dykkepedia >/dev/null
+exec 9>"$base/activate.lock"
+flock -n 9
+[[ $(tar -xOf "$archive" ./revision) == "$sha" ]] || { echo "Release revision mismatch" >&2; exit 1; }
+release=$(mktemp -d "$base/releases/$sha.XXXXXXXX")
+tar --no-same-owner -xzf "$archive" -C "$release"
+[[ -f $release/serve.mjs && -f $release/server.js ]]
+chgrp -R dykkepedia "$release"
+chmod -R u=rwX,g=rX,o= "$release"
+for dir in .next/cache .next/server/route-cache; do
+  install -d -o dykkepedia -g dykkepedia -m 700 "$release/$dir"
+done
+old=$(readlink "$base/current" || true)
+activate_release() {
+  ln -s "$1" "$base/pending.$$" && mv -Tf "$base/pending.$$" "$base/current" &&
+    systemctl restart dykkepedia
+}
+ready() {
+  for attempt in {1..20}; do
+    if curl -fsS --max-time 3 -H 'Host: dykkepedia.com' -H 'X-Forwarded-Proto: https' \
+      http://127.0.0.1:3100/wiki/Spring 2>/dev/null | grep -F 'Spring' >/dev/null; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+if activate_release "$release" && ready; then
+  echo "Running $sha on loopback. Verify HTTPS before opening traffic."
+  exit 0
+fi
+echo "Readiness failed. Keep traffic paused and inspect the service log." >&2
+if [[ -n $old ]]; then
+  activate_release "$old" && ready && echo "Previous release restarted. Verify caches before reopening."
+else
+  systemctl stop dykkepedia
+fi
+exit 1

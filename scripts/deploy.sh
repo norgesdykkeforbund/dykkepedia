@@ -8,6 +8,12 @@
 #
 #   scripts/deploy.sh            # production
 set -euo pipefail
+if [[ ${1:-} == --droplet && $# == 3 ]]; then
+  exec bash "$(dirname "$0")/ci/activate.sh" "$2" "$3"
+elif [[ $# != 0 ]]; then
+  echo "Usage: scripts/deploy.sh [--droplet ARCHIVE COMMIT_SHA]" >&2
+  exit 2
+fi
 repo=$(git rev-parse --show-toplevel)
 cd "$repo"
 work=$(mktemp -d)

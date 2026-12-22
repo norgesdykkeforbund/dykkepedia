@@ -30,6 +30,29 @@ turso db tokens create dykkepedia -r -e 1d
 
 Ask before making a full copy of the production database.
 
+### Debian activation
+
+The existing Vercel command takes no arguments. On a prepared x86-64 Debian
+host, use the [standalone service and proxy](self-hosting.md) and create
+`/srv/dykkepedia/releases` owned by root. Keep the service disabled until
+its environment, database backup and recovery plan have been checked.
+Download the encrypted manual CI package, verify the repository, branch,
+full commit, account mode and successful job, then decrypt privately.
+Transfer the trusted archive and the two deployment scripts from that commit
+over SSH. On the server, with writes paused, run:
+
+```sh
+sudo scripts/deploy.sh --droplet /root/dykkepedia.tar.gz "$REVIEWED_COMMIT_SHA"
+```
+
+The installer checks the embedded SHA, switches a symlink and checks Spring
+on port 3100. On failure it attempts to restart the previous release. The
+SHA checks for mix-ups only. Never run it on an untrusted package.
+Before admitting traffic, check HTTPS with the intended Host and SNI,
+archive isolation, link targets, the latest edits and proxy controls.
+If rolling back after accepting writes, follow the [rollback procedure](cutover-risk.md)
+and extract a fresh copy of the previous release to avoid stale pages.
+
 ## Public data releases
 
 Read the header of [public-dump.ts](../scripts/data/public-dump.ts) before
