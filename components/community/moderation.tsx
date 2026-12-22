@@ -2,8 +2,6 @@
 
 import Link from "@/components/hover-prefetch-link";
 import { type ReactNode, useEffect, useId, useState } from "react";
-import type { LogoPosition } from "@/lib/ndf-logo";
-import { LogoPositionSelect } from "@/components/ndf-logo-position";
 import { FeedbackModeration } from "@/components/community/feedback-moderation";
 import type { ModeratedComment } from "@/lib/community";
 import type { ModeratedPhoto } from "@/lib/checkins/store";
@@ -14,14 +12,13 @@ import { CheckinSummary } from "@/components/community/checkin-fields";
 import { ClaimReview } from "@/components/accounts/claim-review";
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import { KEY, legacyHeaders } from "./moderation-headers";
-type LogoSettings = { position: LogoPosition; parent: number | null };
 const when = new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Oslo" });
 
 /**
  * For the owner: the newest comments, each of which can be hidden or shown
  * again, and each check-in photo on its own. The key is kept for this tab only.
  */
-export function Moderation({ logo }: { logo?: LogoSettings }) {
+export function Moderation() {
   const id = useId();
   const [token, setToken] = useState("");
   const [comments, setComments] = useState<ModeratedComment[] | null>(null);
@@ -77,7 +74,6 @@ export function Moderation({ logo }: { logo?: LogoSettings }) {
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Moderering</h1>
       {accountsEnabled && <ClaimReview />}
-      {comments !== null && logo && <LogoSettingsForm initial={logo} />}
       {comments !== null ? <FeedbackModeration /> : null}
       {comments !== null ? <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Kommentarer</h2> : null}
 
@@ -213,44 +209,5 @@ function PhotoCard({ photo, page = false, onToggle, children }: { photo: CardPho
         </span>
       </figcaption>
     </figure>
-  );
-}
-
-function LogoSettingsForm({ initial }: { initial: LogoSettings }) {
-  const [saved, setSaved] = useState(initial);
-  const [position, setPosition] = useState(initial.position);
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("");
-
-  async function save() {
-    setBusy(true);
-    setStatus("");
-    try {
-      const response = await fetch("/api/moderering/ndf-logo", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...legacyHeaders() },
-        body: JSON.stringify({ position, parent: saved.parent }),
-      });
-      const result = await response.json();
-      if (!response.ok) return setStatus(result.error ?? "Kunne ikke lagre.");
-      setSaved({ position, parent: result.id });
-      setStatus("Lagret.");
-    } catch {
-      setStatus("Kunne ikke lagre.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-wrap items-end gap-3">
-      <LogoPositionSelect value={position} disabled={busy} onChange={next => { setPosition(next); setStatus(""); }} />
-      <button type="button" className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-        disabled={busy || position === saved.position} onClick={save}>
-        Lagre plassering
-      </button>
-      <a href="/om" className="py-2 text-sm text-link underline">Vis Om</a>
-      <span role="status" className="py-2 text-sm">{status}</span>
-    </div>
   );
 }

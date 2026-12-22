@@ -12,7 +12,6 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 ### `/om` (`app/(dykkepedia)/om/page.tsx`)
 
-- The linked Norges Dykkeforbund logo defaults to «Under tittelen». The admin editor offers «NDF-logo på Om» with «Etter historien» and «Ved kontaktinformasjonen» as alternatives. Before accounts launch, the moderation key grants this single setting via «Lagre plassering» and «Vis Om». Each move creates an Om revision («Flyttet NDF-logoen» for the moderation control).
 - `lib/content/about.ts` supplies the first version of the introduction and history. Administrators see «Rediger» and «Historikk» here and on the four linked project pages. Restricted writes return «Krever administratortilgang.» Search calls the historical page «Om Dykkepedia (2010)».
 - Intro: the owner's text inviting divers to share what they know ("Vi håper at engasjerte dykkere …").
 - Nivåer: one row per level. The level names, depth limits and descriptions come from the wiki's own level category pages. Two parts are authored: the CMAS equivalents "CMAS ★ (P1)", "CMAS ★★ (P2)" and "CMAS ★★★ (P3)" (NDF's course names), and the name "Nivå 3 og opp" (the owner's choice).

@@ -13,7 +13,6 @@
  * list items, captions or table cells the words are compared. Footnotes are
  * compared by their text, not their number.
  */
-import { defaultLogoPosition, logoPositions } from "@/lib/ndf-logo";
 import { CMAS_LEVELS } from "@/lib/cmas";
 import type { Contact, GasInfo, ImageInfo, LevelInfo } from "@/lib/content/types";
 import { accessNote, depthNote, formatAccess, formatDepth } from "@/lib/format";
@@ -524,7 +523,6 @@ function diffFields(older: DocFields, newer: DocFields, kind: PageDoc["kind"]): 
   };
   const position = (fields: DocFields) => (fields.lat !== null && fields.lon !== null ? `${fields.lat.toFixed(5)}, ${fields.lon.toFixed(5)}` : null);
 
-  compare("ndfLogo", "NDF-logo", logoPositions[older.ndfLogo ?? defaultLogoPosition], logoPositions[newer.ndfLogo ?? defaultLogoPosition]);
   compare("position", "Posisjon", position(older), position(newer));
   compare("image", "Bilde", pictureName(older.image), pictureName(newer.image));
   compare("imageCaption", "Bildetekst", text(older.imageCaption), text(newer.imageCaption));

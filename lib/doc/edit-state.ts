@@ -25,7 +25,6 @@ import { DIVE_FIELDS, HANDLED_FIELDS, LOSS_FIELDS, SHOWN_ELSEWHERE, VESSEL_FIELD
 export type FactRow = { id: string; key: string; label: string };
 
 export type Draft = {
-  ndfLogo?: DocFields["ndfLogo"];
   lat: number | null;
   lon: number | null;
   /** The main picture: the page's, another from the archive, an upload, or none. */
@@ -68,7 +67,6 @@ export function startEditing(doc: PageDoc): { draft: Draft; initial: Map<string,
   });
   return {
     draft: {
-      ndfLogo: f.ndfLogo,
       lat: f.lat,
       lon: f.lon,
       image: f.image,
@@ -100,7 +98,6 @@ export function finishEditing(base: PageDoc, draft: Draft, json: (key: string) =
   const image =
     draft.image && !draft.image.alt && !samePicture(draft.image, base.fields.image) ? { ...draft.image, alt: inlineText(imageCaption ?? []).trim().slice(0, 300) } : draft.image;
   const fields: DocFields = {
-    ...(draft.ndfLogo && { ndfLogo: draft.ndfLogo }),
     lat: draft.lat,
     lon: draft.lon,
     image,

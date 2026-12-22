@@ -23,8 +23,6 @@
  * without https), and saving a typo fix elsewhere must not fail or change
  * them. Only new or changed values are checked.
  */
-import { isLogoPosition } from "@/lib/ndf-logo";
-import { ABOUT_SLUG } from "@/lib/wiki-namespaces";
 import { LEVEL_ORDER, type CmasLevel } from "@/lib/cmas";
 import type { DepthRange, Fact, ImageInfo, Tag, WreckFacts } from "@/lib/content/types";
 import { type Block, type ImageRef, type Inline, type LinkKind, type ListBlock, MAX_TEX_LENGTH } from "@/lib/doc/model";
@@ -37,7 +35,6 @@ import { TAG_LABEL } from "@/lib/labels";
 export class InvalidDoc extends Error {}
 
 export type ValidateContext = {
-  slug?: string;
   /** The version being edited, or a new empty page for a new place. */
   base: PageDoc;
   /** A link target → slug of an existing page, or null. */
@@ -346,13 +343,6 @@ export function validateDoc(input: unknown, ctx: ValidateContext): PageDoc {
   };
 
   const fields = validateFields(doc.fields, base.fields, optInline, inline, mainPicture);
-  if (isObject(doc.fields) && doc.fields.ndfLogo !== undefined) {
-    const position = doc.fields.ndfLogo;
-    if (ctx.slug !== ABOUT_SLUG || !isLogoPosition(position)) return fail("Ugyldig plassering av NDF-logoen.");
-    fields.ndfLogo = position;
-  } else if (base.fields.ndfLogo) {
-    fields.ndfLogo = base.fields.ndfLogo;
-  }
   const moved = fields.lat !== base.fields.lat || fields.lon !== base.fields.lon;
   if (moved && fields.lat !== null && fields.lon !== null && !insideNorway(fields.lat, fields.lon) && !fields.tags.includes("abroad")) {
     fail("Posisjonen er utenfor Norge. Kryss av for «Utlandet» hvis stedet ligger i utlandet.");

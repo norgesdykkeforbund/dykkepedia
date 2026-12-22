@@ -1,6 +1,3 @@
-import { NdfLogo } from "@/components/ndf-logo";
-import { defaultLogoPosition, type LogoPosition } from "@/lib/ndf-logo";
-import { LogoSlot, LogoEditor } from "@/components/edit/ndf-logo-editor";
 import type { RenderArea } from "@/components/edit/edit-area";
 import type { EntryDetail } from "@/lib/content/types";
 import Link from "@/components/hover-prefetch-link";
@@ -89,20 +86,13 @@ function Definition({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-export function AboutView({ page, edit, position = defaultLogoPosition }: { page: EntryDetail; edit?: RenderArea; position?: LogoPosition }) {
-  const logo = (slot: LogoPosition) => {
-    const content = <div className="mt-5"><NdfLogo /></div>;
-    if (edit) return <LogoSlot slot={slot}>{content}</LogoSlot>;
-    return slot === position ? content : null;
-  };
+export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea }) {
   const field: RenderArea = edit ?? ((_, content) => content);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6">
       <article>
         <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{page.title}</h1>
         {accountsEnabled && <ProjectActions slug={page.slug} editing={!!edit} />}
-        {edit && <LogoEditor />}
-        {logo("title")}
         {page.image && field("image", <WholeImage image={page.image} />)}
         {field("text", <WikiContent blocks={page.blocks} className="mt-4 mb-5 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />)}
         {edit && !page.image && edit("image", null, "my-5")}
@@ -116,7 +106,6 @@ export function AboutView({ page, edit, position = defaultLogoPosition }: { page
             </li>
           ))}
         </ul>
-        {logo("history")}
       </article>
 
       <Section id="nivaer" title="Nivåer">
@@ -214,7 +203,6 @@ export function AboutView({ page, edit, position = defaultLogoPosition }: { page
       </Section>
 
       <Section id="kontakt" title="Kontakt oss">
-        {logo("contact")}
         <dl>
           {CONTACTS.map((contact) => (
             <Definition key={contact.label} term={contact.label}>
