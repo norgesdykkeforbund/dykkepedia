@@ -197,7 +197,7 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
         <p>Artikler, endringshistorikk, bilder og kommentarer er offentlige. Tilbakemeldinger og kontaktopplysninger du sender med dem, går til administratorene.</p>
         <p>En informasjonskapsel kjenner igjen nettleseren din når du stemmer eller sletter egne kommentarer. Ber du om kjøretid, sendes en avrundet posisjon til rutetjenesten OSRM.</p>
         {accountsEnabled && (
-          <p>Brukernavnet og bidragene du signerer, vises på profilen din. E-postadressen for gjenoppretting og dokumentasjon for tidligere profiler publiseres ikke.</p>
+          <p>Brukernavnet og bidragene du signerer, vises på profilen din. E-postadressen og dokumentasjon for tidligere profiler publiseres ikke. Når du tar tilbake et brukernavn, sammenligner vi adressen du oppgir med en beskyttet kontrollverdi fra forrige versjon av Dykkepedia. Resend leverer bekreftelseskoden på e-post.</p>
         )}
         <p><a href="#kontakt" className="underline">Kontakt oss</a> for innsyn, retting eller sletting.</p>
       </Section>

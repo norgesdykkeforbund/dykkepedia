@@ -211,14 +211,17 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - A map that cannot start no longer takes its page down; a note takes its place, and "Planlegg" is hidden.
 - Six lake sites were marked Ferskvann (tag and category), so they no longer show tide and sea data: Aardal, Hornindalsvatnet, Høvdingen, Hydro, Kilde2 and Tinn. This corrects their imported version in `content/docs.json`.
 
-## Accounts · 2026-12-17
+## Accounts · 2026-12-22
+
+- The private admin registration form uses «Opprett administratorkonto». The account privacy notice explains email matching and Resend. The archive special page in `scripts/accounts/OverforKonto.php` explains the 15-minute login proof.
 
 - Footer and map (`components/accounts/account-link.tsx`) use «Logg inn» and «Min konto». The save dialog in `components/edit/page-editor.tsx` offers «Lagre anonymt» and shows the current name.
 - `components/accounts/account-panel.tsx` contains the passkey, sign-out, recovery, account ID, claim and admin controls, including the public attribution warning, spare key guidance and claim privacy notice. `lib/accounts/mail.ts` holds the verification and recovery messages. Errors live in `app/api/konto` and `lib/accounts/passkeys.ts`.
 - `components/accounts/public-profile.tsx` uses «Er dette profilen din?», «Nåværende profil», «Tidligere profil», «Siste endringer» and «Ingen endringer ennå.»
 - `components/accounts/claim-review.tsx` contains «Profilsøknader», review prompts and decisions. Admin and review errors live in `lib/moderation.ts` and `app/api/moderering/krav`. The former shared key prompt is retired.
 - Returning contributors without a code can use «Be om invitasjon» and «Send forespørsel» in `components/accounts/account-panel.tsx`. The form explains who sees the reply address and why profile approval is separate. `app/api/konto/route.ts` supplies the private message in «Tilbakemeldinger».
-- The login screen and account settings link to «Knytt til tidligere profil». The application uses «Tidligere brukernavn», «Logg inn for å søke», «Opprett konto», «Nytt brukernavn», the evidence field, the privacy warning and «Send søknad».
+- The login screen offers «Ta tilbake tidligere brukernavn». The archive link opens «Spesial:OverforKonto» in a new tab. «Overføringskode fra arkivet» and «Send engangskode på e-post» distinguish archive sign-in from email verification. The form warns about passwords, code sharing, public names, private recovery addresses and separate review of past contributions.
+- Account settings offer «Knytt til tidligere profil». The application uses «Tidligere brukernavn», «Opprett konto», «Nytt brukernavn», the evidence field, the privacy warning and «Send søknad». Signed edits link to the current «Bidragsyter» page. Archive profiles link there only after approval.
 - The editor toolbar uses «Side eller nettadresse» and «Kilde». The controls replace the previous cursor and formatting instructions.
 
 - While production accounts are disabled, moderation retains the existing «Nøkkel» and «Åpne» controls. Account and claim links are hidden.

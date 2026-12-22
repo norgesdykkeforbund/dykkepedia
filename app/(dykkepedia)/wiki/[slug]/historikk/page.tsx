@@ -84,7 +84,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span className="font-semibold tabular text-ink">{formatWhen(version.at) || "Første versjon"}</span>
-                <Who by={version.by} />
+                <Who version={version} />
                 {version.source === "wiki" ? <OldWikiBadge /> : null}
                 {version.current ? <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Nå</span> : null}
                 <SizeChange delta={version.delta} />
@@ -171,7 +171,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className={cn(mark, "font-semibold no-underline")}>{side}</span>
                     <span className="font-semibold tabular text-ink">{formatWhen(version.at) || "Første versjon"}</span>
-                    <Who by={version.by} />
+                    <Who version={version} />
                     {version.source === "wiki" ? <OldWikiBadge /> : null}
                   </p>
                   <p className="mt-1 break-words text-muted-foreground">{version.comment ?? "Uten kommentar"}</p>

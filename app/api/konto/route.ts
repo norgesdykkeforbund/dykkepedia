@@ -4,6 +4,8 @@ import { changesAllowed } from "@/lib/country";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { currentAccount, cookieOptions, hash, secure, sessionCookie } from "@/lib/accounts/session";
 import { begin, consume, finish, issueToken } from "@/lib/accounts/passkeys";
+import { checkTransfer, enrollmentRole, reservedLegacyName } from "@/lib/accounts/legacy";
+import { availableName, nameKey } from "@/lib/accounts/names";
 import { deliverCode } from "@/lib/accounts/mail";
 import { db } from "@/lib/db";
 import { getPerson } from "@/lib/content/archive";
@@ -61,13 +63,13 @@ export async function POST(request: NextRequest) {
       result.cookies.set(sessionCookie, "", { ...cookieOptions, maxAge: 0 });
       return result;
     }
-    if (action === "login" || action === "register" || action === "add" || action === "recover") {
+    if (action === "login" || action === "register" || action === "add" || action === "recover" || action === "reclaim") {
       const invitation = typeof body?.invitation === "string" ? body.invitation.trim() : "";
       return await begin(action, user, value, new URL(origin).hostname, invitation);
     }
     if (action === "finish" && body?.response) return await finish(request, user, body.response, origin);
 
-    if (action === "request" || action === "email" || action === "request-invite") {
+    if (action === "request" || action === "email" || action === "request-invite" || action === "request-reclaim" || action === "request-admin") {
       const recovery = action === "request";
       if (action === "email" && (!user || user.admin || Date.now() - user.created > 600_000)) return fail(403, "Logg inn på nytt først.");
       const email = value.toLowerCase();
@@ -88,6 +90,24 @@ export async function POST(request: NextRequest) {
         return rememberVisitor(ok(), visitor);
       }
       if (rateLimited("mail", address, 6, 600_000) || rateLimited("recipient", hash(email), 3, 600_000)) return ok();
+      if (action === "request-reclaim" || action === "request-admin") {
+        if (user) return fail(409, "Du har allerede en konto.");
+        const profile = typeof body?.profile === "string" ? body.profile.trim() : "";
+        const evidence = typeof body?.evidence === "string" ? body.evidence.trim() : "";
+        const sendEnrollment = async () => {
+          const proof = action === "request-reclaim"
+            ? await checkTransfer(profile, email, evidence)
+            : { name: availableName(profile) ?? "", email, legacyId: null };
+          if (!proof?.name || !enrollmentRole(proof)) return;
+          if (proof.legacyId === null && reservedLegacyName(proof.name)) return;
+          if ((await client.execute({ sql: "select 1 from accounts where name_key=? or email=?", args: [nameKey(proof.name), email] })).rows.length) return;
+          const code = await issueToken("reclaim", proof, 900);
+          await deliverCode(email, code, "reclaim");
+        };
+        if (secure) after(() => sendEnrollment().catch(() => console.error("Account enrollment delivery failed")));
+        else await sendEnrollment();
+        return ok();
+      }
       async function send() {
         const account = recovery
           ? (await client.execute({ sql: "select id,generation from accounts where email=? and role='member'", args: [email] })).rows[0]

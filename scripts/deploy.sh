@@ -7,5 +7,8 @@ fi
 if [[ ${1:-} == --public-dump && $# == 2 ]]; then
   exec bash "$(dirname "$0")/ops/install-public.sh" "$2"
 fi
-echo "Usage: scripts/deploy.sh --droplet ARCHIVE COMMIT_SHA | --public-dump COMMIT_SHA" >&2
+if [[ ${1:-} == --mediawiki-transfer && $# == 1 ]]; then
+  exec bash "$(dirname "$0")/ops/install-transfer.sh"
+fi
+echo "Usage: scripts/deploy.sh --droplet ARCHIVE COMMIT_SHA | --public-dump COMMIT_SHA | --mediawiki-transfer" >&2
 exit 2

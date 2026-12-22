@@ -76,7 +76,7 @@ export default async function RecentChangesPage({ searchParams }: Props) {
                         <HoverPrefetchLink href={change.href} className="text-xs font-semibold text-link underline underline-offset-2">
                           {change.first ? "Vis" : "Endringer"}
                         </HoverPrefetchLink>
-                        <Who by={change.by} />
+                        <Who version={change} />
                         {change.source === "wiki" ? <OldWikiBadge /> : null}
                       </p>
                       {change.comment ? <p className="mt-0.5 line-clamp-2 break-words text-muted-foreground">{change.comment}</p> : null}

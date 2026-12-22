@@ -3,6 +3,7 @@
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { KeyRound, Mail, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { contributorHref } from "./contributor-href";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
 type State = {
@@ -29,9 +30,9 @@ async function post(action: string, data: object = {}) {
   return result;
 }
 
-export function AccountPanel({ requested, claiming }: { requested: string; claiming: boolean }) {
+export function AccountPanel({ requested, claiming, newAdmin = false }: { requested: string; claiming: boolean; newAdmin?: boolean }) {
   const [state, setState] = useState<State>();
-  const [mode, setMode] = useState<"login" | "register" | "request-invite" | "request" | "recover">("login");
+  const [mode, setMode] = useState<"login" | "register" | "request-invite" | "request" | "recover" | "request-reclaim" | "reclaim" | "request-admin">(newAdmin ? "request-admin" : claiming ? "request-reclaim" : "login");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +54,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
     setError("");
     setBusy(true);
     try {
-      if (["register", "login", "add", "recover"].includes(action)) {
+      if (["register", "login", "add", "recover", "reclaim"].includes(action)) {
         if (!window.PublicKeyCredential) throw new Error("Nettleseren støtter ikke passnøkler her.");
         const { options } = await post(action, { value, invitation });
         const response = await (action === "login" ? startAuthentication({ optionsJSON: options }) : startRegistration({ optionsJSON: options }));
@@ -61,10 +62,10 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
         setMode("login");
         setVerifying(false);
       } else {
-        if (action === "request-invite") {
-          await post(action, { value, profile: oldName });
-          setSent(true);
-          setMode("login");
+        if (action === "request-invite" || action === "request-reclaim" || action === "request-admin") {
+          await post(action, { value, profile: oldName, evidence: action === "request-reclaim" ? evidence : undefined });
+          setSent(action === "request-invite");
+          setMode(action === "request-invite" ? "login" : "reclaim");
           return;
         }
         await post(action, { value, evidence });
@@ -102,8 +103,11 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
   );
   const accountTitle = {
     register: claiming ? "Opprett konto" : "Opprett profil",
-    login: claiming ? "Knytt til tidligere profil" : "Logg inn",
+    login: "Logg inn",
     "request-invite": "Be om invitasjon",
+    "request-admin": "Opprett administratorkonto",
+    "request-reclaim": "Ta tilbake brukernavnet ditt",
+    reclaim: "Bekreft e-postadressen din",
     request: "Få tilgang igjen",
     recover: "Få tilgang igjen",
   };
@@ -111,7 +115,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
     <label>
       Tidligere brukernavn
       <input
-        required={Boolean(user) || mode === "request-invite"}
+        required={Boolean(user) || mode === "request-invite" || mode === "request-reclaim"}
         autoComplete="off"
         className={field}
         value={oldName}
@@ -169,23 +173,53 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
-              void run(mode, String(data.get("value") ?? ""), "", mode === "register" ? String(data.get("invitation") ?? "") : undefined);
+              void run(
+                mode,
+                String(data.get("value") ?? ""),
+                String(data.get("transfer") ?? ""),
+                mode === "register" ? String(data.get("invitation") ?? "") : undefined,
+              );
             }}
           >
-            {claiming && mode === "login" && (
+            {mode === "request-admin" && (
               <>
-                {sent ? (
-                  <p role="status">Forespørselen er sendt. Hvis den godkjennes, får du en invitasjonskode på e-post.</p>
-                ) : (
-                  <>
-                    <p>Logg inn med passnøkkel eller be om en invitasjon til å opprette konto. En administrator må bekrefte at profilen er din.</p>
-                    <button type="button" className={link} onClick={() => choose("request-invite")}>
-                      Be om invitasjon
-                    </button>
-                  </>
-                )}
-                {previousName}
+                <p>For inviterte administratorer uten konto i forrige versjon av Dykkepedia.</p>
+                <label>
+                  Nytt offentlig brukernavn
+                  <input required className={field} value={oldName} onChange={e => setOldName(e.target.value)} minLength={3} maxLength={32} autoComplete="username" />
+                </label>
+                {email}
               </>
+            )}
+            {mode === "request-reclaim" && (
+              <>
+                <p>
+                  <a className={link} href="https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
+                    Logg inn i arkivet og hent overføringskoden
+                  </a>{" "}
+                  (åpnes i en ny fane). Bruk samme brukernavn og e-postadresse som i forrige versjon av Dykkepedia.
+                </p>
+                {previousName}
+                {email}
+                <label>
+                  Overføringskode fra arkivet
+                  <input required className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
+                </label>
+                <p className="text-muted-foreground">Ikke del koden med andre. Du skal bare bruke passordet ditt i arkivet.</p>
+              </>
+            )}
+            {mode === "reclaim" && (
+              <>
+                <p role="status">Hvis opplysningene stemmer, får du en engangskode på e-post. Koden er gyldig i 15 minutter.</p>
+                {code}
+                <p className="text-muted-foreground">
+                  Du oppretter en ny passnøkkel. E-postadressen er privat og kan brukes til gjenoppretting for vanlige medlemmer. Administratorer bør legge til en ekstra passnøkkel.
+                  En administrator må godkjenne koblingen til tidligere bidrag.
+                </p>
+              </>
+            )}
+            {claiming && mode === "login" && sent && (
+              <p role="status">Forespørselen er sendt. Hvis den godkjennes, får du en invitasjonskode på e-post.</p>
             )}
             {mode === "request-invite" && (
               <>
@@ -218,15 +252,28 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
               </>
             )}
             <button className={primary}>
-              {mode === "request" || mode === "request-invite" ? <Mail size={17} /> : <KeyRound size={17} />}
+              {mode === "request" || mode === "request-invite" || mode === "request-reclaim" || mode === "request-admin" ? <Mail size={17} /> : <KeyRound size={17} />}
               {{
-                login: claiming ? "Logg inn for å søke" : "Logg inn med passnøkkel",
+                login: "Logg inn med passnøkkel",
+                "request-reclaim": "Send engangskode på e-post",
+                "request-admin": "Send engangskode på e-post",
+                reclaim: "Opprett passnøkkel",
                 register: "Opprett passnøkkel",
                 "request-invite": "Send forespørsel",
                 request: "Send kode",
                 recover: "Lag ny passnøkkel",
               }[mode]}
             </button>
+            {(mode === "request-reclaim" || mode === "reclaim") && (
+              <button type="button" className={link} onClick={() => choose("request-invite")}>
+                Mangler du tilgang til arkivet eller e-posten? Be om invitasjon
+              </button>
+            )}
+            {mode === "reclaim" && (
+              <button type="button" className={link} onClick={() => choose(newAdmin ? "request-admin" : "request-reclaim")}>
+                Endre opplysninger eller be om ny kode
+              </button>
+            )}
             {mode === "login" ? (
               <div className="flex flex-wrap justify-between gap-3">
                 <button type="button" className={link} onClick={() => choose("register")}>
@@ -238,20 +285,20 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
               </div>
             ) : (
               <button type="button" className={link} onClick={() => choose("login")}>
-                Tilbake til innlogging
+                {mode === "request-reclaim" ? "Jeg har allerede en passnøkkel" : "Tilbake til innlogging"}
               </button>
             )}
           </form>
-          {mode === "login" && !claiming && (
-            <a className={link + " flex items-center justify-center gap-2 py-2"} href="/konto?profil=1">
-              <UserRound size={17} aria-hidden /> Knytt til tidligere profil
+          {mode === "login" && (
+            <a className={link + " flex items-center justify-center gap-2 py-2"} href={requested ? "/konto?bruker=" + encodeURIComponent(requested) : "/konto?profil=1"}>
+              <UserRound size={17} aria-hidden /> Ta tilbake tidligere brukernavn
             </a>
           )}
         </>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-4">
-            <a className={link} href={wikiHref("Bruker:" + user.name.replaceAll(" ", "_"))}>
+            <a className={link} href={contributorHref(user.name)}>
               Se profil
             </a>
             {user.admin && (

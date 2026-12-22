@@ -1,6 +1,6 @@
 # Accounts and historical attribution
 
-Registration is invite-only. Keep reading and anonymous editing open.
+New members need an invitation. Returning contributors can prove ownership directly. Keep reading and anonymous editing open.
 A signed-in editor can publish under a public
 name or choose «Lagre anonymt». Vote and comment ownership still uses the
 visitor cookie. A profile lists its 100 most recent attributed revisions.
@@ -30,13 +30,53 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
    the name. Check that signup preserves it. Apply from the new account. Test approval and revocation with a different admin account.
    Check the links in both directions. Neither evidence nor email is public.
 
-## Returning contributors
+## Returning contributors · December 22
+
+The MediaWiki freeze found no authenticated email flags. A matching address alone
+is insufficient. Sign in at the HTTPS archive, open `Spesial:OverforKonto` and
+paste the 15-minute signed code at `/konto?profil=1` along with the original
+username and address. Only the archive receives the password. A matching user
+gets a separate single-use email code and registers a fresh passkey. New edits
+use `/bidragsyter/[name]`. Linking historical attribution still requires review
+because of the 2023 discontinuity.
+
+The owner authorized three private administrator addresses and the existing
+sysops. A shared administrator address can enroll only its sysop identity.
+The allowlisted address without a historical account uses `/konto?admin=1`
+with a new name, emailed code and passkey. A sysop with no password or email
+needs independent operator verification. No email-only admin recovery.
+Register a spare key immediately.
+
+### Operator setup
+
+Keep the archive read-only. Install the proof page from a reviewed package
+on the archive host via `scripts/deploy.sh --mediawiki-transfer`. Keep the
+signing key under /etc/dykkepedia-transfer on that host only. Serve the
+archive over HTTPS at arkiv.dykkepedia.no. Check anonymous login redirection,
+a real signed-in transfer and the public read-only flag before cutover.
+
+Pipe `scripts/accounts/legacy-export.sql` over private SSH using MariaDB's
+batch, raw and skip-column-names options to the Bun legacy-import script.
+Run `--check` first, then `--out` with a private unused absolute path.
+Pass the resulting file and a new destination to `legacy-config.mjs` with
+the archive's base64url Ed25519 public key, approved addresses and reviewed
+sysop IDs as JSON on stdin. The resulting directory stores keyed mailbox
+digests, never plaintext addresses. Keep it outside the release and public
+dump, readable only by root and the service. Check the eligible and shared
+address counts. Set ACCOUNT_LEGACY_FILE to its absolute path. Retain a
+private recovery plan for the directory separately from public exports.
+Use ACCOUNT_RESEND_KEY with sending access limited to the verified subdomain
+and ACCOUNT_MAIL_FROM for HTTPS delivery. Keep all production credentials
+out of the repository and CI. Test with synthetic data using
+`bun run test tests/reclaim.test.ts tests/legacy-import.test.ts tests/reclaim-panel.test.tsx`.
+
+### Manual fallback
 
 From «Er dette profilen din?» or `/konto?profil=1`, a contributor without
 a code can choose «Be om invitasjon». Test with a known profile and a
 synthetic address. Look under «Tilbakemeldinger» in `/moderering`. This
 private request includes the canonical profile link and a reply address.
-It sends no mail and grants no access. Requests share the feedback rate
+The manual request sends no mail and grants no access. Requests share the feedback rate
 limit and are excluded from public exports. Treat all inbox text as
 unverified, including messages that resemble invitation requests.
 
@@ -138,7 +178,7 @@ Check the allowlist when adding columns to any exported table.
 ## Release checks
 
 Keep staging accounts isolated. Use HTTPS on the canonical dykkepedia.com
-origin and redirect www before enrollment. Configure the private SMTP settings
+origin and redirect www before enrollment. Configure private HTTPS mail or SMTP settings
 in [.env.example](../.env.example). Check delivery, real device recovery,
 cross-device login and a spare admin passkey. Establish production admin
 grants with verified operators before retiring the previous moderation setup.

@@ -1,12 +1,14 @@
 import { HoverPrefetchLink } from "@/components/hover-prefetch-link";
 import { cn } from "@/lib/utils";
-import { type Person, wikiHref } from "@/lib/version";
+import { contributorHref } from "@/components/accounts/contributor-href";
+import { type Version, wikiHref } from "@/lib/version";
 
 /** Who made a version: a link to their profile, or «anonym» (IP addresses are never shown). */
-export function Who({ by, className }: { by: Person | null; className?: string }) {
+export function Who({ version, className }: { version: Pick<Version, "by" | "source" | "key">; className?: string }) {
+  const { by, source, key } = version;
   if (!by) return <span className={cn("text-muted-foreground", className)}>anonym</span>;
   return (
-    <HoverPrefetchLink href={wikiHref(by.slug)} className={cn("text-link hover:underline", className)}>
+    <HoverPrefetchLink href={source === "site" && key !== "import" ? contributorHref(by.name) : wikiHref(by.slug)} className={cn("text-link hover:underline", className)}>
       {by.name}
     </HoverPrefetchLink>
   );

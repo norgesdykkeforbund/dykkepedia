@@ -54,7 +54,7 @@ export function Changelog({ slug, versions }: { slug: string; versions: Version[
                 <HoverPrefetchLink href={versionHref(slug, versions, index)} className="font-semibold tabular text-link underline-offset-2 hover:underline">
                   {formatWhen(version.at) || "Første versjon"}
                 </HoverPrefetchLink>
-                <Who by={version.by} />
+                <Who version={version} />
                 {version.source === "wiki" ? <OldWikiBadge /> : null}
                 {version.current ? <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Nå</span> : null}
               </p>

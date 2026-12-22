@@ -11,11 +11,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { changesAllowed } from "@/lib/country";
 import { db } from "@/lib/db";
 import { fail } from "@/lib/guards";
+import { type Enrollment, enrollmentRole, reservedLegacyName } from "./legacy";
 import { availableName, nameKey } from "./names";
 import { type Account, cookieOptions, flowCookie, hash, lifetime, secret, sessionCookie } from "./session";
 
-type Purpose = "register" | "login" | "add" | "recover";
-type Flow = { inviteDigest?: string; rpID: string; purpose: Purpose; challenge: string; id: string; name: string; generation: number };
+type Purpose = "register" | "login" | "add" | "recover" | "reclaim";
+type Flow = { enrollment?: Enrollment; inviteDigest?: string; rpID: string; purpose: Purpose; challenge: string; id: string; name: string; generation: number };
 const invalid = () => fail(400, "Forespørselen er utløpt eller ugyldig. Prøv igjen.");
 
 export async function issueToken(purpose: string, payload: object, seconds: number) {
@@ -52,14 +53,21 @@ export async function begin(purpose: Purpose, account: Account | null, input: st
     name = "",
     generation = 0;
   let inviteDigest: string | undefined;
-  if (purpose === "register") {
+  let enrollment: Enrollment | undefined;
+  if (purpose === "reclaim") {
+    if (account) return invalid();
+    const proof = await consume<Enrollment>("reclaim", input);
+    if (!proof || !enrollmentRole(proof)) return invalid();
+    enrollment = proof;
+    name = proof.name;
+  } else if (purpose === "register") {
     inviteDigest = hash(invitation);
     if (!invitation || !(await client.execute({
       sql: "select 1 from account_tokens where digest=? and purpose='invite' and expires>?",
       args: [inviteDigest, Date.now()],
     })).rows.length) return fail(403, "Invitasjonskoden er ugyldig eller utløpt.");
     name = availableName(input) ?? "";
-    if (!name || (await client.execute({ sql: "select 1 from accounts where name_key=?", args: [nameKey(name)] })).rows.length) {
+    if (!name || reservedLegacyName(name) || (await client.execute({ sql: "select 1 from accounts where name_key=?", args: [nameKey(name)] })).rows.length) {
       return fail(409, "Velg et annet brukernavn. Tidligere brukernavn er reservert.");
     }
   } else if (purpose === "add") {
@@ -91,7 +99,7 @@ export async function begin(purpose: Purpose, account: Account | null, input: st
                 }))
               : [],
         });
-  const token = await issueToken("flow", { rpID, purpose, inviteDigest, challenge: options.challenge, id, name, generation }, 300);
+  const token = await issueToken("flow", { rpID, purpose, inviteDigest, enrollment, challenge: options.challenge, id, name, generation }, 300);
   const response = NextResponse.json({ options });
   response.cookies.set(flowCookie, token, { ...cookieOptions, maxAge: 300 });
   return response;
@@ -152,7 +160,16 @@ export async function finish(
       });
       if (!changed.rowsAffected) return invalid();
     } else {
-      if (flow.purpose === "register") {
+      if (flow.purpose === "reclaim") {
+        const proof = flow.enrollment;
+        if (account || !proof || flow.name !== proof.name) return invalid();
+        const role = enrollmentRole(proof);
+        if (!role || (proof.legacyId === null && (!availableName(proof.name) || reservedLegacyName(proof.name)))) return invalid();
+        await tx.execute({
+          sql: "insert into accounts(id,name,name_key,email,role,created) values(?,?,?,?,?,?)",
+          args: [owner, flow.name, nameKey(flow.name), proof.email, role, now],
+        });
+      } else if (flow.purpose === "register") {
         // Bind the code to the server-side challenge. Only a committed signup
         // spends it, even when two browsers start with the same invitation.
         if (!flow.inviteDigest) return invalid();

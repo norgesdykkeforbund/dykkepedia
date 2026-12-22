@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { nameKey, profileSlug } from "@/lib/accounts/names";
+import { contributorHref } from "./contributor-href";
+import { nameKey } from "@/lib/accounts/names";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
 export async function ProfileLink({ slug, name }: { slug: string; name: string }) {
@@ -17,7 +18,7 @@ export async function ProfileLink({ slug, name }: { slug: string; name: string }
   return (
     <p className="mt-3 text-sm text-link underline underline-offset-2">
       {owner ? (
-        <a href={wikiHref(profileSlug(String(owner.name)))}>Nåværende profil · {String(owner.name)}</a>
+        <a href={contributorHref(String(owner.name))}>Nåværende profil · {String(owner.name)}</a>
       ) : (
         <a href={`/konto?bruker=${encodeURIComponent(name)}`}>Er dette profilen din?</a>
       )}

@@ -31,7 +31,9 @@ backups and rollback. Retirement of the previous server needs approval.
   the operator key separate. Independent custody and automated offsite checks remain open.
 - [x] Add a reviewed invitation request for returning contributors. Retain passkeys and independent historical attribution checks.
 - [x] Check the standalone account build against historical URLs, including dynamic profiles behind TLS termination.
-- [ ] Confirm MediaWiki SSH access and archive DNS, check host resources and HTTPS, freeze MediaWiki writes, perform the final sync and verify the read-only archive.
+- [x] Verify SSH and freeze MediaWiki via $wgReadOnly on December 22. Latest revision at freeze was 6514. The rollback copy of LocalSettings.php is in /root on the archive host.
+- [x] Prepare [account transfers](accounts.md) and the approved private admin list. The archive has 127 email addresses on file and no confirmed email flags. Require archive login, mailbox verification and a fresh passkey. Keep historical attribution separate.
+- [ ] Verify archive DNS, HTTPS and signed-in transfer, complete the final sync, verify Resend DNS and live delivery, then activate the account build only on the canonical origin.
 - [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
 
 ### Final handoff to NDF
@@ -85,7 +87,7 @@ DNS changes and deployment of accounts need separate approval.
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
 - [x] Surface profile claims on the login screen and in account settings. Remove redundant reader and editor instructions while preserving privacy and data loss warnings.
 - [x] Allow signed-out moderation on localhost in development with a local edits database. Keep production admin-only.
-- [ ] Before enabling production accounts, check real devices and SMTP delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
+- [ ] Before enabling production accounts, check real devices and recovery mail delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 
 ## Earlier batch · 2026-12-05
