@@ -1,3 +1,4 @@
+import { WebMcp } from "@/components/webmcp";
 import { FeedbackButton } from "@/components/feedback-link";
 import { FeedbackPopover } from "@/components/feedback-popover";
 import { Lightbox } from "@/components/lightbox";
@@ -16,6 +17,7 @@ export default function DykkepediaLayout({ children }: { children: React.ReactNo
       <FeedbackButton />
       <FeedbackPopover maxLength={MAX_FEEDBACK_BODY} />
       <PageScroll />
+      <WebMcp />
     </>
   );
 }
