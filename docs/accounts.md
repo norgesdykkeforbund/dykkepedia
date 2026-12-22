@@ -32,8 +32,22 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
 
 ## Returning contributors · December 22
 
-The MediaWiki freeze found no authenticated email flags. A matching address alone
-is insufficient. Sign in at the HTTPS archive, open `Spesial:OverforKonto` and
+The MediaWiki freeze found no authenticated email flags. For an ordinary
+member with a unique mailbox, at least five visible article or file revisions
+on two or more UTC dates since 2024-01-01 qualify the recorded address for
+reclaim without a login at the archive. This excludes the 2023 bulk import,
+profile edits and one-day bursts. The cut-off is the freeze at revision 6514.
+The claimant must still receive an email code and register a passkey. The
+source verification flags are unchanged. The private directory defaults to
+requiring archive login if the activity list is missing.
+
+Run `node scripts/accounts/legacy-activity.mjs directory.json --check` on
+the new host before changing the old DNS. Use a new filename instead of
+`--check` to generate the enriched directory. Preserve the checked snapshot
+at cutover and keep it private. The script matches numerical MediaWiki IDs
+and excludes administrators and shared mailboxes from the shortcut.
+
+For everyone else, sign in at the HTTPS archive, open `Spesial:OverforKonto` and
 paste the 15-minute signed code at `/konto?profil=1` along with the original
 username and address. Only the archive receives the password. A matching user
 gets a separate single-use email code and registers a fresh passkey. New edits

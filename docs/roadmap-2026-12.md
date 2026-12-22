@@ -32,7 +32,7 @@ backups and rollback. Retirement of the previous server needs approval.
 - [x] Add a reviewed invitation request for returning contributors. Retain passkeys and independent historical attribution checks.
 - [x] Check the standalone account build against historical URLs, including dynamic profiles behind TLS termination.
 - [x] Verify SSH and freeze MediaWiki via $wgReadOnly on December 22. Latest revision at freeze was 6514. The rollback copy of LocalSettings.php is in /root on the archive host.
-- [x] Prepare [account transfers](accounts.md) and the approved private admin list. The archive has 127 email addresses on file and no confirmed email flags. Require archive login, mailbox verification and a fresh passkey. Keep historical attribution separate.
+- [x] Prepare [account transfers](accounts.md) and the approved private admin list. The archive has 127 email addresses on file and no confirmed email flags. Require mailbox verification and a fresh passkey. Only active contributors with a unique non-admin address may skip archive login. The five-edit, two-day rule since January 2024 qualifies two imported accounts. Keep historical attribution separate.
 - [ ] Verify archive DNS, HTTPS and signed-in transfer, complete the final sync, verify Resend DNS and live delivery, then activate the account build only on the canonical origin.
 - [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
 

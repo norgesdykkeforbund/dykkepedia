@@ -193,17 +193,19 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
             )}
             {mode === "request-reclaim" && (
               <>
+                <p>Bruk samme brukernavn og e-postadresse som i forrige versjon av Dykkepedia.</p>
+                {previousName}
+                {email}
+                <p>Du kan hoppe over arkivkoden hvis du har gjort minst fem endringer i artikler eller filer på minst to ulike dager siden 1. januar 2024. Administratorer og brukere med delt e-postadresse trenger fortsatt koden.</p>
                 <p>
                   <a className={link} href="https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
                     Logg inn i arkivet og hent overføringskoden
                   </a>{" "}
-                  (åpnes i en ny fane). Bruk samme brukernavn og e-postadresse som i forrige versjon av Dykkepedia.
+                  (åpnes i en ny fane).
                 </p>
-                {previousName}
-                {email}
                 <label>
                   Overføringskode fra arkivet
-                  <input required className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
+                  <input className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
                 </label>
                 <p className="text-muted-foreground">Ikke del koden med andre. Du skal bare bruke passordet ditt i arkivet.</p>
               </>

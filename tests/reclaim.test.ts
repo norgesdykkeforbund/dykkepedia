@@ -26,11 +26,14 @@ const newAdmin = "new@example.invalid";
 const member = "member@example.invalid";
 writeFileSync(process.env.ACCOUNT_LEGACY_FILE, JSON.stringify({
   publicKey: publicKey.export({ format: "jwk" }).x, key: key.toString("hex"),
-  sysops: [2], adminDigests: [digest(admin), digest(newAdmin)],
+  activeIds: [2, 3, 4, 5], sysops: [2], adminDigests: [digest(admin), digest(newAdmin)],
   users: [
     { id: 1, name: "Eldre navn", digest: digest(member) },
     { id: 2, name: "Sysop", digest: digest(admin) },
     { id: 3, name: "Other", digest: digest(admin) },
+    { id: 4, name: "Aktiv", digest: digest("active@example.invalid") },
+    { id: 5, name: "Delt", digest: digest("shared@example.invalid") },
+    { id: 6, name: "Annen", digest: digest("shared@example.invalid") },
   ],
 }));
 
@@ -91,4 +94,16 @@ it("allows only approved admin enrollment and never infers the sysop from shared
   const start = await request({ action: "reclaim", value: vi.mocked(deliverCode).mock.calls[0][1] });
   const end = await request({ action: "finish", response: { id: "admin-device" } }, flowCookie + "=" + start.cookies.get(flowCookie)!.value);
   expect(await session(end.cookies.get(sessionCookie)?.value)).toMatchObject({ admin: true, email: newAdmin });
+});
+
+it("accepts an active contributor's matching mailbox, never shared, inactive or privileged identities", async () => {
+  const { checkTransfer, enrollmentRole } = await import("@/lib/accounts/legacy");
+  const email = "active@example.invalid";
+  const proof = await checkTransfer("aktiv", email, "");
+  expect(proof).toEqual({ name: "Aktiv", email, legacyId: 4, activityBased: true });
+  expect(enrollmentRole(proof!)).toBe("member");
+  for (const [name, mail] of [["Aktiv", member], ["Eldre navn", member], ["Delt", "shared@example.invalid"], ["Sysop", admin]]) {
+    expect(await checkTransfer(name, mail, "")).toBeNull();
+  }
+  expect(await checkTransfer("Aktiv", email, "invalid")).toBeNull();
 });
