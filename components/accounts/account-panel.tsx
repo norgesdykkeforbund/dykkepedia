@@ -31,7 +31,8 @@ async function post(action: string, data: object = {}) {
 
 export function AccountPanel({ requested, claiming }: { requested: string; claiming: boolean }) {
   const [state, setState] = useState<State>();
-  const [mode, setMode] = useState<"login" | "register" | "request" | "recover">("login");
+  const [mode, setMode] = useState<"login" | "register" | "request-invite" | "request" | "recover">("login");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const alert = useRef<HTMLParagraphElement>(null);
@@ -60,6 +61,12 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
         setMode("login");
         setVerifying(false);
       } else {
+        if (action === "request-invite") {
+          await post(action, { value, profile: oldName });
+          setSent(true);
+          setMode("login");
+          return;
+        }
         await post(action, { value, evidence });
         if (action === "request") setMode("recover");
         if (action === "logout") {
@@ -96,6 +103,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
   const accountTitle = {
     register: claiming ? "Opprett konto" : "Opprett profil",
     login: claiming ? "Knytt til tidligere profil" : "Logg inn",
+    "request-invite": "Be om invitasjon",
     request: "Få tilgang igjen",
     recover: "Få tilgang igjen",
   };
@@ -103,7 +111,7 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
     <label>
       Tidligere brukernavn
       <input
-        required={Boolean(user)}
+        required={Boolean(user) || mode === "request-invite"}
         autoComplete="off"
         className={field}
         value={oldName}
@@ -164,7 +172,31 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
               void run(mode, String(data.get("value") ?? ""), "", mode === "register" ? String(data.get("invitation") ?? "") : undefined);
             }}
           >
-            {claiming && mode === "login" && previousName}
+            {claiming && mode === "login" && (
+              <>
+                {sent ? (
+                  <p role="status">Forespørselen er sendt. Hvis den godkjennes, får du en invitasjonskode på e-post.</p>
+                ) : (
+                  <>
+                    <p>Logg inn med passnøkkel eller be om en invitasjon til å opprette konto. En administrator må bekrefte at profilen er din.</p>
+                    <button type="button" className={link} onClick={() => choose("request-invite")}>
+                      Be om invitasjon
+                    </button>
+                  </>
+                )}
+                {previousName}
+              </>
+            )}
+            {mode === "request-invite" && (
+              <>
+                {previousName}
+                {email}
+                <p className="text-muted-foreground">
+                  Bare administratorer ser forespørselen og e-postadressen. Invitasjonen lar deg opprette en konto.
+                  Deretter kan du søke om å knytte profilen til kontoen.
+                </p>
+              </>
+            )}
             {mode === "register" && (
               <>
                 <label>
@@ -186,8 +218,14 @@ export function AccountPanel({ requested, claiming }: { requested: string; claim
               </>
             )}
             <button className={primary}>
-              {mode === "request" ? <Mail size={17} /> : <KeyRound size={17} />}
-              {{ login: claiming ? "Logg inn for å søke" : "Logg inn med passnøkkel", register: "Opprett passnøkkel", request: "Send kode", recover: "Lag ny passnøkkel" }[mode]}
+              {mode === "request" || mode === "request-invite" ? <Mail size={17} /> : <KeyRound size={17} />}
+              {{
+                login: claiming ? "Logg inn for å søke" : "Logg inn med passnøkkel",
+                register: "Opprett passnøkkel",
+                "request-invite": "Send forespørsel",
+                request: "Send kode",
+                recover: "Lag ny passnøkkel",
+              }[mode]}
             </button>
             {mode === "login" ? (
               <div className="flex flex-wrap justify-between gap-3">

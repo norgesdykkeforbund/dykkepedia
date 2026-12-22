@@ -8,7 +8,9 @@ import { deliverCode } from "@/lib/accounts/mail";
 import { db } from "@/lib/db";
 import { getPerson } from "@/lib/content/archive";
 import { resolveInNamespace } from "@/lib/content/namespaces";
-import { clientAddress, fail, rateLimited, readJson, sameOrigin } from "@/lib/guards";
+import { addFeedback } from "@/lib/feedback";
+import { wikiHref } from "@/lib/wiki-namespaces";
+import { clientAddress, ensureVisitor, fail, rateLimited, readJson, rememberVisitor, sameOrigin } from "@/lib/guards";
 
 const json = (data: object) => NextResponse.json(data, { headers: { "cache-control": "private, no-store" } });
 const ok = () => json({ ok: true });
@@ -33,7 +35,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-type Input = { invitation?: unknown; action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
+type Input = { profile?: unknown; invitation?: unknown; action?: string; value?: unknown; response?: Parameters<typeof finish>[2]; evidence?: unknown };
 
 export async function POST(request: NextRequest) {
   if (!accountsEnabled) return new NextResponse(null, { status: 404 });
@@ -65,11 +67,26 @@ export async function POST(request: NextRequest) {
     }
     if (action === "finish" && body?.response) return await finish(request, user, body.response, origin);
 
-    if (action === "request" || action === "email") {
+    if (action === "request" || action === "email" || action === "request-invite") {
       const recovery = action === "request";
-      if (!recovery && (!user || user.admin || Date.now() - user.created > 600_000)) return fail(403, "Logg inn på nytt først.");
+      if (action === "email" && (!user || user.admin || Date.now() - user.created > 600_000)) return fail(403, "Logg inn på nytt først.");
       const email = value.toLowerCase();
       if (email.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return fail(400, "Ugyldig e-postadresse.");
+      if (action === "request-invite") {
+        if (user) return fail(409, "Du har allerede en konto.");
+        const name = typeof body?.profile === "string" ? body.profile.trim() : "";
+        const slug = name.length <= 100 && resolveInNamespace("Bruker:" + name);
+        if (!slug || !getPerson(slug)) return fail(404, "Fant ikke den tidligere profilen.");
+        if (rateLimited("feedback", address, 5, 600_000)) return fail(429, "Vent litt før du prøver igjen.");
+        // The address is only a way to reply. It proves no historical ownership.
+        const visitor = ensureVisitor(request);
+        await addFeedback(visitor.id, {
+          body: "Ønsker invitasjon for å søke om kobling til " + slug.replaceAll("_", " ") + ". Identiteten er ikke bekreftet.",
+          page: wikiHref(slug),
+          email,
+        });
+        return rememberVisitor(ok(), visitor);
+      }
       if (rateLimited("mail", address, 6, 600_000) || rateLimited("recipient", hash(email), 3, 600_000)) return ok();
       async function send() {
         const account = recovery

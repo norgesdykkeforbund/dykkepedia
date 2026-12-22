@@ -67,6 +67,23 @@ it("requires an unexpired invitation to begin signup and preserves the invitatio
   expect((await start(invitation)).status).toBe(403);
 });
 
+it("queues an invitation request privately without granting access or claiming the profile", async () => {
+  const data = { action: "request-invite", value: "former@example.invalid", profile: "henningS" };
+  expect((await accounts.POST(request("", { ...data, profile: "Unknown-person-999" }))).status).toBe(404);
+  expect((await accounts.POST(request("", { ...data, value: "" }))).status).toBe(400);
+  expect((await accounts.POST(request("", data, { "x-vercel-ip-country": "DE" }))).status).toBe(403);
+  expect((await accounts.POST(request(member, data))).status).toBe(409);
+  expect(await (await accounts.POST(request("", data))).json()).toEqual({ ok: true });
+  const inbox = await import("@/app/api/moderering/tilbakemelding/route");
+  expect((await inbox.GET(request())).status).toBe(401);
+  expect((await (await inbox.GET(request(admin))).json()).feedback).toMatchObject([
+    { email: data.value, page: "/wiki/Bruker:HenningS", handled: false },
+  ]);
+  expect((await (await claims.GET(request(admin))).json()).claims).toEqual([]);
+  const { db } = await import("@/lib/db");
+  expect((await (await db()).execute("select 1 from account_tokens where purpose='invite'")).rows).toEqual([]);
+});
+
 it("reserves historical names and requires another admin to link a profile", async () => {
   const apply = { action: "claim", value: "HenningS", evidence: "Synthetic private evidence" };
   expect((await accounts.POST(request("", { action: "register", value: "hEnnings", invitation: await tokens.issueToken("invite", {}, 60) }))).status).toBe(409);

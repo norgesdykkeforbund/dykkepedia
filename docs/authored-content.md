@@ -212,6 +212,7 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - `components/accounts/account-panel.tsx` contains the passkey, sign-out, recovery, account ID, claim and admin controls, including the public attribution warning, spare key guidance and claim privacy notice. `lib/accounts/mail.ts` holds the verification and recovery messages. Errors live in `app/api/konto` and `lib/accounts/passkeys.ts`.
 - `components/accounts/public-profile.tsx` uses «Er dette profilen din?», «Nåværende profil», «Tidligere profil», «Siste endringer» and «Ingen endringer ennå.»
 - `components/accounts/claim-review.tsx` contains «Profilsøknader», review prompts and decisions. Admin and review errors live in `lib/moderation.ts` and `app/api/moderering/krav`. The former shared key prompt is retired.
+- Returning contributors without a code can use «Be om invitasjon» and «Send forespørsel» in `components/accounts/account-panel.tsx`. The form explains who sees the reply address and why profile approval is separate. `app/api/konto/route.ts` supplies the private message in «Tilbakemeldinger».
 - The login screen and account settings link to «Knytt til tidligere profil». The application uses «Tidligere brukernavn», «Logg inn for å søke», «Opprett konto», «Nytt brukernavn», the evidence field, the privacy warning and «Send søknad».
 - The editor toolbar uses «Side eller nettadresse» and «Kilde». The controls replace the previous cursor and formatting instructions.
 

@@ -30,6 +30,25 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
    the name. Check that signup preserves it. Apply from the new account. Test approval and revocation with a different admin account.
    Check the links in both directions. Neither evidence nor email is public.
 
+## Returning contributors
+
+From «Er dette profilen din?» or `/konto?profil=1`, a contributor without
+a code can choose «Be om invitasjon». Test with a known profile and a
+synthetic address. Look under «Tilbakemeldinger» in `/moderering`. This
+private request includes the canonical profile link and a reply address.
+It sends no mail and grants no access. Requests share the feedback rate
+limit and are excluded from public exports. Treat all inbox text as
+unverified, including messages that resemble invitation requests.
+
+An operator can issue a single-use invitation as above and send the code
+privately with a link to the archived profile. Mark the request handled.
+The address is neither an identity check nor an account recovery address.
+The contributor follows «Er dette profilen din?» again, chooses «Jeg har
+en invitasjon», registers a new name and passkey and submits evidence.
+Existing members can sign in and submit evidence without an invitation.
+Follow the independent review below before approving any link. Neither
+old passwords nor private account settings transfer.
+
 ## Local moderation
 
 2026-12-17. The owner wants to open `/moderering` while signed out. On a
