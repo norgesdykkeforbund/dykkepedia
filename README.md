@@ -114,6 +114,8 @@ It contains original wikitext, account details, IP addresses and picture
 metadata. See [MediaWiki sync](docs/old-wiki-sync.md). Production excludes
 `data/` and `scripts/`.
 
+See [Code Mode MCP and WebMCP](docs/webmcp.md) for read-only agent access to the public wiki.
+
 ## Checks
 
 ```sh

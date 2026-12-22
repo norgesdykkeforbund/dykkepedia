@@ -6,7 +6,7 @@ export const searchTool = {
   description: "Finn offentlige sider etter navn på dykkesteder, vrak, klubber, butikker og artikler. Gir opptil åtte treff med lenker. Søker bare i titler.",
 };
 
-// Allowlist the same public fields on both transports, even if the header's API grows.
+// Allowlist public fields for WebMCP, even if the header's API grows.
 export function publicResults(hits: PageHit[], origin: string) {
   return {
     results: hits.map(({ slug, title, kind, place }) => ({

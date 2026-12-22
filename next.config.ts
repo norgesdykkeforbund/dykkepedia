@@ -35,7 +35,10 @@ const nextConfig: NextConfig = {
     "/images/**": ["./content/archive/files.json", "./content/archive/links.json"],
     "/media/**": ["./content/archive/files.json"],
     "/om": ["./content/archive/project.json"],
-    "/mcp": ["./content/*.json", "./content/archive/*.json"],
+    "/mcp": [
+      "./content/*.json", "./content/archive/*.json", "./lib/mcp/guest.mjs",
+      "./node_modules/quickjs-emscripten*/**/*", "./node_modules/@jitl/quickjs-*/**/*",
+    ],
     "/api/**": ["./content/*.json", "./content/archive/*.json"],
     // archive/: page histories and old versions (lib/history.ts), and the old pictures' dates and places for the photo timeline (lib/content/archive-files.ts).
     "/profil/**": ["./content/*.json", "./content/archive/*.json"],

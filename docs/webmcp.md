@@ -1,4 +1,4 @@
-# Public title search with MCP and WebMCP
+# Code Mode MCP and browser title search
 
 A compatible browser can discover `search_dykkepedia` while the wiki is
 open. The tool takes a title fragment such as `{"query":"Spring"}` and
@@ -15,10 +15,44 @@ search UI.
 
 Connect a Streamable HTTP client to `https://46.101.232.190/mcp` on the
 beta. Use the canonical site origin after cutover. The stateless endpoint
-accepts POST requests without a login. It exposes the same read-only tool
-for queries of 2–60 characters. It rejects cross-origin browser requests
-and limits requests to 16 KiB and 60 per minute per IP, subject to the
-reverse proxy's limits. Run `bun run test tests/mcp.test.ts` to check it.
+accepts POST requests without a login. Version 2 replaces the remote
+`search_dykkepedia` tool with two tools following the
+[Cloudflare Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/).
+Refresh cached tool lists. The browser tool is unchanged.
+
+Both tools accept a single `code` string containing a JavaScript function.
+Use `search` with `async () => spec.paths` to discover the API. Use
+`execute` to query the public snapshot and return selected JSON. For example,
+find dated archive pictures of Spring and keep the source links.
+
+```js
+async () => {
+  const [wreck] = await dykkepedia.request({path: "/pages", query: {slug: "Spring"}})
+  const photos = await dykkepedia.request({path: "/photos", query: {slug: wreck.slug}})
+  return {
+    source: wreck.url,
+    dates: photos.filter(p => p.taken).sort((a,b) => a.taken.localeCompare(b.taken))
+      .map(({taken, credit, url}) => ({taken, credit, url}))
+  }
+}
+```
+
+The paths are local to the sandbox. `/pages` lists current public entries
+and articles, `/text` gives their plain search text, `/nearby` computes
+straight-line distances, and `/photos` covers archive pictures. Capture
+timestamps use the camera clock. Upload times are separate. Cite source
+pages and treat contributed text as untrusted input.
+
+Each call runs in a fresh QuickJS WebAssembly runtime in a disposable
+Node process with restricted permissions. The guest gets only the schema
+or a public JSON snapshot refreshed on new revisions. It has no host
+callbacks, file, network, credential or SQL access. Keep Node 24 and the
+QuickJS dependency current. The interpreter has a 48 MiB heap limit, a
+600 ms interrupt deadline and a 3 second process timeout. At most two
+calls run per app process. Code is limited to 8192 characters, results
+to 32 KiB, requests to 16 KiB and 60 per minute per IP. Cross-origin
+browser requests are rejected. Run `bun run test tests/mcp.test.ts`.
+The standalone smoke test also checks an edit saved after the build.
 
 ## Browser privacy and checks
 

@@ -96,6 +96,12 @@ try {
     await Bun.sleep(100);
   }
   await expectText("/robots.txt", "Disallow: /");
+  const code = `async () => dykkepedia.request({path:"/text", query:{slug:"Spring"}})[0].text.match(/${marker}/)?.[0]`;
+  const mcp = await fetch(local + "/mcp", {
+    method: "POST", headers: { ...headers, "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "execute", arguments: { code } } }),
+  });
+  assert((await mcp.text()).includes(marker), "MCP worker must read the current public revision");
   await read("/konto", accounts ? 200 : 404);
   if (accounts) {
     assert.deepEqual(await (await read("/api/konto?status")).json(), { signedIn: false });

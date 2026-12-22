@@ -2,11 +2,10 @@
 import { expect, it, vi } from "vitest";
 import { POST } from "@/app/mcp/route";
 import { DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
-import { searchTitles } from "@/lib/content/search-titles";
-
-vi.mock("@/lib/content/search-titles", () => ({ searchTitles: vi.fn(async () => [
-  { title: "D/S Afrika", slug: "D/S_Afrika", kind: "wreck", place: null, privateField: "omit" },
-]) }));
+vi.mock("@/lib/revisions", () => ({
+  latestRevisionId: async () => 0,
+  savedPagesSince: async () => [],
+}));
 
 function call(method: string, params: object, origin?: string) {
   return POST(new Request("https://example.test/mcp", {
@@ -24,26 +23,43 @@ async function messageOf(response: Response) {
   return response.json();
 }
 
-it("initializes and exposes just public title search over stateless MCP", async () => {
+async function tool(name: string, code: string) {
+  const response = await call("tools/call", { name, arguments: { code } });
+  return (await messageOf(response)).result;
+}
+
+it("exposes two read-only tools and lets an agent inspect the API", async () => {
   const init = await call("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } });
   expect((await messageOf(init)).result.serverInfo.name).toBe("dykkepedia");
-  const list = await call("tools/list", {});
-  expect((await messageOf(list)).result.tools).toMatchObject([{ name: "search_dykkepedia", annotations: { readOnlyHint: true } }]);
-  const response = await call("tools/call", { name: "search_dykkepedia", arguments: { query: " Afrika " } });
-  const { result } = await messageOf(response);
-  expect(searchTitles).toHaveBeenCalledWith("Afrika");
-  expect(result.structuredContent.results).toEqual([{ title: "D/S Afrika", kind: "wreck", place: null, url: DYKKEPEDIA_ORIGIN + "/wiki/D%2FS_Afrika" }]);
-  expect(JSON.parse(result.content[0].text)).toEqual(result.structuredContent);
+  const list = await messageOf(await call("tools/list", {}));
+  expect(list.result.tools).toMatchObject(["search", "execute"].map(name => ({ name, annotations: { readOnlyHint: true } })));
+  const result = await tool("search", "async () => Object.keys(spec.paths)");
+  expect(JSON.parse(result.content[0].text)).toEqual(["/pages", "/text", "/photos", "/nearby"]);
 });
 
-it("refuses untrusted origins and invalid requests without querying the database", async () => {
-  vi.mocked(searchTitles).mockClear();
-  expect((await call("tools/list", {}, "https://other.invalid")).status).toBe(403);
-  for (const query of ["x", " ".repeat(10), "x".repeat(61)]) {
-    const response = await call("tools/call", { name: "search_dykkepedia", arguments: { query } });
-    const message = await messageOf(response);
-    expect(message.result?.isError || message.error).toBeTruthy();
+it("joins live page data, searchable text, distances and dated public pictures", async () => {
+  const result = await tool("execute", `async () => {
+    const [page] = await dykkepedia.request({path:"/pages",query:{kind:"wreck",q:"Spring"}});
+    const query = {slug:page.slug};
+    const [text] = dykkepedia.request({path:"/text",query});
+    const photos = dykkepedia.request({path:"/photos",query});
+    const nearby = dykkepedia.request({path:"/nearby",query:{lat:page.lat,lon:page.lon,radiusKm:1}});
+    return [page.url, !!text.text, photos.length > 0, nearby[0].distanceKm];
+  }`);
+  expect(result.isError).toBeFalsy();
+  expect(JSON.parse(result.content[0].text)).toEqual([DYKKEPEDIA_ORIGIN + "/wiki/Spring", true, true, 0]);
+});
+
+it("isolates calls and bounds guest execution and output", async () => {
+  const result = await tool("search", "() => [typeof process,typeof require,typeof fetch,typeof dykkepedia]");
+  expect(JSON.parse(result.content[0].text)).toEqual(Array(4).fill("undefined"));
+  for (const code of ['() => "x".repeat(33000)', "() => { while (true) {} }", "() => new Promise(() => {})", "() => {"]) {
+    expect((await tool("search", code)).isError).toBe(true);
   }
+  expect((await tool("execute", '() => dykkepedia.request({method:"POST",path:"/pages"})')).isError).toBe(true);
+});
+
+it("rejects cross-origin and oversized requests", async () => {
+  expect((await call("tools/list", {}, "https://other.invalid")).status).toBe(403);
   expect((await call("tools/list", { extra: "x".repeat(17000) })).status).toBe(413);
-  expect(searchTitles).not.toHaveBeenCalled();
 });

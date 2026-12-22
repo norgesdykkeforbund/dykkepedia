@@ -1,6 +1,6 @@
 # Maintainer procedures
 
-The public repository is `studentenesundervannsklubb/dykkepedia`. The owner's
+The public repository is `norgesdykkeforbund/dykkepedia`. The owner's
 fork is `kluvin/dykkepedia`. For local setup and the public picture download,
 see the [README](../README.md#run-it-locally).
 
