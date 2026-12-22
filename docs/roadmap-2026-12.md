@@ -5,14 +5,20 @@
 The owner approved launch on dykkepedia.com, redirects from .no and www,
 a preserved MediaWiki at arkiv.dykkepedia.no and retirement of the Vercel
 site after verification. Keep Next.js standalone and Turso initially.
-Prefer the existing droplet if OS, capacity and process isolation permit.
-A second paid server needs cost approval.
+The owner approved a separate $24/month Frankfurt droplet (Debian 13,
+2 vCPUs, 4 GB). Both wiki hosts together cost $48/month during overlap.
+Target a single paid host after verifying an isolated read-only archive,
+backups and rollback. Retirement of the previous server needs approval.
+
+- [x] Backfill and verify 786 capture dates across 2,097 originals on Turso and local SQLite.
+- [x] Rehearse release 454b4a2 on the new server behind loopback TLS with read-only media and disposable edits. Check redirects, Spring, historical revisions, profile claims, passkey domain, image resizing and forged country headers. Peak app memory was 179.4 MiB during this light smoke test.
+- [ ] Before public activation, supply production settings and a trusted certificate, extract a fresh release, enable the services and allow web traffic. The rehearsal database, test certificate and environment were removed. The firewall permits SSH only. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
 
 - [x] Verify the private Turso snapshot by restoring it in isolation. Keep
   the operator key separate. Independent custody and automated offsite checks remain open.
 - [x] Add a reviewed invitation request for returning contributors. Retain passkeys and independent historical attribution checks.
 - [x] Check the standalone account build against historical URLs, including dynamic profiles behind TLS termination.
-- [ ] Confirm SSH access and archive DNS, check host resources and HTTPS, freeze MediaWiki writes, perform the final sync and verify the read-only archive.
+- [ ] Confirm MediaWiki SSH access and archive DNS, check host resources and HTTPS, freeze MediaWiki writes, perform the final sync and verify the read-only archive.
 - [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
 
 ## Current review · 2026-12-17
