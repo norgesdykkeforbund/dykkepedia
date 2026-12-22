@@ -73,8 +73,14 @@ at that directory.
 Use a private, root-readable `/etc/dykkepedia.env` outside the release.
 Set `DYKKEPEDIA_ORIGIN` to the intended HTTPS origin without a trailing slash,
 `MODERATION_TOKEN` to a random secret, and `MET_USER_AGENT` to the service
-contact. Set `PORT=3100`. Keep indexing off. This package has accounts
-disabled at build time. Choose one storage setup.
+contact. Set `PORT=3100`. Keep indexing off. Manual packages default to accounts off. For the canonical site select
+**accounts** on the workflow dispatch or use `bash scripts/ci/standalone.sh --accounts`.
+Push and pull request checks exercise that variant against synthetic data.
+It requires `ACCOUNT_ORIGIN` matching `DYKKEPEDIA_ORIGIN`, a secure
+`ACCOUNT_SMTP_URL` and `ACCOUNT_MAIL_FROM` in place of the moderation token.
+The account flag is fixed in the package. Check [admin access and recovery](accounts.md)
+before exposing it. Historical and current profiles use dynamic rendering
+through an internal rewrite so approvals and revocations are immediately visible. Choose one storage setup.
 
 - **Turso** — set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. The same database
   serves media and edits unless separate `EDITS_DATABASE_URL` and

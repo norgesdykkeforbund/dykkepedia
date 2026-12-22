@@ -6,6 +6,11 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      accounts:
+        description: Build with passkey accounts and profile claims
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,7 +50,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends age
           bun scripts/ci/backup.ts
       - name: Build and test the standalone server
-        run: bash scripts/ci/standalone.sh
+        run: |
+          if [[ "${{ github.event_name }}" != workflow_dispatch || "${{ inputs.accounts }}" == true ]]; then
+            bash scripts/ci/standalone.sh --accounts
+          else
+            bash scripts/ci/standalone.sh
+          fi
 
       # Next generates private signing keys even in a build with no secrets.
       # Only retain a package on manual request, encrypted to the operators.

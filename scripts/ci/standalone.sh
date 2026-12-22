@@ -15,10 +15,16 @@ if [[ -n "$(find data -mindepth 1 ! -name .gitkeep -print -quit)" ]]; then
 fi
 unset TURSO_DATABASE_URL TURSO_AUTH_TOKEN EDITS_DATABASE_URL EDITS_AUTH_TOKEN MODERATION_TOKEN
 unset ACCOUNT_SMTP_URL ACCOUNT_MAIL_FROM ACCOUNT_ORIGIN DYKKEPEDIA_ORIGIN DYKKEPEDIA_INDEXING NEXT_DIST_DIR
-export NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_ACCOUNTS_ENABLED=false
+case "${1:-}" in
+  "") export NEXT_PUBLIC_ACCOUNTS_ENABLED=false ;;
+  --accounts) export NEXT_PUBLIC_ACCOUNTS_ENABLED=true ;;
+  *) echo "Usage: $0 [--accounts]" >&2; exit 2 ;;
+esac
+export NEXT_TELEMETRY_DISABLED=1
 DYKKEPEDIA_STANDALONE=true bun run build
 
 app=.next/standalone
+echo "$NEXT_PUBLIC_ACCOUNTS_ENABLED" > "$app/accounts-enabled"
 cp -R public "$app/"
 cp -R .next/static "$app/.next/"
 cp scripts/ci/serve.mjs LICENSE NOTICE.md "$app/"

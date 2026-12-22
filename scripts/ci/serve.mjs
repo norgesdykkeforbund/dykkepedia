@@ -1,6 +1,6 @@
 // Installed beside Next's server.js in the standalone archive. Only the
 // reverse proxy on this machine should be able to reach the application.
-import { realpathSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = realpathSync(fileURLToPath(new URL(".", import.meta.url)));
@@ -8,7 +8,17 @@ const env = process.env;
 if (!env.DYKKEPEDIA_ORIGIN?.startsWith("https://") || new URL(env.DYKKEPEDIA_ORIGIN).origin !== env.DYKKEPEDIA_ORIGIN) {
   throw Error("Set DYKKEPEDIA_ORIGIN to the HTTPS origin without a trailing slash.");
 }
-if (!env.MODERATION_TOKEN || env.MODERATION_TOKEN.length < 16) throw Error("Configure MODERATION_TOKEN before serving.");
+const accounts = readFileSync(root + "/accounts-enabled", "utf8").trim();
+if (!["true", "false"].includes(accounts)) throw Error("Invalid account build setting.");
+env.NEXT_PUBLIC_ACCOUNTS_ENABLED = accounts;
+if (accounts === "true") {
+  if (env.ACCOUNT_ORIGIN !== env.DYKKEPEDIA_ORIGIN) throw Error("ACCOUNT_ORIGIN must match DYKKEPEDIA_ORIGIN.");
+  if (!env.ACCOUNT_MAIL_FROM || !env.ACCOUNT_SMTP_URL?.startsWith("smtps://") || !URL.canParse(env.ACCOUNT_SMTP_URL)) {
+    throw Error("Configure recovery mail before enabling accounts.");
+  }
+} else if (!env.MODERATION_TOKEN || env.MODERATION_TOKEN.length < 16) {
+  throw Error("Configure MODERATION_TOKEN before serving.");
+}
 
 function database(url, token, name) {
   if (url?.startsWith("libsql://") && token) return null;

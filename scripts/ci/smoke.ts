@@ -52,12 +52,16 @@ socket.close();
 await once(socket, "close");
 const local = "http://127.0.0.1:" + address.port;
 const origin = "https://dykkepedia.example";
+const accounts = process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === "true";
 const server = spawn("node", ["serve.mjs"], {
   cwd: join(tmp, "site"),
   env: {
     PATH: process.env.PATH, NODE_ENV: "production", PORT: String(address.port), DYKKEPEDIA_ORIGIN: origin,
     EDITS_DATABASE_URL: edits, TURSO_DATABASE_URL: "file:" + media,
-    MODERATION_TOKEN: crypto.randomUUID(), NEXT_TELEMETRY_DISABLED: "1",
+    NEXT_TELEMETRY_DISABLED: "1",
+    ...(accounts
+      ? { ACCOUNT_ORIGIN: origin, ACCOUNT_MAIL_FROM: "test@example.invalid", ACCOUNT_SMTP_URL: "smtps://mail.example.invalid" }
+      : { MODERATION_TOKEN: crypto.randomUUID() }),
   },
   stdio: "inherit",
 });
@@ -92,8 +96,22 @@ try {
     await Bun.sleep(100);
   }
   await expectText("/robots.txt", "Disallow: /");
-  await read("/konto", 404);
-  await read("/api/konto", 404);
+  await read("/konto", accounts ? 200 : 404);
+  if (accounts) {
+    assert.deepEqual(await (await read("/api/konto?status")).json(), { signedIn: false });
+    const login = (source: string) => fetch(local + "/api/konto", {
+      method: "POST", headers: { ...headers, origin: source, "content-type": "application/json" },
+      body: JSON.stringify({ action: "login" }),
+    });
+    assert.equal((await login("https://other.example")).status, 403);
+    const challenge = await login(origin);
+    assert.equal(challenge.status, 200);
+    assert.equal((await challenge.json()).options.rpId, new URL(origin).hostname);
+    await expectText("/wiki/Bruker:HenningS", "Er dette profilen din?");
+    await expectText("/wiki/Bruker%3AHenningS", "Er dette profilen din?");
+  } else {
+    await read("/api/konto", 404);
+  }
   await read("/api/moderering", 401);
   await read("/vendor/maplibre-gl-worker.mjs");
   await expectText("/wiki/Spring", marker);

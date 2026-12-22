@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
     "/om": ["./content/archive/project.json"],
     "/api/**": ["./content/*.json", "./content/archive/*.json"],
     // archive/: page histories and old versions (lib/history.ts), and the old pictures' dates and places for the photo timeline (lib/content/archive-files.ts).
+    "/profil/**": ["./content/*.json", "./content/archive/*.json"],
     "/wiki/**": ["./content/*.json", "./content/archive/*.json"],
     "/sitemap.xml": ["./content/*.json", "./content/archive/project.json"],
     "/siste-endringer": ["./content/*.json", "./content/archive/history.json"],
@@ -57,6 +58,10 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         ...clubSiteRewrites(),
         ...queryLinks,
+        // Profile ownership and signed edits must bypass the article cache.
+        ...(process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === "true"
+          ? [{ source: "/wiki/:slug((?:%3A|:)?(?:bruker|user)(?:%20)*(?:%3A|:).+)", destination: "/profil/:slug" }]
+          : []),
         { source: "/wiki/:slug((?:fil|bilde|image|file)(?:%3A|:).+)", destination: "/bilder/fil/:slug" },
         { source: "/wiki/:slug((?:spesial|special)(?:%3A|:).+)", destination: "/lenke/:slug" },
         { source: "/wiki", destination: "/lenke" },
