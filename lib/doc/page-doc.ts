@@ -3,6 +3,7 @@
  * section preserves author-defined headings and order on articles and
  * imported places. New places start with a fixed outline.
  */
+import type { LogoPosition } from "@/lib/ndf-logo";
 import type {
   Access,
   ArticleSummary,
@@ -24,6 +25,8 @@ import { type Block, type Inline, inlineText, slugifyHeading } from "@/lib/doc/m
 export const DOC_VERSION = 1;
 
 export type DocFields = {
+  /** Only present on /om when an administrator moves the federation logo. */
+  ndfLogo?: LogoPosition;
   lat: number | null;
   lon: number | null;
   image: ImageInfo | null;

@@ -18,7 +18,7 @@ export default async function AboutPage() {
   return (
     <>
       <main id="innhold" className="flex-1">
-        <AboutView page={page} />
+        <AboutView page={page} position={live.doc.fields.ndfLogo} />
       </main>
       <Footer />
     </>
