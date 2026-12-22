@@ -19,7 +19,7 @@ storage. Keep making and verifying private [backups](backups.md) before
 changes. Turso stopped receiving writes at the preview cutover. Use an isolated database for every
 rehearsal. Other frontends can use the structured
 [page documents](../content/docs.json), [document model](../lib/doc/page-doc.ts)
-and [public releases](https://github.com/studentenesundervannsklubb/dykkepedia/releases).
+and [public releases](https://github.com/norgesdykkeforbund/dykkepedia/releases).
 Preserve the page histories, picture credits and [licences](../NOTICE.md).
 
 ## Build and check

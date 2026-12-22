@@ -1,6 +1,6 @@
 # Licensing notice
 
-Dykkepedia, <https://github.com/studentenesundervannsklubb/dykkepedia>
+Dykkepedia, <https://github.com/norgesdykkeforbund/dykkepedia>
 
 This repository holds three kinds of material, under different terms: the
 code, the wiki's content, and the Dykkepedia name and logo. It also relies on

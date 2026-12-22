@@ -4,5 +4,8 @@ set -euo pipefail
 if [[ ${1:-} == --droplet && $# == 3 ]]; then
   exec bash "$(dirname "$0")/ci/activate.sh" "$2" "$3"
 fi
-echo "Usage: scripts/deploy.sh --droplet ARCHIVE COMMIT_SHA" >&2
+if [[ ${1:-} == --public-dump && $# == 2 ]]; then
+  exec bash "$(dirname "$0")/ops/install-public.sh" "$2"
+fi
+echo "Usage: scripts/deploy.sh --droplet ARCHIVE COMMIT_SHA | --public-dump COMMIT_SHA" >&2
 exit 2

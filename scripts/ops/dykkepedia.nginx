@@ -28,6 +28,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/dykkepedia.com/privkey.pem;
     access_log /var/log/nginx/dykkepedia.log wiki;
     add_header Link '<https://db-ip.com/>; rel="author"; title="IP Geolocation by DB-IP"' always;
+    include /etc/nginx/snippets/dykkepedia-public.conf;
     location / {
         client_max_body_size 5m;
         limit_req zone=writes burst=15 nodelay;

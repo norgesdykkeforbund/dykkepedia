@@ -40,10 +40,9 @@ After cutover and archive verification, the owner wants an organisation
 for Norges Dykkeforbund (NDF) and organisation-controlled administration.
 Keep current access until the receiving operators have verified theirs.
 
-- [ ] Confirm the federation's owner account, contact and second administrator.
-  Create or join the GitHub organisation `norgesdykkeforbund` under that
-  ownership. Agree on repository transfers separately, keeping the restricted
-  archive private. Check release links, Actions, permissions and rollback.
+- [x] Transfer the public repository to [Norges Dykkeforbund](https://github.com/norgesdykkeforbund/dykkepedia) on December 22. Keep the private archive at the student club. Preserve benaaro's read access per owner.
+- [x] Set up [monthly public SQLite releases](maintenance.md#monthly-publication) independently of private backups. Check the authenticated staging URL during domain cutover.
+- [ ] Confirm the federation's operational contact and second administrator.
 - [ ] Enrol the new host in the NDF tailnet. First verify independent console
   access, then test SSH with the pinned key from the receiving network before
   retiring the current route. Keep public SSH closed.

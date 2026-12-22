@@ -27,7 +27,7 @@ const CONTACTS: Array<{ label: string; value: string; tel?: string }> = [
 ];
 
 /** The public repository: the code (AGPL-3.0, section 13 asks for this offer) and the data dump on its releases. */
-const SOURCE_REPOSITORY = "https://github.com/studentenesundervannsklubb/dykkepedia";
+const SOURCE_REPOSITORY = "https://github.com/norgesdykkeforbund/dykkepedia";
 
 const CC_BY = (
   <a href="https://creativecommons.org/licenses/by/4.0/deed.no" className="underline">

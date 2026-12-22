@@ -1,0 +1,17 @@
+[Unit]
+Description=Prepare a sanitized Dykkepedia public release
+[Service]
+Type=oneshot
+User=dykkepedia
+Group=www-data
+SupplementaryGroups=dykkepedia
+ExecStart=/usr/local/lib/dykkepedia-public/public-dump.sh
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dykkepedia-public
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+NoNewPrivileges=true
+Nice=15
+MemoryMax=1500M
+TimeoutStartSec=30min

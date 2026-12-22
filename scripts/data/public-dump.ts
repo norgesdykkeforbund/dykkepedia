@@ -39,8 +39,8 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createClient, type InValue } from "@libsql/client";
-import { editsConfig, localEdits } from "@/lib/db";
+import { createClient, type InValue } from "@libsql/client/http";
+import { editsConfig, localEdits } from "@/lib/edits-config";
 import { SITE_LICENCE } from "@/lib/licence";
 import { stripMetadata } from "@/lib/upload/strip-metadata";
 
@@ -67,25 +67,16 @@ const reviewedColumns: Record<(typeof VISITOR_TABLES)[number], string[]> = {
 };
 const REMOVED = "";
 
+let local: Database | undefined;
 if (localEdits) {
   const { url } = editsConfig;
   const file = url.startsWith("file:/") ? fileURLToPath(url) : decodeURIComponent(url.slice("file:".length));
   if (!fs.existsSync(file)) throw new Error("Missing edits database. Check EDITS_DATABASE_URL.");
+  local = new Database(file, { readonly: true });
+  local.exec("pragma trusted_schema=off; pragma busy_timeout=5000");
 }
-const visitors = createClient(editsConfig);
+const visitors = local ? undefined : createClient(editsConfig);
 const archive = new Database(archivePath, { readonly: true });
-
-const present = new Set((await rowsOf("select name from sqlite_master where type = 'table'")).map((row) => String(row.name)));
-if (!present.has("revisions")) throw new Error("Missing revisions table. Check the source database.");
-const selectedColumns = new Map<string, string>();
-for (const table of VISITOR_TABLES) {
-  if (!present.has(table)) continue;
-  const columns = await rowsOf(`pragma table_xinfo(${table})`);
-  if (!columns.length || columns.some(row => !reviewedColumns[table].includes(String(row.name)))) {
-    throw new Error("Review the export columns for " + table + " before publishing.");
-  }
-  selectedColumns.set(table, columns.map(row => row.name).join(","));
-}
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.closeSync(fs.openSync(outPath, "wx", 0o600));
@@ -94,12 +85,13 @@ out.exec("pragma journal_mode = off; pragma synchronous = off");
 
 /** The CREATE statements of `table` and its indexes, as the source has them. */
 async function schemaOf(table: string): Promise<string[]> {
-  const result = await visitors.execute({ sql: "select sql from sqlite_master where tbl_name = ? and type in ('table','index') and sql is not null order by type desc", args: [table] });
-  return result.rows.map((row) => String(row.sql));
+  const rows = await rowsOf(`select sql from sqlite_master where tbl_name = '${table}' and type in ('table','index') and sql is not null order by type desc`);
+  return rows.map(row => String(row.sql));
 }
 
 async function rowsOf(sql: string) {
-  return (await visitors.execute(sql)).rows.map((row) => ({ ...row }) as Record<string, InValue>);
+  if (local) return local.query(sql).all() as Record<string, InValue>[];
+  return (await visitors!.execute(sql)).rows.map((row) => ({ ...row }) as Record<string, InValue>);
 }
 
 function insert(table: string, rows: Record<string, InValue>[]) {
@@ -154,6 +146,19 @@ for (const picture of pictures) {
 out.exec("commit");
 
 // What visitors wrote ----------------------------------------------------------------------
+// Check columns and read visitor rows within one short local snapshot.
+if (local) local.exec("begin");
+const present = new Set((await rowsOf("select name from sqlite_master where type = 'table'")).map((row) => String(row.name)));
+if (!present.has("revisions")) throw new Error("Missing revisions table. Check the source database.");
+const selectedColumns = new Map<string, string>();
+for (const table of VISITOR_TABLES) {
+  if (!present.has(table)) continue;
+  const columns = await rowsOf(`pragma table_xinfo(${table})`);
+  if (!columns.length || columns.some(row => !reviewedColumns[table].includes(String(row.name)))) {
+    throw new Error("Review the export columns for " + table + " before publishing.");
+  }
+  selectedColumns.set(table, columns.map(row => row.name).join(","));
+}
 for (const table of VISITOR_TABLES) {
   if (!present.has(table)) continue;
   for (const sql of await schemaOf(table)) out.exec(sql);
@@ -186,8 +191,10 @@ await copy("checkins", `where comment_id in (${shownComments}) order by comment_
 await copy("checkin_photos", `where hidden = 0 and comment_id in (${shownComments}) order by id`, publicPhoto);
 await copy("page_pictures", "where hidden = 0 and revision_id in (select id from revisions) order by id", publicPhoto);
 
+local?.exec("commit");
+
 // About ---------------------------------------------------------------------------------------
-const commit = (() => {
+const commit = process.env.DUMP_EXPORTER_SHA ?? (() => {
   try {
     return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
   } catch {
@@ -212,9 +219,11 @@ const addAbout = out.prepare("insert into about (key, value) values (?, ?)");
 for (const [key, value] of about) addAbout.run(key, value);
 
 out.exec("vacuum");
+if (out.query("pragma integrity_check").values().flat().join() !== "ok") throw new Error("Public database integrity check failed");
 out.close();
 archive.close();
-visitors.close();
+local?.close();
+visitors?.close();
 
 console.log(`${outPath}: ${kept} pictures (${leftOut.length} left out${leftOut.length ? `: ${leftOut.join(", ")}` : ""}), ${(before / 1e6).toFixed(1)} → ${(after / 1e6).toFixed(1)} MB`);
 console.log(`rows: ${JSON.stringify(counts)}`);

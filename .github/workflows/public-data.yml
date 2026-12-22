@@ -1,0 +1,62 @@
+name: Publish public SQLite
+on:
+  schedule:
+    - cron: '37 4 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: public-data-release
+jobs:
+  publish:
+    if: github.repository == 'norgesdykkeforbund/dykkepedia' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch and check the sanitized export
+        env:
+          PASSWORD: ${{ secrets.PUBLIC_DUMP_READER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${PASSWORD:?Missing public export reader}"
+          fetch() {
+            curl --fail --silent --show-error --retry 3 --max-time 1200 --user "release:$PASSWORD" \
+              "https://46.101.232.190/release/$1" -o "$2"
+          }
+          fetch manifest manifest
+          read -r day digest site exporter < manifest
+          [[ $day =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && $day == "$(date -u +%Y-%m)"-* ]]
+          [[ $digest =~ ^[a-f0-9]{64}$ && $site =~ ^[a-f0-9]{40}$ && $exporter =~ ^[a-f0-9]{40}$ ]]
+          file=dykkepedia-data-$day.sqlite.zst
+          fetch data.zst "$file"
+          printf '%s  %s\n' "$digest" "$file" > "$file.sha256"
+          sha256sum -c "$file.sha256"
+          zstd -t "$file"
+          echo "DAY=$day" >> "$GITHUB_ENV"
+          echo "SITE=$site" >> "$GITHUB_ENV"
+          echo "EXPORTER=$exporter" >> "$GITHUB_ENV"
+      - name: Publish both assets under the deployed revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=dykkepedia-data-$DAY.sqlite.zst
+          tag=data-$DAY
+          gh api "repos/$GH_REPO/commits/$SITE" --jq .sha | grep -Fx "$SITE"
+          cat >notes <<END
+          Public SQLite snapshot of Dykkepedia on $DAY. See [the matching source](https://github.com/$GH_REPO/tree/$SITE) for imported page text and [the exporter](https://github.com/$GH_REPO/blob/$EXPORTER/scripts/data/public-dump.ts) for the schema.
+
+          Includes public pictures, published capture dates, revisions, anonymized votes, visible comments and saved uploads. Excludes account data, visitor IDs, feedback, hidden and pending material, original camera metadata and raw import tables.
+
+          Text and images are CC BY-NC-SA 3.0 unless otherwise stated. Credit Dykkepedia og bidragsyterne. See NOTICE.md for exceptions.
+
+          ~~~sh
+          gh release download $tag -R $GH_REPO
+          shasum -a 256 -c $file.sha256 && zstd -d $file -o data/dykkepedia.sqlite
+          ~~~
+          END
+          gh release create "$tag" --target "$SITE" --title "Data dump $DAY" --notes-file notes \
+            "$file" "$file.sha256" --latest

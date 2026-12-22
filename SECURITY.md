@@ -4,7 +4,7 @@
 
 Report security problems privately, through GitHub's private vulnerability
 reporting: on
-[studentenesundervannsklubb/dykkepedia](https://github.com/studentenesundervannsklubb/dykkepedia),
+[norgesdykkeforbund/dykkepedia](https://github.com/norgesdykkeforbund/dykkepedia),
 open the **Security** tab and choose **Report a vulnerability**. Please don't
 open a public issue or pull request about it.
 

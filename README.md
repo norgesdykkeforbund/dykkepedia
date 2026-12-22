@@ -73,8 +73,11 @@ Picture bytes are not in the repository (see "Data"). To have them, download
 the public data dump and put it where the site looks for pictures:
 
 ```sh
-gh release download data-2026-12-05 -R studentenesundervannsklubb/dykkepedia
-zstd -d dykkepedia-data-2026-12-05.sqlite.zst -o data/dykkepedia.sqlite
+repo=norgesdykkeforbund/dykkepedia
+tag=$(gh release view -R "$repo" --json tagName --jq .tagName)
+gh release download "$tag" -R "$repo" -p 'dykkepedia-data-*.sqlite.zst*'
+shasum -a 256 -c "dykkepedia-$tag.sqlite.zst.sha256" &&
+  zstd -d "dykkepedia-$tag.sqlite.zst" -o data/dykkepedia.sqlite
 ```
 
 Without it the pages, map, search, history and editor work, but pictures don't
@@ -98,7 +101,7 @@ load: the `/media/...` route has no `media_files` table to read from.
   `data/dykkepedia.sqlite`).
 - `lib/db.ts` creates the tables for what visitors write on first use.
 
-The public data dump (releases `data-<date>`, about 1.6 GB as one SQLite
+The monthly [public data dump](https://github.com/norgesdykkeforbund/dykkepedia/releases/latest) (releases `data-<date>`, about 1.6 GB as one SQLite
 file) holds what the site keeps in its database and shows to anyone: every
 picture of the earlier version, with its camera metadata removed, and the
 versions, votes, comments, check-ins and pictures saved on the site, without

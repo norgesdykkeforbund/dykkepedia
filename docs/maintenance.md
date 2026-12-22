@@ -78,10 +78,40 @@ the public `data-<date>` release. Exclude visitor IDs, feedback, hidden or
 unsaved items, camera metadata and raw import tables. See findings 1 and 11
 in the [publication review](publication-review.md).
 
-On a server with separate files, pass `--archive /var/lib/dykkepedia/media.sqlite`
-and set `EDITS_DATABASE_URL=file:/var/lib/dykkepedia/edits.sqlite`. The latter
+On a server with separate files, pass `--archive /var/lib/dykkepedia/media/media.sqlite`
+and set `EDITS_DATABASE_URL=file:/var/lib/dykkepedia/edits/edits.sqlite`. The latter
 takes precedence over `TURSO_DATABASE_URL`. Check the revision count and date
 against the active service. Choose an unused `--out` path for a second run.
+
+### Monthly publication
+
+The droplet prepares a sanitized export on day 1 at 01:10 UTC. The
+[release workflow](../.github/workflows/public-data.yml) fetches it on
+day 2 at 04:37 UTC and can also run manually on develop. The release tag
+points at the deployed site revision. The manifest also records the
+exporter revision. The workflow checks the month, SHA-256 and compression
+before creating a release. Keep the Actions schedule active and check for
+a new release each month. GitHub may disable schedules in idle public repos.
+
+To update the exporter, build from a reviewed clean commit with
+`bun build scripts/data/public-dump.ts --target=bun --outfile=public-dump.js`
+in a temporary package alongside `scripts/deploy.sh` and `scripts/ops/`.
+Transfer the package privately and run `scripts/deploy.sh --public-dump COMMIT_SHA`
+as root from its directory. Refresh it when the picture index or schema changes.
+The service needs Bun, sqlite3 and zstd. The app cannot write to the staging
+directory under its systemd filesystem policy. Only compressed, checked data
+and a manifest are served by the [two Nginx locations](../scripts/ops/public-dump.nginx).
+Use a separate random password for the release reader, with a hash for
+user `release` in `/etc/nginx/dykkepedia-public.htpasswd` (root:www-data 0640)
+and the password in the Actions secret `PUBLIC_DUMP_READER`. No GitHub token
+is stored on the droplet. Keep the IP certificate valid or update the workflow
+origin and Nginx configuration together at DNS cutover.
+
+To retry, inspect `journalctl -u dykkepedia-public`, fix any failed checks,
+run `systemctl start dykkepedia-public` and inspect the counts before dispatch.
+Never replace a published tag. Check for an incomplete draft before retrying
+an interrupted upload. Split large files before the 2 GiB per-asset limit.
+Public data releases cannot restore accounts or private feedback.
 
 Keep `data/.gitkeep` so libSQL can create `data/edits.sqlite` on a fresh clone.
 

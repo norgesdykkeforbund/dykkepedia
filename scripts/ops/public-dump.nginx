@@ -1,0 +1,13 @@
+# The exporter has no GitHub credentials. Only two fixed files are readable.
+location = /release/manifest {
+    auth_basic "Release";
+    auth_basic_user_file /etc/nginx/dykkepedia-public.htpasswd;
+    disable_symlinks on;
+    alias /var/lib/dykkepedia-public/manifest;
+}
+location = /release/data.zst {
+    auth_basic "Release";
+    auth_basic_user_file /etc/nginx/dykkepedia-public.htpasswd;
+    disable_symlinks on;
+    alias /var/lib/dykkepedia-public/data.zst;
+}
