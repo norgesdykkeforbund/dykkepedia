@@ -25,6 +25,22 @@ backups and rollback. Retirement of the previous server needs approval.
 - [ ] Confirm MediaWiki SSH access and archive DNS, check host resources and HTTPS, freeze MediaWiki writes, perform the final sync and verify the read-only archive.
 - [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
 
+### Final handoff to NDF
+
+After cutover and archive verification, the owner wants an organisation
+for Norges Dykkeforbund (NDF) and organisation-controlled administration.
+Keep current access until the receiving operators have verified theirs.
+
+- [ ] Confirm the federation's owner account, contact and second administrator.
+  Create or join the GitHub organisation `norgesdykkeforbund` under that
+  ownership. Agree on repository transfers separately, keeping the restricted
+  archive private. Check release links, Actions, permissions and rollback.
+- [ ] Enrol the new host in the NDF tailnet. First verify independent console
+  access, then test SSH with the pinned key from the receiving network before
+  retiring the current route. Keep public SSH closed.
+- [ ] Revisit private backup storage, alert recipients and recovery keys under
+  NDF control. The timer is intentionally disabled by owner request.
+
 ## Current review · 2026-12-17
 
 The owner approved the UI and Spring release, then the tested compatibility
