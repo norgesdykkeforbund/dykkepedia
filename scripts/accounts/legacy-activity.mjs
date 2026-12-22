@@ -45,6 +45,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const [, , source, destination] = process.argv;
   const data = JSON.parse(readFileSync(source, "utf8"));
   const active = new Set(activeIds(await frozenRevisions()));
+  // Include only operator-reviewed IDs already bound to a surviving mailbox.
+  for (const id of data.reviewedContributorIds ?? []) active.add(id);
   data.activeIds = data.users.filter(user => active.has(user.id) &&
     !data.sysops.includes(user.id) && !data.adminDigests.includes(user.digest) &&
     data.users.filter(other => other.digest === user.digest).length === 1).map(user => user.id);

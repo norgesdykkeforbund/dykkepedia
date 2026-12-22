@@ -47,6 +47,13 @@ the new host before changing the old DNS. Use a new filename instead of
 at cutover and keep it private. The script matches numerical MediaWiki IDs
 and excludes administrators and shared mailboxes from the shortcut.
 
+The owner also reviewed the historical top 50 article contributors. Only
+the ten surviving account IDs with attached mail are in the private
+`reviewedContributorIds` list. The same shared-address and admin checks apply.
+Eight qualify, including both already eligible by recent activity. Preserve
+the private ID list when refreshing the same archive snapshot. Never match
+a historical name without a surviving account and its mailbox.
+
 For everyone else, sign in at the HTTPS archive, open `Spesial:OverforKonto` and
 paste the 15-minute signed code at `/konto?profil=1` along with the original
 username and address. Only the archive receives the password. A matching user
