@@ -41,7 +41,7 @@ For Turso replace the local input path with `--turso`. Set `EDITS_DATABASE_URL`
 explicitly and supply a short-lived, read-only `EDITS_AUTH_TOKEN` using the
 [maintainer procedure](maintenance.md#production). Use a trusted backup host
 outside public CI. The tool reads the visitor tables in one transaction and
-skips `media_files`. A timeout or an unexpected schema must fail the backup.
+skips the imported `media_files`, `pages`, `page_images` and `categories` tables. A timeout or an unexpected schema must fail the backup.
 Monitor duration and response limits as uploads grow.
 
 The local path uses [VACUUM INTO](https://sqlite.org/lang_vacuum.html#vacuuminto)

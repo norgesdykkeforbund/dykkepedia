@@ -57,7 +57,7 @@ try {
   assert.throws(() => run("save", second, rejected, recipients), /Duplicate SQLite ID counters/);
   assert.equal(source.query("select count(*) from sessions").values()[0][0], 1);
   assert.equal(source.query("select count(*) from account_tokens").values()[0][0], 1);
-  source.exec("create table media_files (path text, content blob); insert into media_files values ('test', zeroblob(4096))");
+  source.exec("create table pages(id integer); create table page_images(page_id integer); create table categories(page_id integer); create table media_files (path text, content blob); insert into media_files values ('test', zeroblob(4096))");
   source.close();
   assert.throws(() => run("save", input, rejected, recipients), /Unexpected table/);
   assert(!existsSync(rejected));
@@ -70,7 +70,7 @@ try {
     const copy = new Database(file, { readonly: true });
     const first = (sql: string) => copy.query(sql).values()[0][0];
     assert.equal(first("pragma integrity_check"), "ok");
-    assert.equal(first("select count(*) from sqlite_schema where name='media_files'"), 0);
+    assert.equal(first("select count(*) from sqlite_schema where name in ('media_files','pages','page_images','categories')"), 0);
     assert.equal(first("select count(*) from sessions"), 0);
     assert.equal(first("select count(*) from account_tokens"), 0);
     assert.equal(first("select count(*) from votes"), 130);

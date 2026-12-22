@@ -53,7 +53,7 @@ export async function snapshotTurso(client: Client, file: string) {
   const copy = new Database(file, { readwrite: true });
   try {
     const schema = await tx.execute(`select name, type, sql from sqlite_schema
-      where tbl_name not glob 'sqlite_*' and tbl_name != 'media_files' and sql is not null
+      where tbl_name not glob 'sqlite_*' and tbl_name not in ('media_files', 'pages', 'categories', 'page_images') and sql is not null
       order by type desc`);
     const names = schema.rows.filter(row => row.type === "table").map(row => String(row.name));
     checkTables(names);
