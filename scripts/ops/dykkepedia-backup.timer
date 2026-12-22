@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Dykkepedia every ten minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+AccuracySec=10s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

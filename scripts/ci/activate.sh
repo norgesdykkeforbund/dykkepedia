@@ -37,6 +37,9 @@ ready() {
   return 1
 }
 if activate_release "$release" && ready; then
+  if [[ -d /etc/dykkepedia-backup ]]; then
+    install -m 0640 -g dykkepedia-backup "$release/revision" /etc/dykkepedia-backup/revision
+  fi
   echo "Running $sha on loopback. Verify HTTPS before opening traffic."
   exit 0
 fi

@@ -10,9 +10,13 @@ The owner approved a separate $24/month Frankfurt droplet (Debian 13,
 Target a single paid host after verifying an isolated read-only archive,
 backups and rollback. Retirement of the previous server needs approval.
 
+- [x] Install Tailscale and verify SSH over the private network with the original host key. Close public SSH on the new host.
+- [x] Rehearse the systemd backup job on the server, compare SHA-256 after upload and restore independently on the operator Mac. Test used a local rclone alias and a temporary read-only Turso token.
+- [ ] Choose an independent private destination and alert receiver. Verify offsite recovery before enabling the ten-minute timer. Monthly sanitized GitHub releases are separate.
+- [ ] Allow one month of overlap. Check traffic, archive isolation and rollback before retiring the earlier server. Its SSH server rejected the operator key over both public and private routes.
 - [x] Backfill and verify 786 capture dates across 2,097 originals on Turso and local SQLite.
 - [x] Rehearse release 454b4a2 on the new server behind loopback TLS with read-only media and disposable edits. Check redirects, Spring, historical revisions, profile claims, passkey domain, image resizing and forged country headers. Peak app memory was 179.4 MiB during this light smoke test.
-- [ ] Before public activation, supply production settings and a trusted certificate, extract a fresh release, enable the services and allow web traffic. The rehearsal database, test certificate and environment were removed. The firewall permits SSH only. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
+- [ ] Before public activation, supply production settings and a trusted certificate, extract a fresh release, enable the services and allow web traffic. The rehearsal database, test certificate and environment were removed. The firewall permits only Tailscale UDP traffic. SSH works over Tailscale. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
 
 - [x] Verify the private Turso snapshot by restoring it in isolation. Keep
   the operator key separate. Independent custody and automated offsite checks remain open.

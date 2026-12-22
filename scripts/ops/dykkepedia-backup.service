@@ -1,0 +1,20 @@
+[Unit]
+Description=Encrypt and verify Dykkepedia visitor data offsite
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=dykkepedia-backup
+EnvironmentFile=/etc/dykkepedia-backup/settings
+Environment=RCLONE_CONFIG=/etc/dykkepedia-backup/rclone.conf
+Environment=BACKUP_RECIPIENTS=/etc/dykkepedia-backup/recipients
+Environment=BACKUP_REVISION=/etc/dykkepedia-backup/revision
+ExecStart=/usr/local/lib/dykkepedia-backup/snapshot.sh
+TimeoutStartSec=8min
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+PrivateDevices=true

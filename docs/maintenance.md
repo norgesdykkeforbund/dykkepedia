@@ -30,6 +30,23 @@ turso db tokens create dykkepedia -r -e 1d
 
 Ask before making a full copy of the production database.
 
+### Frankfurt host
+
+Use standard key-based SSH over Tailscale to `dykkepedia-v2`. Keep the
+host key pinned. The DigitalOcean firewall currently allows UDP 41641.
+Restore temporary operator-only SSH access through the control panel if
+the tailnet fails. The [systemd unit](../scripts/ops/dykkepedia.service)
+uses Node 24 in `/usr/local/bin`. Keep it patched separately from Debian.
+Nginx uses Debian's HTTP GeoIP module and the country database from trixie-backports.
+Refresh the database and reload Nginx after updates.
+
+Use the [HTTP challenge site](../scripts/ops/dykkepedia-http.nginx) with
+webroot `/var/www/acme` and the [HTTPS site](../scripts/ops/dykkepedia.nginx)
+with a certificate covering both apex and www names. Prefer DNS validation
+before cutover. Verify renewal with an Nginx reload hook. Open TCP 80 and
+443 only after testing. Check redirect paths and queries. Do not change MX
+or TXT records unrelated to certificate verification.
+
 ### Debian activation
 
 The existing Vercel command takes no arguments. On a prepared x86-64 Debian

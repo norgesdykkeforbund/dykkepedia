@@ -1,0 +1,23 @@
+[Unit]
+Description=Dykkepedia
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=dykkepedia
+WorkingDirectory=/srv/dykkepedia/current
+EnvironmentFile=/etc/dykkepedia.env
+ExecStart=/usr/local/bin/node serve.mjs
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/srv/dykkepedia/current/.next/cache /srv/dykkepedia/current/.next/server/route-cache
+[Install]
+WantedBy=multi-user.target

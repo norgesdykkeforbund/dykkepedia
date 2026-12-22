@@ -6,7 +6,7 @@ import { Database } from "bun:sqlite";
 import { closeSync, existsSync, fsyncSync, linkSync, mkdtempSync, openSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createClient, type Client } from "@libsql/client";
+import { createClient, type Client } from "@libsql/client/http";
 import { accountTables } from "@/lib/accounts/schema";
 
 const required = ["revisions", "votes", "comments", "feedback", "checkins", "checkin_photos", "page_pictures"];

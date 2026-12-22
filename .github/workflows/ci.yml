@@ -47,7 +47,7 @@ jobs:
       - name: Check encrypted backup and restore with disposable data
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends age
+          sudo apt-get install -y --no-install-recommends age rclone
           bun scripts/ci/backup.ts
       - name: Build and test the standalone server
         run: |

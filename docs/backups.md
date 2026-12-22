@@ -1,7 +1,6 @@
 # Recovering Dykkepedia
 
-The [backup tool](../scripts/data/private-backup.ts) runs manually. Configure
-offsite storage, scheduling and alerts separately. The proposed targets are
+The [backup tool](../scripts/data/private-backup.ts) runs manually or under the [Debian timer](#debian-timer). The proposed targets are
 at most 15 minutes of lost contributions and two hours to restore service.
 
 ## What to keep
@@ -92,3 +91,40 @@ Review privacy and costs before adopting this schedule.
 
 Run [`bun scripts/ci/backup.ts`](../scripts/ci/backup.ts) with synthetic data
 to check the tool. Verify the actual offsite copy separately before cutover.
+
+
+## Debian timer
+
+The [service](../scripts/ops/dykkepedia-backup.service) runs as a dedicated
+`dykkepedia-backup` system user without a login. Install Bun, age, curl and
+rclone. Build the CLI in a clean checkout with locked dependencies using
+`bun build --target=bun scripts/data/private-backup.ts --outfile "$work/private-backup.js"`.
+Install the bundle and executable [snapshot.sh](../scripts/ops/snapshot.sh)
+in `/usr/local/lib/dykkepedia-backup/` as root. Install both units from
+`scripts/ops` in `/etc/systemd/system/` and run `systemctl daemon-reload`.
+
+In `/etc/dykkepedia-backup/` use root ownership, group `dykkepedia-backup`,
+mode 0750 for the directory and 0640 for the three files below.
+
+- `revision` holds the deployed full commit SHA. The activation script updates it.
+- `recipients` contains only public age keys. Keep recovery identities offline.
+- `rclone.conf` defines the private remote. Use a dedicated credential with
+  object write and read access, without permission to delete or shorten
+  retention. Configure version retention and expiry in the storage account.
+  Use a backend that works with a read-only configuration.
+
+Use mode 0600 and root ownership for `settings`. Set `BACKUP_SOURCE=--turso`,
+`EDITS_DATABASE_URL`, read-only `EDITS_AUTH_TOKEN`, `BACKUP_REMOTE=remote:bucket/path`
+and `BACKUP_HEARTBEAT` (a private HTTPS success URL). Monitor token expiry
+and rotate before it expires. For local storage replace the source with the
+absolute edits path and grant the backup user read access to that file and
+directory. Recheck journal access under live writes.
+
+Start `dykkepedia-backup.service` once. Check the journal for the digest,
+download the encrypted file on an independent machine and perform the restore
+above. Test a missing heartbeat. Only then run
+`systemctl enable --now dykkepedia-backup.timer`. The script uploads a unique
+encrypted object, reads it back, compares SHA-256 and signals success.
+The external monitor must detect missed runs even when the server is down.
+The job never deletes remote objects. Each snapshot includes visitor uploads,
+so track storage use and review retention as the wiki grows.

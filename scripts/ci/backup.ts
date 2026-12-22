@@ -36,6 +36,26 @@ try {
   const keys = ["first", "second", "unrelated"].map(path);
   for (const key of keys) execFileSync("age-keygen", ["-o", key], { stdio: "pipe" });
   writeFileSync(recipients, keys.slice(0, 2).map(key => execFileSync("age-keygen", ["-y", key])).join("\n"));
+  if (process.platform === "linux" && process.env.CI === "true") {
+    // A disposable rclone alias exercises the same upload and read-back as the timer.
+    const config = path("rclone.conf");
+    writeFileSync(config, `[isolated]\ntype = alias\nremote = ${root}\n`);
+    writeFileSync(path("revision"), "a".repeat(40));
+    execFileSync("bun", ["build", "--target=bun", "scripts/data/private-backup.ts", "--outfile", path("private-backup.js")]);
+    writeFileSync(path("snapshot.sh"), readFileSync("scripts/ops/snapshot.sh"));
+    const result = execFileSync("bash", [path("snapshot.sh")], {
+      env: {
+        NODE_ENV: "test", PATH: process.env.PATH, HOME: root, TMPDIR: root, RCLONE_CONFIG: config,
+        BACKUP_REMOTE: "isolated:encrypted", BACKUP_REVISION: path("revision"),
+        BACKUP_SOURCE: input, BACKUP_RECIPIENTS: recipients,
+      },
+      encoding: "utf8",
+    });
+    const [name] = readdirSync(path("encrypted"));
+    assert.match(result, /Verified [0-9a-f]{64}/);
+    assert(result.includes(name));
+    run("restore", path("encrypted/" + name), path("offsite.sqlite"), keys[0]);
+  }
   run("save", input, backup, recipients);
   assert.throws(() => run("save", input, backup, recipients));
   assert.throws(() => run("restore", backup, input, keys[0]));
