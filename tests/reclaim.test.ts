@@ -59,7 +59,7 @@ it("requires a matching wiki login, current mailbox proof and new passkey before
     expect(await checkTransfer("Eldre navn", member, invalid)).toBeNull();
   }
   expect(await checkTransfer("Eldre navn", admin, evidence)).toBeNull();
-  const body = { action: "request-reclaim", profile: "eldre_navn", value: member, evidence };
+  const body = { action: "request-reclaim", profile: "", value: member, evidence };
   for (const proof of ["invalid", evidence, evidence]) {
     expect(await (await request({ ...body, evidence: proof })).json()).toEqual({ ok: true });
   }
@@ -102,6 +102,11 @@ it("accepts an active contributor's matching mailbox, never shared, inactive or 
   const proof = await checkTransfer("aktiv", email, "");
   expect(proof).toEqual({ name: "Aktiv", email, legacyId: 4, activityBased: true });
   expect(enrollmentRole(proof!)).toBe("member");
+  expect(await checkTransfer("", email, "")).toEqual(proof);
+  expect(await checkTransfer("Wrong", email, "")).toBeNull();
+  for (const mail of [admin, member, "shared@example.invalid", "unknown@example.invalid"]) {
+    expect(await checkTransfer("", mail, "")).toBeNull();
+  }
   for (const [name, mail] of [["Aktiv", member], ["Eldre navn", member], ["Delt", "shared@example.invalid"], ["Sysop", admin]]) {
     expect(await checkTransfer(name, mail, "")).toBeNull();
   }

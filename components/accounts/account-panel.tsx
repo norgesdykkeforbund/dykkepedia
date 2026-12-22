@@ -41,6 +41,8 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
     if (error) alert.current?.scrollIntoView({ block: "nearest" });
   }, [error]);
   const [verifying, setVerifying] = useState(false);
+  const [adminEnrollment, setAdminEnrollment] = useState(newAdmin);
+  const [reclaimEmail, setReclaimEmail] = useState("");
   const [oldName, setOldName] = useState(requested);
   async function refresh() {
     const response = await fetch("/api/konto", { cache: "no-store" });
@@ -59,11 +61,14 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
         const { options } = await post(action, { value, invitation });
         const response = await (action === "login" ? startAuthentication({ optionsJSON: options }) : startRegistration({ optionsJSON: options }));
         await post("finish", { response });
+        window.dispatchEvent(new Event("account-change"));
         setMode("login");
         setVerifying(false);
       } else {
         if (action === "request-invite" || action === "request-reclaim" || action === "request-admin") {
-          await post(action, { value, profile: oldName, evidence: action === "request-reclaim" ? evidence : undefined });
+          await post(action, { value, profile: action === "request-reclaim" && !requested ? "" : oldName, evidence: action === "request-reclaim" ? evidence : undefined });
+          setAdminEnrollment(action === "request-admin");
+          if (action === "request-reclaim") setReclaimEmail(value);
           setSent(action === "request-invite");
           setMode(action === "request-invite" ? "login" : "reclaim");
           return;
@@ -92,7 +97,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
   const email = (
     <label>
       E-postadresse
-      <input required className={field} name="value" type="email" autoComplete="email" maxLength={254} />
+      <input required className={field} name="value" type="email" defaultValue={mode === "request-reclaim" ? reclaimEmail : ""} autoComplete="email" maxLength={254} />
     </label>
   );
   const code = (
@@ -115,7 +120,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
     <label>
       Tidligere brukernavn
       <input
-        required={Boolean(user) || mode === "request-invite" || mode === "request-reclaim"}
+        required={Boolean(user) || mode === "request-invite"}
         autoComplete="off"
         className={field}
         value={oldName}
@@ -193,21 +198,24 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
             )}
             {mode === "request-reclaim" && (
               <>
-                <p>Bruk samme brukernavn og e-postadresse som i forrige versjon av Dykkepedia.</p>
-                {previousName}
+                <p>Bruk e-postadressen din fra forrige versjon av Dykkepedia.</p>
+                {requested && previousName}
                 {email}
-                <p>Har du fått godkjent e-postadressen din for overføring, kan du la arkivkoden stå tom. Det gjelder også aktive bidragsytere med egen e-postadresse. Har du delt adresse eller administratortilgang i arkivet, trenger du koden.</p>
-                <p>
-                  <a className={link} href="https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
-                    Logg inn i arkivet og hent overføringskoden
-                  </a>{" "}
-                  (åpnes i en ny fane).
-                </p>
-                <label>
-                  Overføringskode fra arkivet
-                  <input className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
-                </label>
-                <p className="text-muted-foreground">Ikke del koden med andre. Du skal bare bruke passordet ditt i arkivet.</p>
+                <p>Godkjente bidragsytere med egen e-postadresse kan gå rett til «Send engangskode på e-post». Alle andre trenger også en kode fra arkivet.</p>
+                <details className="space-y-3">
+                  <summary className={link + " cursor-pointer"}>Hent eller skriv inn arkivkode</summary>
+                  <p>
+                    <a className={link} href="https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
+                      Logg inn i arkivet og hent overføringskoden
+                    </a>{" "}
+                    (åpnes i en ny fane).
+                  </p>
+                  <label>
+                    Overføringskode fra arkivet
+                    <input className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
+                  </label>
+                  <p className="text-muted-foreground">Ikke del koden med andre. Du skal bare bruke passordet ditt i arkivet.</p>
+                </details>
               </>
             )}
             {mode === "reclaim" && (
@@ -220,7 +228,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
                 </p>
               </>
             )}
-            {claiming && mode === "login" && sent && (
+            {mode === "login" && sent && (
               <p role="status">Forespørselen er sendt. Hvis den godkjennes, får du en invitasjonskode på e-post.</p>
             )}
             {mode === "request-invite" && (
@@ -272,30 +280,30 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               </button>
             )}
             {mode === "reclaim" && (
-              <button type="button" className={link} onClick={() => choose(newAdmin ? "request-admin" : "request-reclaim")}>
+              <button type="button" className={link} onClick={() => choose(adminEnrollment ? "request-admin" : "request-reclaim")}>
                 Endre opplysninger eller be om ny kode
               </button>
             )}
             {mode === "login" ? (
-              <div className="flex flex-wrap justify-between gap-3">
-                <button type="button" className={link} onClick={() => choose("register")}>
-                  Jeg har en invitasjon
+              <>
+                <button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border font-semibold text-link hover:bg-muted" onClick={() => choose("request-reclaim")}>
+                  <UserRound size={17} aria-hidden /> Ta tilbake tidligere brukernavn
                 </button>
-                <button type="button" className={link} onClick={() => choose("request")}>
-                  Mistet passnøkkelen?
-                </button>
-              </div>
+                <div className="flex flex-wrap justify-between gap-3">
+                  <button type="button" className={link} onClick={() => choose("register")}>
+                    Jeg har en invitasjon
+                  </button>
+                  <button type="button" className={link} onClick={() => choose("request")}>
+                    Mistet passnøkkelen?
+                  </button>
+                </div>
+              </>
             ) : (
               <button type="button" className={link} onClick={() => choose("login")}>
                 {mode === "request-reclaim" ? "Jeg har allerede en passnøkkel" : "Tilbake til innlogging"}
               </button>
             )}
           </form>
-          {mode === "login" && (
-            <a className={link + " flex items-center justify-center gap-2 py-2"} href={requested ? "/konto?bruker=" + encodeURIComponent(requested) : "/konto?profil=1"}>
-              <UserRound size={17} aria-hidden /> Ta tilbake tidligere brukernavn
-            </a>
-          )}
         </>
       ) : (
         <>

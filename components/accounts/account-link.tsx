@@ -14,7 +14,11 @@ function useAccountStatus() {
         .catch(() => setStatus({ signedIn: false, admin: false }));
     void refresh();
     window.addEventListener("pageshow", refresh);
-    return () => window.removeEventListener("pageshow", refresh);
+    window.addEventListener("account-change", refresh);
+    return () => {
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("account-change", refresh);
+    };
   }, []);
   return status;
 }
@@ -30,10 +34,12 @@ export function ProjectActions({ slug, editing = false }: { slug: string; editin
   );
 }
 
-export function AccountLink() {
+export function AccountLink({ header = false }: { header?: boolean }) {
   const { signedIn } = useAccountStatus();
   return (
-    <Link href="/konto" className="text-sm text-muted-foreground underline underline-offset-2">
+    <Link href="/konto" className={header
+      ? "flex h-10 shrink-0 items-center rounded-lg border border-white/40 px-3 text-sm font-semibold text-primary-foreground hover:bg-white/10"
+      : "text-sm text-muted-foreground underline underline-offset-2"}>
       {signedIn ? "Min konto" : "Logg inn"}
     </Link>
   );

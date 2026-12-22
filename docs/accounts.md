@@ -56,7 +56,9 @@ a historical name without a surviving account and its mailbox.
 
 For everyone else, sign in at the HTTPS archive, open `Spesial:OverforKonto` and
 paste the 15-minute signed code at `/konto?profil=1` along with the original
-username and address. Only the archive receives the password. A matching user
+address. The signed ID identifies the account. For eligible contributors the
+unique address suffices to request a code. A name supplied from a profile link
+must also match. Only the archive receives the password. A matching user
 gets a separate single-use email code and registers a fresh passkey. New edits
 use `/bidragsyter/[name]`. Linking historical attribution still requires review
 because of the 2023 discontinuity.

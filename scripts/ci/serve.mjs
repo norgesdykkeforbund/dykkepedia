@@ -13,7 +13,8 @@ if (!["true", "false"].includes(accounts)) throw Error("Invalid account build se
 env.NEXT_PUBLIC_ACCOUNTS_ENABLED = accounts;
 if (accounts === "true") {
   if (env.ACCOUNT_ORIGIN !== env.DYKKEPEDIA_ORIGIN) throw Error("ACCOUNT_ORIGIN must match DYKKEPEDIA_ORIGIN.");
-  if (!env.ACCOUNT_MAIL_FROM || (!env.ACCOUNT_RESEND_KEY && !env.ACCOUNT_SMTP_URL?.startsWith("smtps://")) || !URL.canParse(env.ACCOUNT_SMTP_URL)) {
+  const smtp = env.ACCOUNT_SMTP_URL?.startsWith("smtps://") && URL.canParse(env.ACCOUNT_SMTP_URL);
+  if (!env.ACCOUNT_MAIL_FROM || (!env.ACCOUNT_RESEND_KEY && !smtp)) {
     throw Error("Configure recovery mail before enabling accounts.");
   }
 } else if (!env.MODERATION_TOKEN || env.MODERATION_TOKEN.length < 16) {

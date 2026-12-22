@@ -50,7 +50,8 @@ export async function checkTransfer(profile: string, email: string, evidence: st
   const data = directory();
   if (!data) return null;
   if (!evidence) {
-    const user = data.users.find(row => nameKey(row.name) === nameKey(profile));
+    const mail = digest(data, email);
+    const user = data.users.find(row => row.digest === mail && (!profile || nameKey(row.name) === nameKey(profile)));
     if (!user || !data.activeIds?.includes(user.id)) return null;
     const proof = { name: user.name, email, legacyId: user.id, activityBased: true };
     return enrollmentRole(proof) === "member" ? proof : null;
@@ -62,7 +63,7 @@ export async function checkTransfer(profile: string, email: string, evidence: st
   if (age < -30_000 || age >= 900_000) return null;
   const key = createPublicKey({ format: "jwk", key: { kty: "OKP", crv: "Ed25519", x: data.publicKey } });
   if (!verify(null, Buffer.from(payload), key, Buffer.from(signature, "base64url"))) return null;
-  const user = data.users.find(row => row.id === Number(id) && nameKey(row.name) === nameKey(profile));
+  const user = data.users.find(row => row.id === Number(id) && (!profile || nameKey(row.name) === nameKey(profile)));
   if (!user || !timingSafeEqual(Buffer.from(user.digest, "hex"), Buffer.from(digest(data, email), "hex"))) return null;
   const claimed = await (await db()).execute({
     sql: `insert or ignore into account_tokens(digest,purpose,payload,expires)

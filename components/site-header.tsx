@@ -4,6 +4,8 @@ import Link from "@/components/hover-prefetch-link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { AccountLink } from "@/components/accounts/account-link";
+import { accountsEnabled } from "@/lib/accounts/enabled";
 import { SiteSearch } from "@/components/site-search";
 
 const NAV = [
@@ -82,9 +84,12 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
             );
           })}
         </nav>
-        <Suspense fallback={<div className="col-span-full mb-2 h-10 lg:order-2 lg:mb-0 lg:w-[26rem]" />}>
-          <SiteSearch className="col-span-full mb-2 min-w-0 lg:order-2 lg:mb-0 lg:w-[26rem]" />
-        </Suspense>
+        <div className="col-span-full mb-2 flex min-w-0 gap-2 lg:contents">
+          <Suspense fallback={<div className="h-10 flex-1 lg:order-2 lg:flex-none lg:w-[26rem]" />}>
+            <SiteSearch className="min-w-0 flex-1 lg:order-2 lg:w-[26rem] lg:flex-initial" />
+          </Suspense>
+          {accountsEnabled && <div className="lg:order-4"><AccountLink header /></div>}
+        </div>
       </div>
     </header>
   );

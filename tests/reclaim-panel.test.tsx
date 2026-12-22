@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function openPanel() {
+function openPanel(requested = "Dykker") {
   const posts: object[] = [];
   let registered = false;
   vi.stubGlobal("PublicKeyCredential", class {});
@@ -23,12 +23,24 @@ function openPanel() {
     if (body.action === "finish") registered = true;
     return Response.json(body.action === "reclaim" ? { options: {} } : { ok: true });
   });
-  render(<AccountPanel requested="Dykker" claiming />);
+  render(<AccountPanel requested={requested} claiming={!!requested} />);
   return posts;
 }
 
+it("starts reclaim from login with just an address and keeps it on retry", async () => {
+  const posts = openPanel("");
+  fireEvent.click(await screen.findByText("Ta tilbake tidligere brukernavn"));
+  expect(screen.queryByLabelText("Tidligere brukernavn")).toBeNull();
+  fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
+  fireEvent.click(screen.getByText("Send engangskode på e-post"));
+  fireEvent.click(await screen.findByText("Endre opplysninger eller be om ny kode"));
+  expect(screen.getByDisplayValue("test@example.invalid")).toBeTruthy();
+  expect(posts).toEqual([{ action: "request-reclaim", profile: "", value: "test@example.invalid", evidence: "" }]);
+});
+
 it("keeps the archive proof, emailed code and fresh passkey in separate steps", async () => {
   const posts = openPanel();
+  fireEvent.click(await screen.findByText("Hent eller skriv inn arkivkode"));
   const archive = await screen.findByRole("link", { name: /hent overføringskoden/ });
   expect(archive.getAttribute("href")).toBe("https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto");
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
@@ -47,6 +59,7 @@ it("keeps the archive proof, emailed code and fresh passkey in separate steps", 
 
 it("never includes the archive code in an invitation request", async () => {
   const posts = openPanel();
+  fireEvent.click(await screen.findByText("Hent eller skriv inn arkivkode"));
   fireEvent.change(await screen.findByLabelText("Overføringskode fra arkivet"), { target: { value: "archive-code" } });
   fireEvent.click(screen.getByText(/Be om invitasjon/));
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "other@example.invalid" } });

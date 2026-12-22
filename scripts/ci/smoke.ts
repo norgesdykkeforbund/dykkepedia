@@ -60,7 +60,7 @@ const server = spawn("node", ["serve.mjs"], {
     EDITS_DATABASE_URL: edits, TURSO_DATABASE_URL: "file:" + media,
     NEXT_TELEMETRY_DISABLED: "1",
     ...(accounts
-      ? { ACCOUNT_ORIGIN: origin, ACCOUNT_MAIL_FROM: "test@example.invalid", ACCOUNT_SMTP_URL: "smtps://mail.example.invalid" }
+      ? { ACCOUNT_ORIGIN: origin, ACCOUNT_MAIL_FROM: "test@example.invalid", ACCOUNT_RESEND_KEY: "test-only" }
       : { MODERATION_TOKEN: crypto.randomUUID() }),
   },
   stdio: "inherit",
