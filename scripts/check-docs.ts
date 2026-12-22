@@ -11,8 +11,8 @@
  * (Until the wikitext importer was removed, gate 1 started from the pages
  * rendered from wikitext; the documents were checked against them then.)
  *
- *   bun run scripts/check-docs.ts            # summary
- *   bun run scripts/check-docs.ts --verbose  # every difference
+ *   tsx scripts/check-docs.ts            # summary
+ *   tsx scripts/check-docs.ts --verbose  # every difference
  */
 import { getSchema } from "@tiptap/core";
 import { DOMParser as PMDOMParser, DOMSerializer, type Node as PMNode, type Schema } from "@tiptap/pm/model";
