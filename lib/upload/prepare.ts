@@ -10,7 +10,7 @@
  * Browser only (canvas, createImageBitmap). The server checks the result
  * again (lib/upload/sanitize.ts).
  */
-import { exifFacts, parseExif, rebuildExif, type ExifData, type ExifFacts } from "@/lib/upload/exif";
+import { exifFacts, parseExif, rebuildExif, withCaptureDate, type ExifData, type ExifFacts } from "@/lib/upload/exif";
 import { MAX_EXIF_BYTES, exifBlock, readJpeg, writeJpeg } from "@/lib/upload/jpeg";
 import { orientationToApply, orientationTransform, orientedSize, swapsSides } from "@/lib/upload/orientation";
 
@@ -143,7 +143,7 @@ export async function preparePhoto(file: File, options: PrepareOptions = {}): Pr
   const bytes = new Uint8Array(await file.arrayBuffer());
   const jpeg = readJpeg(bytes);
   const block = jpeg ? exifBlock(jpeg) : null;
-  const exif = block ? parseExif(block) : null;
+  const exif = withCaptureDate(block ? parseExif(block) : null, bytes);
   const facts = exifFacts(exif);
 
   let picture: Decoded;

@@ -17,6 +17,8 @@
  * upright, and the pixel size to the new one. The thumbnail (IFD1) is left out.
  */
 
+import { exifDateTaken, parseExifDate } from "@/lib/exif";
+
 export type ExifEntry = { tag: number; type: number; count: number; /** Raw value bytes in the block's byte order. */ value: Uint8Array };
 
 export type ExifData = {
@@ -48,7 +50,6 @@ const TAG = {
   gpsPointer: 0x8825,
   interopPointer: 0xa005,
   dateTimeOriginal: 0x9003,
-  dateTimeDigitized: 0x9004,
   pixelX: 0xa002,
   pixelY: 0xa003,
   xpAuthor: 0x9c9d,
@@ -180,11 +181,7 @@ function short(entry: ExifEntry | undefined, littleEndian: boolean): number | nu
 
 /** "2021:06:03 22:13:47" → "2021-06-03T22:13:47"; null for blanks and impossible dates. */
 export function exifDateTime(value: string | null): string | null {
-  const match = value?.match(/^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
-  if (!match) return null;
-  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
-  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 60) return null;
-  return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:${match[6]}`;
+  return value ? parseExifDate(value) : null;
 }
 
 function gpsPosition(data: ExifData): GpsPosition | null {
@@ -214,10 +211,23 @@ export function exifFacts(data: ExifData | null): ExifFacts {
   const orientation = short(in0(TAG.orientation), data.littleEndian);
   return {
     orientation: orientation && orientation >= 1 && orientation <= 8 ? orientation : 1,
-    takenAt: exifDateTime(text(inExif(TAG.dateTimeOriginal))) ?? exifDateTime(text(inExif(TAG.dateTimeDigitized))),
+    // A scan can be digitized decades after the original photograph.
+    takenAt: exifDateTime(text(inExif(TAG.dateTimeOriginal))),
     artist: (text(in0(TAG.artist)) ?? xpText(in0(TAG.xpAuthor)))?.slice(0, 100) ?? null,
     gps: gpsPosition(data),
   };
+}
+
+/** Carry a PNG or XMP capture date through the browser's conversion to JPEG.
+ * Never copy an XMP packet or any other private fields from the fallback. */
+export function withCaptureDate(data: ExifData | null, bytes: Uint8Array): ExifData | null {
+  if (data && exifFacts(data).takenAt) return data;
+  const date = exifDateTaken(bytes);
+  if (!date) return data;
+  const base = data ?? { littleEndian: true, ifd0: [], exif: [], gps: [], interop: [] };
+  const value = new TextEncoder().encode(date.replaceAll("-", ":").replace("T", " ") + "\0");
+  const original = { tag: TAG.dateTimeOriginal, type: 2, count: value.length, value };
+  return { ...base, exif: [...base.exif.filter(entry => entry.tag !== TAG.dateTimeOriginal), original] };
 }
 
 /* Rebuilding ----------------------------------------------------------------------- */

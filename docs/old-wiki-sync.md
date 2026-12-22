@@ -45,3 +45,33 @@ Forget nothing from dykkepedia.com, and keep in step with it until it is switche
 ## Reference
 
 The removed pipeline (commit 47b4830): `scripts/build-content.ts` read `pages` and `media_files` from the archive database and, through `lib/content/build-page.ts`, `lib/content/normalize.ts` and `lib/wikitext/*`, wrote `content/pages.json`; `scripts/migrate-to-docs.ts` turned that into `content/docs.json` with `docFromDetail` (still in `lib/doc/page-doc.ts`). Namespaces: 0 main, 1 discussion, 2 user, 3 user discussion, 4 project, 6 file, 8 interface, 10 template, 14 category; the old importer stored 0–11 but never 12–15, 102 or 112.
+
+## Capture dates in SQLite
+
+Before the next `push-media.ts`, back up the target and populate
+`media_files.taken_at` on each media database. Preview with a read-only token
+for Turso. Supply a write token only for the approved migration.
+
+```sh
+export MEDIA_URL="file:$PWD/data/dykkepedia.sqlite"  # or libsql://… with MEDIA_TOKEN
+bun scripts/data/capture-dates.ts
+bun scripts/data/capture-dates.ts --apply
+bun scripts/data/capture-dates.ts
+```
+
+Check missing paths and resolve conflicts. A completed run reports zero
+remaining dates to fill. The migration only adds a nullable column and fills
+empty values on matching original paths. It can resume after an interruption.
+It uses the same public picture index as the timeline, so it also works on a
+scrubbed media download. It never transfers image bytes. On 2026-12-22,
+reading the local original files reproduced all 786 dates in the index
+across 2,097 image paths.
+
+New imports extract the camera's local DateTimeOriginal, with XMP original
+or creation date as fallback. Rerun `bun scripts/wiki/build-files.ts` on
+the private originals to update the picture index after importing. Public
+dumps include only dates from that index for archived files and strip
+embedded metadata from archived and visitor pictures. Visitor pictures use
+`checkin_photos.taken_at` and `page_pictures.taken_at`. An unknown capture
+date stays null. A scan date, upload time or dive date cannot establish
+when a wreck was photographed.

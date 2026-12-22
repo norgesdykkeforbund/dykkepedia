@@ -16,12 +16,13 @@
  * In it, with the site's own table layout:
  * - `media_files`: every picture of the earlier version, without its camera
  *   metadata (lib/upload/strip-metadata.ts); a file that can't be read is
- *   left out and listed in `about`.
+ *   left out and listed in `about`. Only capture dates already published in
+ *   the picture index are copied into taken_at.
  * - `revisions`: every version saved on the site, as page histories show.
  * - `votes`: each vote with its visitor id replaced by a number used once.
  * - `comments`, `checkins`: what is shown; hidden comments are left out.
  * - `page_pictures`, `checkin_photos`: pictures saved in a page version or
- *   shown with a comment, not hidden (uploads are stripped on arrival).
+ *   shown with a comment, not hidden. Strip embedded metadata on export.
  * - `about`: when and from what the file was made, licences, what was left out.
  *
  * Never in it: account tables (including claims and recovery material),
@@ -32,6 +33,7 @@
  * old wikitext, signatures with IP addresses included; `content/` has the
  * pages). IP addresses are never stored at all.
  */
+import files from "@/content/archive/files.json";
 import { Database } from "bun:sqlite";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -127,7 +129,9 @@ const leftOut: string[] = [];
 let kept = 0;
 let before = 0;
 let after = 0;
-const addPicture = out.prepare("insert into media_files (id, filename_norm, filename, path, content) values (?, ?, ?, ?, ?)");
+if (!out.query("select 1 from pragma_table_info('media_files') where name='taken_at'").get()) out.exec("alter table media_files add column taken_at text");
+const publicDates: Record<string, { taken?: string; places: unknown[] }> = files;
+const addPicture = out.prepare("insert into media_files (id, filename_norm, filename, path, content, taken_at) values (?, ?, ?, ?, ?, ?)");
 const pictures = archive.query("select id, filename_norm, filename, path, content from media_files order by id").iterate() as IterableIterator<{
   id: number;
   filename_norm: string;
@@ -142,7 +146,7 @@ for (const picture of pictures) {
     leftOut.push(picture.path);
     continue;
   }
-  addPicture.run(picture.id, picture.filename_norm, picture.filename, picture.path, stripped);
+  addPicture.run(picture.id, picture.filename_norm, picture.filename, picture.path, stripped, publicDates[picture.path]?.taken ?? null);
   kept += 1;
   before += picture.content.length;
   after += stripped.length;
@@ -162,13 +166,25 @@ const copy = async (table: (typeof VISITOR_TABLES)[number], clause: string, clea
   insert(table, rows);
   counts[table] = rows.length;
 };
+function publicPhoto(row: Record<string, InValue>) {
+  for (const key of ["bytes", "small"]) {
+    if (!(key in row)) continue;
+    const bytes = toSqlite(row[key]);
+    const stripped = bytes instanceof Uint8Array && stripMetadata(bytes);
+    if (!stripped) throw new Error("Unable to strip uploaded picture metadata");
+    row[key] = stripped;
+  }
+  if ("size" in row && row.bytes instanceof Uint8Array) row.size = row.bytes.byteLength + (row.small instanceof Uint8Array ? row.small.byteLength : 0);
+  if ("gps_kept" in row) row.gps_kept = 0;
+  return { ...row, voter: REMOVED };
+}
 const shownComments = "select id from comments where hidden = 0";
 await copy("revisions", "order by id");
 await copy("votes", "order by slug, updated_at", (row, index) => ({ ...row, voter: `fjernet-${index + 1}` }));
 await copy("comments", "where hidden = 0 order by id", (row) => ({ ...row, voter: REMOVED }));
 await copy("checkins", `where comment_id in (${shownComments}) order by comment_id`);
-await copy("checkin_photos", `where hidden = 0 and comment_id in (${shownComments}) order by id`, (row) => ({ ...row, voter: REMOVED }));
-await copy("page_pictures", "where hidden = 0 and revision_id in (select id from revisions) order by id", (row) => ({ ...row, voter: REMOVED }));
+await copy("checkin_photos", `where hidden = 0 and comment_id in (${shownComments}) order by id`, publicPhoto);
+await copy("page_pictures", "where hidden = 0 and revision_id in (select id from revisions) order by id", publicPhoto);
 
 // About ---------------------------------------------------------------------------------------
 const commit = (() => {

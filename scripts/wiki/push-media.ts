@@ -13,6 +13,7 @@
 import { createClient } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
+import { exifDateTaken } from "@/lib/exif";
 import { mediaKey } from "@/lib/utils";
 
 const ROOT = process.cwd();
@@ -25,6 +26,8 @@ const images = JSON.parse(fs.readFileSync(path.join(ARCHIVE, "images.json"), "ut
 const index = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "media.json"), "utf8")) as Record<string, [string, ...number[]]>;
 const files = new Map(fs.readdirSync(path.join(ARCHIVE, "files")).map((name) => [name.replace(/\..*$/, ""), name]));
 
+const columns = (await db.execute("pragma table_info(media_files)")).rows;
+if (!columns.some(row => row.name === "taken_at")) throw new Error("Run scripts/data/capture-dates.ts before importing pictures");
 let added = 0;
 for (const image of images) {
   const file = files.get(image.sha1);
@@ -35,8 +38,8 @@ for (const image of images) {
   if (held.rows.length > 0) continue;
   const bytes = fs.readFileSync(path.join(ARCHIVE, "files", file));
   await db.execute({
-    sql: "insert into media_files (filename_norm, filename, path, content) values (?, ?, ?, ?)",
-    args: [mediaKey(image.name), image.name, mediaPath, bytes],
+    sql: "insert into media_files (filename_norm, filename, path, content, taken_at) values (?, ?, ?, ?, ?)",
+    args: [mediaKey(image.name), image.name, mediaPath, bytes, exifDateTaken(bytes)],
   });
   added += 1;
   console.log(`+ ${mediaPath} (${(bytes.length / 1024 / 1024).toFixed(1)} MB)`);

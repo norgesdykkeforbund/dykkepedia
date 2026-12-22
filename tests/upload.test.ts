@@ -66,6 +66,12 @@ describe("exifFacts", () => {
     expect(exifFacts(data)).toEqual({ orientation: 8, takenAt: "2007-08-28T12:22:18", artist: null, gps: null });
   });
 
+  it("never mistakes the time a scan was digitized for the photo date", () => {
+    const data = parsed(fixture("canon-o8.jpg"));
+    data.exif = data.exif.map(entry => entry.tag === 0x9003 ? { ...entry, tag: 0x9004 } : entry);
+    expect(exifFacts(data).takenAt).toBeNull();
+  });
+
   it("reads the camera's author", () => {
     expect(exifFacts(parsed(fixture("artist.jpg"))).artist).toBe("Jorgen Birkhaug");
   });
@@ -95,6 +101,7 @@ describe("exifFacts", () => {
 
   it("turns EXIF times into wall-clock ISO strings", () => {
     expect(exifDateTime("2021:06:03 22:13:47")).toBe("2021-06-03T22:13:47");
+    expect(exifDateTime("2021:02:29 22:13:47")).toBeNull();
     expect(exifDateTime("0000:00:00 00:00:00")).toBeNull();
     expect(exifDateTime("    :  :     :  :  ")).toBeNull();
   });

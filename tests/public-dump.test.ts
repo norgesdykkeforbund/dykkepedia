@@ -1,14 +1,16 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { expect, it } from "vitest";
+import { exifDateTaken } from "@/lib/exif";
 import { accountTables } from "@/lib/accounts/schema";
 
-it("keeps account tables and private data out of a downloadable database", async () => {
+it("keeps account tables and private data out of a downloadable database", async ({ onTestFinished }) => {
   const dir = mkdtempSync(join(tmpdir(), "dk-export-"));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   const source = join(dir, "source.sqlite");
   const output = join(dir, "public.sqlite");
   const url = "file:" + source;
@@ -34,6 +36,10 @@ it("keeps account tables and private data out of a downloadable database", async
     "insert into profile_claims(id,account,slug,evidence,created) values('1','1','Bruker:Test','private-marker-evidence',1)",
     "insert into revision_authors values(1,'1')",
   ], "write");
+  const image = readFileSync(join(__dirname, "fixtures/iphone-o6-gps.jpg"));
+  for (const table of ["checkin_photos", "page_pictures"]) {
+    await db.execute({ sql: "update " + table + " set bytes=? where id=1", args: [image] });
+  }
   db.close();
   // A downloaded media file can also hold an older snapshot of revisions.
   const media = join(dir, "media.sqlite");
@@ -43,6 +49,7 @@ it("keeps account tables and private data out of a downloadable database", async
     "create table revisions(id integer primary key, slug text)",
     "insert into revisions values(1,'Outdated snapshot')",
   ], "write");
+  await archive.execute({ sql: "insert into media_files values(1,'test','test',?,?)", args: ["images/0/02/Flytebrygge,_Angvik.jpg", image] });
   archive.close();
   const env = { ...process.env, TURSO_DATABASE_URL: "file:" + media, TURSO_AUTH_TOKEN: "", EDITS_DATABASE_URL: url, EDITS_AUTH_TOKEN: "" };
   const exportTo = (destination: string) => execFileSync("bun", ["scripts/data/public-dump.ts", "--archive", media, "--out", destination], {
@@ -56,6 +63,11 @@ it("keeps account tables and private data out of a downloadable database", async
     for (const table of ["checkin_photos", "comments", "page_pictures"]) {
       const result = await dump.execute("select id,voter from " + table);
       expect(result.rows.map(row => [row.id, row.voter])).toEqual([[1, ""]]);
+    }
+    expect((await dump.execute("select taken_at from media_files")).rows[0].taken_at).toBe("2014-02-18T15:01:22");
+    for (const table of ["checkin_photos", "page_pictures"]) {
+      const photo = (await dump.execute("select bytes from " + table)).rows[0];
+      expect(exifDateTaken(new Uint8Array(photo.bytes as ArrayBuffer))).toBeNull();
     }
     expect((await dump.execute("select slug from revisions")).rows[0].slug).toBe("Public page");
     expect(readFileSync(output).includes("private-marker")).toBe(false);

@@ -1,3 +1,4 @@
+import { exifFacts, parseExif, rebuildExif, withCaptureDate } from "@/lib/upload/exif";
 import { describe, expect, it } from "vitest";
 import { exifDateTaken, parseExifDate } from "@/lib/exif";
 
@@ -62,6 +63,19 @@ describe("exifDateTaken", () => {
     expect(exifDateTaken(jpeg(JFIF, segment(0xe1, [...ascii("http://ns.adobe.com/xap/1.0/"), 0, ...ascii(attribute)])))).toBe("2013-05-12T09:58:08");
     const element = `<rdf:Description><photoshop:DateCreated>2016-05-13T11:44:13.60</photoshop:DateCreated></rdf:Description>`;
     expect(exifDateTaken(jpeg(segment(0xe1, [...ascii("http://ns.adobe.com/xap/1.0/"), 0, ...ascii(element)])))).toBe("2016-05-13T11:44:13");
+  });
+
+  it("carries only the original date through JPEG conversion of XMP and PNG uploads", () => {
+    const xmp = '<rdf:Description exif:DateTimeOriginal="2020-01-10T13:57:56+02:00" private="secret"/>';
+    for (const bytes of [
+      jpeg(segment(0xe1, [...ascii("http://ns.adobe.com/xap/1.0/"), 0, ...ascii(xmp)])),
+      png([["eXIf", tiff("2020:01:10 13:57:56", false)]]),
+    ]) {
+      const data = withCaptureDate(null, bytes)!;
+      const stored = rebuildExif(data, { keepGps: false, width: 64, height: 48 });
+      expect(exifFacts(parseExif(stored)).takenAt).toBe("2020-01-10T13:57:56");
+      expect(new TextDecoder().decode(stored)).not.toContain("secret");
+    }
   });
 
   it("reads a PNG's eXIf chunk", () => {
