@@ -1,5 +1,10 @@
 # December 2026 roadmap
 
+## Production cutover · 2026-12-23
+
+- [x] Activated 85144f9 with accounts disabled on dykkepedia.com. Redirect www and the preview IP, retain authenticated IP exports. Verified TLS renewal configuration, indexing and read-only archive. Only two user pages changed since the import. Both remain in the archive.
+- [ ] Keep .no unchanged until its separate cutover. Verify live delivery, signed-in transfer, admin passkeys and moderation before enabling accounts. Resolve the backup service user's read access before enabling the deferred timer.
+
 ## Production migration · 2026-12-22
 
 The owner approved launch on dykkepedia.com, redirects from .no and www,

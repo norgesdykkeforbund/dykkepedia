@@ -3,16 +3,8 @@ server {
   server_name 46.101.232.190;
   access_log off;
   location ^~ /.well-known/acme-challenge/ { root /var/www/acme; }
-  location / { return 308 https://46.101.232.190$request_uri; }
+  location / { return 308 https://dykkepedia.com$request_uri; }
 }
-geoip_country /usr/share/GeoIP/GeoIP.dat;
-log_format wiki '$time_iso8601 $request_method $uri $status $body_bytes_sent';
-map $request_method $write_client {
-    GET "";
-    HEAD "";
-    default $binary_remote_addr;
-}
-limit_req_zone $write_client zone=writes:10m rate=5r/s;
 server {
     listen 443 ssl default_server;
     server_name 46.101.232.190;
@@ -23,19 +15,5 @@ server {
     access_log /var/log/nginx/dykkepedia.log wiki;
     add_header Link '<https://db-ip.com/>; rel="author"; title="IP Geolocation by DB-IP"' always;
     include /etc/nginx/snippets/dykkepedia-public.conf;
-    location / {
-        client_max_body_size 5m;
-        limit_req zone=writes burst=15 nodelay;
-        limit_req_status 429;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header Forwarded "";
-        proxy_set_header X-Dykkepedia-Country $geoip_country_code;
-        proxy_set_header X-Vercel-IP-Country "";
-        proxy_pass http://127.0.0.1:3100;
-    }
+    location / { return 308 https://dykkepedia.com$request_uri; }
 }

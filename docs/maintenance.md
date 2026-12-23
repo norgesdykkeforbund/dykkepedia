@@ -6,8 +6,8 @@ see the [README](../README.md#run-it-locally).
 
 ## Production
 
-The live v2 preview is <https://46.101.232.190>. The original wiki still
-serves dykkepedia.com. Vercel is paused and Turso is a historical snapshot.
+The live site is <https://dykkepedia.com>. The read-only wiki is at
+<https://arkiv.dykkepedia.com>. Vercel is paused and Turso is a historical snapshot.
 Do not use the no-argument Vercel deployment or restore its traffic.
 The sole writer is the local Node service on the Frankfurt host.
 
@@ -17,19 +17,21 @@ The sole writer is the local Node service on the Frankfurt host.
    and verify recovery before changes. Never put the recovery key on the server.
    Use `/var/lib/dykkepedia/media/media.sqlite` for read-only imported pictures.
    Both URLs in `/etc/dykkepedia.env` use absolute `file:` paths. There is no remote token.
-3. Follow Debian activation below with accounts disabled until domain launch.
+3. Follow Debian activation below with accounts disabled until recovery and admin checks pass.
    Preserve the [SQLite systemd override](../scripts/ops/sqlite.conf) granting writes only to the edits directory
    in addition to release caches. Do not replace a live file under a running process.
 4. Smoke-test map, history, media, search, editing and moderation. Verify
-   indexing stays off. Pause submissions and reconcile newer local data before
+   indexing is enabled only on the canonical domain. Pause submissions and reconcile newer local data before
    any rollback to another host. Ask before copying a full production database.
 
 The IP certificate uses Certbot in `/opt/certbot`, a systemd service override,
 the webroot challenge and automatic Nginx reload. Verify the short-lived
 certificate with `/opt/certbot/bin/certbot renew --dry-run --cert-name dykkepedia-preview`.
-The active Nginx sites are [preview and preview-http](../scripts/ops/preview.nginx) and `dykkepedia-http`.
-At domain cutover coordinate the default TLS server and shared Nginx rate
-limit and GeoIP definitions. Replace the preview with a redirect after testing.
+Load [dykkepedia](../scripts/ops/dykkepedia.nginx) before
+[preview](../scripts/ops/preview.nginx) for shared log and GeoIP definitions.
+Keep dykkepedia-http for ACME. The IP redirects normal requests to .com,
+but the authenticated monthly export and IP certificate challenges stay on the IP.
+The .com certificate renews via webroot. Expand certificate coverage before adding .no.
 
 ### Frankfurt host
 

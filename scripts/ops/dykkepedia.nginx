@@ -7,15 +7,8 @@ map $request_method $write_client {
 }
 limit_req_zone $write_client zone=writes:10m rate=5r/s;
 server {
-    listen 443 ssl default_server;
-    ssl_reject_handshake on;
-    server_name _;
-    access_log off;
-    return 444;
-}
-server {
     listen 443 ssl;
-    server_name www.dykkepedia.com dykkepedia.no www.dykkepedia.no;
+    server_name www.dykkepedia.com;
     ssl_certificate /etc/letsencrypt/live/dykkepedia.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/dykkepedia.com/privkey.pem;
     access_log /var/log/nginx/dykkepedia.log wiki;
