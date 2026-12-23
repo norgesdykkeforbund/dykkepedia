@@ -3,7 +3,8 @@
 ## Production cutover · 2026-12-23
 
 - [x] Activated 85144f9 with accounts disabled on dykkepedia.com. Redirect www and the preview IP, retain authenticated IP exports. Verified TLS renewal configuration, indexing and read-only archive. Only two user pages changed since the import. Both remain in the archive.
-- [ ] Keep .no unchanged until its separate cutover. Verify live delivery, signed-in transfer, admin passkeys and moderation before enabling accounts. Resolve the backup service user's read access before enabling the deferred timer.
+- [x] After owner approval, switched to the accounts build of 85144f9 on the canonical host. Verified live outbound mail, passkey challenge domain, origin checks, recovery requests, geographic filtering and anonymous moderation denial. Restored encrypted visitor backups before and after the switch. The legacy moderation key no longer grants access.
+- [ ] Confirm real-device admin enrollment, spare passkey, moderation access and a signed-in archive transfer. Keep .no unchanged until its separate cutover. Resolve the backup service user's read access before enabling the deferred timer.
 
 ## Production migration · 2026-12-22
 
@@ -30,7 +31,7 @@ backups and rollback. Retirement of the previous server needs approval.
 - [ ] Allow one month of overlap. Check traffic, archive isolation and rollback before retiring the earlier server. Its SSH server rejected the operator key over both public and private routes.
 - [x] Backfill and verify 786 capture dates across 2,097 originals on Turso and local SQLite.
 - [x] Rehearse release 454b4a2 on the new server behind loopback TLS with read-only media and disposable edits. Check redirects, Spring, historical revisions, profile claims, passkey domain, image resizing and forged country headers. Peak app memory was 179.4 MiB during this light smoke test.
-- [ ] Before domain activation, obtain trusted domain certificates and test the account release. The firewall allows public HTTP and HTTPS plus Tailscale UDP. SSH works over Tailscale. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
+- [x] Obtained trusted .com certificates and tested the account release. The firewall allows public HTTP and HTTPS plus Tailscale UDP. SSH works over Tailscale. The host uses /usr/local/bin/node and the HTTP challenge webroot is /var/www/acme.
 
 - [x] Verify the private Turso snapshot by restoring it in isolation. Keep
   the operator key separate. Independent custody and automated offsite checks remain open.
@@ -39,8 +40,8 @@ backups and rollback. Retirement of the previous server needs approval.
 - [x] Verify SSH and freeze MediaWiki via $wgReadOnly on December 22. Latest revision at freeze was 6514. The rollback copy of LocalSettings.php is in /root on the archive host.
 - [x] Prepare [account transfers](accounts.md) and the approved private admin list. The archive has 127 email addresses on file and no confirmed email flags. Require mailbox verification and a fresh passkey. Eight unique non-admin mailboxes qualify for the shorter reclaim flow after matching the owner-reviewed historical top 50 against surviving accounts, including both qualifying recent contributors. No grants for missing identities. Keep historical attribution separate.
 - [x] On December 23, verified the read-only archive on arkiv.dykkepedia.com, HTTPS, path and query preservation, anonymous transfer login and Resend DNS. Keep .no for redirects only.
-- [ ] Verify signed-in transfer, complete the final sync, verify live mail delivery, then activate the account build only on the canonical origin.
-- [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
+- [x] Checked the final wiki changes, verified mail delivery and activated the account build only on the canonical origin.
+- [ ] Confirm operator access and rollback before retiring the paused Vercel project.
 
 ### Final handoff to NDF
 

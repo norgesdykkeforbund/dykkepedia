@@ -17,7 +17,9 @@ The sole writer is the local Node service on the Frankfurt host.
    and verify recovery before changes. Never put the recovery key on the server.
    Use `/var/lib/dykkepedia/media/media.sqlite` for read-only imported pictures.
    Both URLs in `/etc/dykkepedia.env` use absolute `file:` paths. There is no remote token.
-3. Follow Debian activation below with accounts disabled until recovery and admin checks pass.
+3. Follow Debian activation below with the accounts-enabled package for
+   dykkepedia.com. Verify the accounts-enabled marker, not just the revision.
+   The preview package at the same SHA disables account login and changes moderation access.
    Preserve the [SQLite systemd override](../scripts/ops/sqlite.conf) granting writes only to the edits directory
    in addition to release caches. Do not replace a live file under a running process.
 4. Smoke-test map, history, media, search, editing and moderation. Verify
