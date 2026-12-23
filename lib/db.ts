@@ -145,6 +145,15 @@ async function ensureSchema(db: Client) {
   const existing = new Set((await db.execute("select name from sqlite_master where type = 'table'")).rows.map((row) => String(row.name)));
   const missing = Object.entries(TABLES).filter(([name]) => !existing.has(name));
   if (missing.length > 0) await db.batch(missing.flatMap(([, statements]) => statements), "write");
+  if (accountsEnabled && existing.has("accounts")) {
+    const columns = (await db.execute("pragma table_info(accounts)")).rows;
+    if (!columns.some(column => column.name === "digest_frequency")) {
+      await db.batch([
+        "alter table accounts add column digest_frequency text check(digest_frequency in ('daily','weekly'))",
+        "alter table accounts add column digest_since integer",
+      ], "write");
+    }
+  }
 }
 
 // Next can load the database module in several route bundles in one process.

@@ -8,6 +8,7 @@ import { wikiHref } from "@/lib/wiki-namespaces";
 
 type State = {
   user: { id: string; name: string; admin: boolean; email: string | null } | null;
+  digest?: "off" | "daily" | "weekly";
   keys?: { id: string; current: boolean; created: number }[];
   claim?: { id: string; slug: string; status: "approved" | "pending" | "rejected" | "revoked" };
 };
@@ -43,6 +44,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
   const [verifying, setVerifying] = useState(false);
   const [adminEnrollment, setAdminEnrollment] = useState(newAdmin);
   const [reclaimEmail, setReclaimEmail] = useState("");
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [oldName, setOldName] = useState(requested);
   async function refresh() {
     const response = await fetch("/api/konto", { cache: "no-store" });
@@ -90,7 +92,8 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
   }
   const user = state?.user;
   const claim = state?.claim;
-  const choose = (next: typeof mode) => {
+  const choose = (next: typeof mode, archive = false) => {
+    setArchiveOpen(archive);
     setError("");
     setMode(next);
   };
@@ -198,33 +201,38 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
             )}
             {mode === "request-reclaim" && (
               <>
-                <p>Bruk e-postadressen din fra forrige versjon av Dykkepedia.</p>
-                {requested && previousName}
+                <p>Start med e-postadressen du brukte i forrige versjon av Dykkepedia.</p>
                 {email}
-                <p>Godkjente bidragsytere med egen e-postadresse kan gå rett til «Send engangskode på e-post». Alle andre trenger også en kode fra arkivet.</p>
-                <details className="space-y-3">
+                {requested && previousName}
+                <details className="space-y-3" open={archiveOpen} onToggle={e => setArchiveOpen(e.currentTarget.open)}>
                   <summary className={link + " cursor-pointer"}>Hent eller skriv inn arkivkode</summary>
-                  <p>
-                    <a className={link} href="https://arkiv.dykkepedia.com/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
-                      Logg inn i arkivet og hent overføringskoden
-                    </a>{" "}
-                    (åpnes i en ny fane).
-                  </p>
-                  <label>
-                    Overføringskode fra arkivet
-                    <input className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
-                  </label>
-                  <p className="text-muted-foreground">Ikke del koden med andre. Du skal bare bruke passordet ditt i arkivet.</p>
+                  {archiveOpen && (
+                    <>
+                      <p>Enkelte kontoer krever også en arkivkode. Dette gjelder blant annet administratorer og brukere som delte e-postadresse.</p>
+                      <p>
+                        <a className={link} href="https://arkiv.dykkepedia.com/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
+                          Hent kode i arkivet
+                        </a>{" "}
+                        (ny fane)
+                      </p>
+                      <label className="block">
+                        Arkivkode
+                        <input className={field} name="transfer" autoComplete="off" spellCheck={false} autoCapitalize="none" />
+                      </label>
+                      <p className="text-muted-foreground">Bruk passordet bare i arkivet. Ikke del koden med andre.</p>
+                    </>
+                  )}
                 </details>
               </>
             )}
             {mode === "reclaim" && (
               <>
-                <p role="status">Hvis opplysningene stemmer, får du en engangskode på e-post. Koden er gyldig i 15 minutter.</p>
+                <p role="status">Hvis opplysningene stemmer, får du en kode på e-post. Den er gyldig i 15 minutter.</p>
                 {code}
                 <p className="text-muted-foreground">
-                  Du oppretter en ny passnøkkel. E-postadressen er privat og kan brukes til gjenoppretting for vanlige medlemmer. Administratorer bør legge til en ekstra passnøkkel.
-                  En administrator må godkjenne koblingen til tidligere bidrag.
+                  {adminEnrollment
+                    ? "Legg til en ekstra passnøkkel etter innlogging. Administratorer kan ikke gjenopprette kontoen med e-post."
+                    : "Brukernavnet er offentlig. E-postadressen er privat og kan brukes til gjenoppretting for vanlige medlemmer. En administrator må godkjenne koblingen til tidligere bidrag."}
                 </p>
               </>
             )}
@@ -265,7 +273,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               {mode === "request" || mode === "request-invite" || mode === "request-reclaim" || mode === "request-admin" ? <Mail size={17} /> : <KeyRound size={17} />}
               {{
                 login: "Logg inn med passnøkkel",
-                "request-reclaim": "Send engangskode på e-post",
+                "request-reclaim": "Send kode på e-post",
                 "request-admin": "Send engangskode på e-post",
                 reclaim: "Opprett passnøkkel",
                 register: "Opprett passnøkkel",
@@ -274,14 +282,14 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
                 recover: "Lag ny passnøkkel",
               }[mode]}
             </button>
-            {(mode === "request-reclaim" || mode === "reclaim") && (
+            {mode === "request-reclaim" && (
               <button type="button" className={link} onClick={() => choose("request-invite")}>
                 Mangler du tilgang til arkivet eller e-posten? Be om invitasjon
               </button>
             )}
-            {mode === "reclaim" && (
-              <button type="button" className={link} onClick={() => choose(adminEnrollment ? "request-admin" : "request-reclaim")}>
-                Endre opplysninger eller be om ny kode
+            {mode === "reclaim" && !adminEnrollment && (
+              <button type="button" className={link} onClick={() => choose("request-reclaim", true)}>
+                Ingen e-post? Prøv med arkivkode
               </button>
             )}
             {mode === "login" ? (
@@ -299,8 +307,8 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
                 </div>
               </>
             ) : (
-              <button type="button" className={link} onClick={() => choose("login")}>
-                {mode === "request-reclaim" ? "Jeg har allerede en passnøkkel" : "Tilbake til innlogging"}
+              <button type="button" className={link} onClick={() => choose(mode === "reclaim" ? (adminEnrollment ? "request-admin" : "request-reclaim") : "login")}>
+                {mode === "reclaim" ? "Endre opplysninger eller be om ny kode" : "Tilbake til innlogging"}
               </button>
             )}
           </form>
@@ -320,6 +328,24 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               Logg ut
             </button>
           </div>
+          {user.admin && (
+            <section className={card}>
+              <h2 className={title}><Mail size={19} /> E-post om moderering</h2>
+              {user.email ? (
+                <>
+                  <label>
+                    Oppsummering til {user.email}
+                    <select className={field} value={state.digest ?? "off"} onChange={e => void run("digest", e.target.value)}>
+                      <option value="off">Av</option>
+                      <option value="daily">Daglig kl. 08</option>
+                      <option value="weekly">Hver mandag kl. 08</option>
+                    </select>
+                  </label>
+                  <p className="text-muted-foreground">Du får bare e-post når det er nye tilbakemeldinger, profilsøknader, kommentarer, dykkelogger eller bilder. Tidene er norsk tid.</p>
+                </>
+              ) : <p>Du trenger en bekreftet e-postadresse for å få oppsummeringer.</p>}
+            </section>
+          )}
           {claiming || claim ? (
             application
           ) : (

@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function openPanel(requested = "Dykker") {
+function openPanel(requested = "Dykker", newAdmin = false) {
   const posts: object[] = [];
   let registered = false;
   vi.stubGlobal("PublicKeyCredential", class {});
@@ -23,7 +23,7 @@ function openPanel(requested = "Dykker") {
     if (body.action === "finish") registered = true;
     return Response.json(body.action === "reclaim" ? { options: {} } : { ok: true });
   });
-  render(<AccountPanel requested={requested} claiming={!!requested} />);
+  render(<AccountPanel requested={requested} claiming={!!requested} newAdmin={newAdmin} />);
   return posts;
 }
 
@@ -32,20 +32,45 @@ it("starts reclaim from login with just an address and keeps it on retry", async
   fireEvent.click(await screen.findByText("Ta tilbake tidligere brukernavn"));
   expect(screen.queryByLabelText("Tidligere brukernavn")).toBeNull();
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
-  fireEvent.click(screen.getByText("Send engangskode på e-post"));
+  fireEvent.click(screen.getByText("Send kode på e-post"));
   fireEvent.click(await screen.findByText("Endre opplysninger eller be om ny kode"));
   expect(screen.getByDisplayValue("test@example.invalid")).toBeTruthy();
   expect(posts).toEqual([{ action: "request-reclaim", profile: "", value: "test@example.invalid", evidence: "" }]);
 });
 
+it("reopens the archive option with the same address if email alone did not work", async () => {
+  const posts = openPanel("");
+  fireEvent.click(await screen.findByText("Ta tilbake tidligere brukernavn"));
+  fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
+  fireEvent.click(screen.getByText("Send kode på e-post"));
+  fireEvent.click(await screen.findByText("Ingen e-post? Prøv med arkivkode"));
+  expect(screen.getByDisplayValue("test@example.invalid")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Arkivkode"), { target: { value: "archive-code" } });
+  fireEvent.click(screen.getByText("Send kode på e-post"));
+  await screen.findByLabelText("Engangskode");
+  expect(posts[1]).toEqual({ action: "request-reclaim", profile: "", value: "test@example.invalid", evidence: "archive-code" });
+});
+
+it("keeps invited administrators on their separate enrollment flow", async () => {
+  const posts = openPanel("", true);
+  fireEvent.change(await screen.findByLabelText("Nytt offentlig brukernavn"), { target: { value: "Testadmin" } });
+  fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "admin@example.invalid" } });
+  fireEvent.click(screen.getByText("Send engangskode på e-post"));
+  await screen.findByLabelText("Engangskode");
+  expect(screen.queryByText(/Prøv med arkivkode/)).toBeNull();
+  fireEvent.click(screen.getByText("Endre opplysninger eller be om ny kode"));
+  expect(screen.getByDisplayValue("Testadmin")).toBeTruthy();
+  expect(posts).toEqual([{ action: "request-admin", profile: "Testadmin", value: "admin@example.invalid" }]);
+});
+
 it("keeps the archive proof, emailed code and fresh passkey in separate steps", async () => {
   const posts = openPanel();
   fireEvent.click(await screen.findByText("Hent eller skriv inn arkivkode"));
-  const archive = await screen.findByRole("link", { name: /hent overføringskoden/ });
+  const archive = await screen.findByRole("link", { name: /Hent kode i arkivet/ });
   expect(archive.getAttribute("href")).toBe("https://arkiv.dykkepedia.com/mediawiki/index.php?title=Spesial:OverforKonto");
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
-  fireEvent.change(screen.getByLabelText("Overføringskode fra arkivet"), { target: { value: "archive-code" } });
-  fireEvent.click(screen.getByText("Send engangskode på e-post"));
+  fireEvent.change(screen.getByLabelText("Arkivkode"), { target: { value: "archive-code" } });
+  fireEvent.click(screen.getByText("Send kode på e-post"));
   fireEvent.change(await screen.findByLabelText("Engangskode"), { target: { value: "email-code" } });
   fireEvent.click(screen.getByText("Opprett passnøkkel"));
   expect((await screen.findByText("Se profil")).getAttribute("href")).toBe("/bidragsyter/Dykker");
@@ -60,7 +85,7 @@ it("keeps the archive proof, emailed code and fresh passkey in separate steps", 
 it("never includes the archive code in an invitation request", async () => {
   const posts = openPanel();
   fireEvent.click(await screen.findByText("Hent eller skriv inn arkivkode"));
-  fireEvent.change(await screen.findByLabelText("Overføringskode fra arkivet"), { target: { value: "archive-code" } });
+  fireEvent.change(await screen.findByLabelText("Arkivkode"), { target: { value: "archive-code" } });
   fireEvent.click(screen.getByText(/Be om invitasjon/));
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "other@example.invalid" } });
   fireEvent.click(screen.getByText("Send forespørsel"));
@@ -74,4 +99,22 @@ it("keeps archived attribution distinct from signed edits under the same name", 
   expect(screen.getByRole("link").getAttribute("href")).toBe("/bidragsyter/A%20B");
   rerender(<Who version={{ by, key: "w1", source: "wiki" }} />);
   expect(screen.getByRole("link").getAttribute("href")).toBe("/wiki/Bruker:A_B");
+});
+
+it("lets an administrator opt into the weekly digest without entering a recipient", async () => {
+  let digest = "off";
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    if (init.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      expect(body).toEqual({ action: "digest", value: "weekly", evidence: "" });
+      digest = body.value;
+      return Response.json({ ok: true });
+    }
+    return Response.json({ user: { name: "Test", admin: true, email: "test@example.invalid" }, digest });
+  });
+  render(<AccountPanel requested="" claiming={false} />);
+  const frequency = await screen.findByRole("combobox", { name: /Oppsummering til/ });
+  expect((frequency as HTMLSelectElement).value).toBe("off");
+  fireEvent.change(frequency, { target: { value: "weekly" } });
+  expect(await screen.findByDisplayValue("Hver mandag kl. 08")).toBeTruthy();
 });

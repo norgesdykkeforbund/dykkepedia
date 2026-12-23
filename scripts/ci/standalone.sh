@@ -24,6 +24,11 @@ export NEXT_TELEMETRY_DISABLED=1
 DYKKEPEDIA_STANDALONE=true bun run build
 
 app=.next/standalone
+if [[ "$NEXT_PUBLIC_ACCOUNTS_ENABLED" == true ]]; then
+  bun build scripts/accounts/digest.ts --target=bun --define 'process.env.NODE_ENV="production"' --outfile "$app/digest.js"
+  cp scripts/ops/dykkepedia-digest.{service,timer} "$app/"
+  TZ=Europe/Oslo bun scripts/ci/digest.ts "$app/digest.js"
+fi
 if [[ -n ${GITHUB_SHA:-} ]]; then
   echo "$GITHUB_SHA" > "$app/revision"
 fi

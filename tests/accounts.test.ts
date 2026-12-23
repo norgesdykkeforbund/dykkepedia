@@ -158,3 +158,27 @@ it("allows signed-out moderation only on local development hosts", async () => {
     vi.unstubAllEnvs();
   }
 });
+
+it("limits summaries to an admin's own mailbox and preserves pending items on frequency changes", async () => {
+  const { db } = await import("@/lib/db");
+  const { session } = await import("@/lib/accounts/session");
+  const cookie = await (await import("./support/session")).testSession("admin");
+  const id = (await session(cookie.split("=")[1]))!.id;
+  const set = async (cookie: string, value: string) => (await accounts.POST(request(cookie, { action: "digest", value }))).status;
+  const client = await db();
+  const cursor = async () => (await client.execute({ sql: "select digest_since from accounts where id=?", args: [id] })).rows[0].digest_since;
+  expect(await set("", "weekly")).toBe(401);
+  expect(await set(other, "weekly")).toBe(403);
+  expect(await set(cookie, "weekly")).toBe(409);
+  await client.execute({ sql: "update accounts set email=? where id=?", args: ["digest@example.invalid", id] });
+  expect((await (await accounts.GET(request(cookie))).json()).digest).toBe("off");
+  expect(await set(cookie, "hourly")).toBe(400);
+  expect(await set(cookie, "weekly")).toBe(200);
+  expect((await (await accounts.GET(request(cookie))).json()).digest).toBe("weekly");
+  const since = await cursor();
+  expect(since).toBeTruthy();
+  expect(await set(cookie, "daily")).toBe(200);
+  expect(await cursor()).toBe(since);
+  expect((await accounts.POST(request(cookie, { action: "digest", value: "off" }, { "x-vercel-ip-country": "DE" }))).status).toBe(200);
+  expect(await cursor()).toBeNull();
+});

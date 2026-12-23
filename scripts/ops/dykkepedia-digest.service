@@ -1,0 +1,18 @@
+[Unit]
+Description=Send opted-in Dykkepedia moderation summaries
+After=network-online.target
+ConditionPathExists=/srv/dykkepedia/current/digest.js
+[Service]
+Type=oneshot
+User=dykkepedia
+WorkingDirectory=/srv/dykkepedia/current
+EnvironmentFile=/etc/dykkepedia.env
+Environment=TZ=Europe/Oslo
+ExecStart=/usr/local/bin/bun digest.js
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dykkepedia/edits
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077
+TimeoutStartSec=5min

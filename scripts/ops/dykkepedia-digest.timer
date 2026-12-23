@@ -1,0 +1,7 @@
+[Unit]
+Description=Check daily and weekly Dykkepedia summaries at 08:00 Oslo time
+[Timer]
+OnCalendar=*-*-* 08:00:00 Europe/Oslo
+Persistent=true
+[Install]
+WantedBy=timers.target

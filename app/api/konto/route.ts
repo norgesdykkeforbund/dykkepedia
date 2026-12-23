@@ -32,6 +32,9 @@ export async function GET(request: NextRequest) {
   ).rows[0];
   return json({
     user: { id: user.id, name: user.name, email: user.email, admin: user.admin },
+    digest: user.admin ? (await client.execute({
+      sql: "select digest_frequency from accounts where id=?", args: [user.id],
+    })).rows[0]?.digest_frequency ?? "off" : undefined,
     keys: keys.rows.map((row) => ({ ...row, current: user.credential === row.id })),
     claim,
   });
@@ -50,7 +53,7 @@ export async function POST(request: NextRequest) {
   if (rateLimited("accounts", address, 60, 600_000)) return fail(429, "Vent litt før du prøver igjen.");
   const body = await readJson<Input>(request, 50_000);
   const action = body?.action;
-  if (!changesAllowed(request) && action !== "login" && action !== "finish" && action !== "logout") {
+  if (!changesAllowed(request) && !(action === "digest" && body?.value === "off") && action !== "login" && action !== "finish" && action !== "logout") {
     return fail(403, "Dykkepedia kan bare endres fra Norge.");
   }
   const value = typeof body?.value === "string" ? body.value.trim() : "";
@@ -125,6 +128,18 @@ export async function POST(request: NextRequest) {
     }
 
     if (!user) return fail(401, "Logg inn først.");
+    if (action === "digest") {
+      if (!user.admin) return fail(403, "Krever administratortilgang.");
+      if (!["off", "daily", "weekly"].includes(value)) return fail(400, "Velg hvor ofte du vil ha e-post.");
+      const frequency = value === "off" ? null : value;
+      const result = await client.execute({
+        sql: `update accounts set digest_frequency=?,
+                digest_since=case when ? is null then null else coalesce(digest_since, ?) end
+              where id=? and role='admin' and generation=? and (? is null or length(email)>0)`,
+        args: [frequency, frequency, Date.now(), user.id, user.generation, frequency],
+      });
+      return result.rowsAffected ? ok() : fail(409, "Kontroller e-postadressen og logg inn på nytt.");
+    }
     if (action === "claim") {
       const slug = resolveInNamespace("Bruker:" + value);
       if (!slug || !getPerson(slug)) return fail(404, "Fant ikke brukeren.");

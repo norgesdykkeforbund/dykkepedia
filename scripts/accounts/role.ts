@@ -8,7 +8,7 @@ if (extra !== undefined || !/^[a-f0-9-]{36}$/.test(id ?? "") || !["admin", "memb
 const client = await db();
 const [result] = await client.batch(
   [
-    { sql: "update accounts set role=?, generation=generation+1 where id=? and role<>? returning name", args: [role, id, role] },
+    { sql: "update accounts set role=?, digest_frequency=null, digest_since=null, generation=generation+1 where id=? and role<>? returning name", args: [role, id, role] },
     { sql: "update sessions set expires=0 where account=? and changes()>0", args: [id] },
   ],
   "write"

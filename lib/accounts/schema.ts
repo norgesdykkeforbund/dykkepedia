@@ -4,7 +4,8 @@ export const accountTables = {
     `create table if not exists accounts (
     id text primary key, name text not null, name_key text not null unique,
     email text unique, role text not null default 'member' check(role in ('member','admin')),
-    generation integer not null default 0, created integer not null
+    generation integer not null default 0, created integer not null,
+    digest_frequency text check(digest_frequency in ('daily','weekly')), digest_since integer
   )`,
   ],
   credentials: [

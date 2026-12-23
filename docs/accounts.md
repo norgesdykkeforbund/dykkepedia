@@ -30,6 +30,23 @@ EDITS_DATABASE_URL=file:data/edits.sqlite bun run dev
    the name. Check that signup preserves it. Apply from the new account. Test approval and revocation with a different admin account.
    Check the links in both directions. Neither evidence nor email is public.
 
+## Moderation email · December 23
+
+Admins opt in on /konto using their verified account address. The default is off.
+The timer runs at 08:00 Europe/Oslo. Weekly delivery covers activity through
+Monday at 08:00. Switching schedules preserves the last processed boundary.
+Opting out clears it and opting back in starts with new activity. Demotion
+through the role CLI clears the preference. A digest includes counts of new
+unhandled feedback, pending profile claims, visible comments (including
+check-ins), and visible page uploads. Empty periods are silent. No submitted
+text, personal details or photos leave the site in a summary.
+
+The accounts package contains the Bun job and systemd units. Deployment installs
+the timer on the droplet. Check `systemctl list-timers dykkepedia-digest.timer`
+and `journalctl -u dykkepedia-digest.service`. Failed sends leave the cursor
+unchanged for the next run. Run `TZ=Europe/Oslo bun scripts/ci/digest.ts`
+with synthetic recipients to check migration and scheduling without sending mail.
+
 ## Returning contributors · December 22
 
 The MediaWiki freeze found no authenticated email flags. For an ordinary

@@ -40,6 +40,11 @@ if activate_release "$release" && ready; then
   if [[ -d /etc/dykkepedia-backup ]]; then
     install -m 0640 -g dykkepedia-backup "$release/revision" /etc/dykkepedia-backup/revision
   fi
+  if [[ -f $release/digest.js ]]; then
+    install -m 644 "$release"/dykkepedia-digest.{service,timer} /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable --now dykkepedia-digest.timer
+  fi
   echo "Running $sha on loopback. Verify HTTPS before opening traffic."
   exit 0
 fi
