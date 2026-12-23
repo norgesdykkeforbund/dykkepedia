@@ -205,7 +205,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
                 <details className="space-y-3">
                   <summary className={link + " cursor-pointer"}>Hent eller skriv inn arkivkode</summary>
                   <p>
-                    <a className={link} href="https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
+                    <a className={link} href="https://arkiv.dykkepedia.com/mediawiki/index.php?title=Spesial:OverforKonto" target="_blank" rel="noreferrer">
                       Logg inn i arkivet og hent overføringskoden
                     </a>{" "}
                     (åpnes i en ny fane).

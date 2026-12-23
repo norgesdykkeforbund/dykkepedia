@@ -75,7 +75,7 @@ Register a spare key immediately.
 Keep the archive read-only. Install the proof page from a reviewed package
 on the archive host via `scripts/deploy.sh --mediawiki-transfer`. Keep the
 signing key under /etc/dykkepedia-transfer on that host only. Serve the
-archive over HTTPS at arkiv.dykkepedia.no. Check anonymous login redirection,
+archive over HTTPS at arkiv.dykkepedia.com. Check anonymous login redirection,
 a real signed-in transfer and the public read-only flag before cutover.
 
 Pipe `scripts/accounts/legacy-export.sql` over private SSH using MariaDB's

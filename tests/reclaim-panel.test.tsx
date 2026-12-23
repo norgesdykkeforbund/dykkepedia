@@ -42,7 +42,7 @@ it("keeps the archive proof, emailed code and fresh passkey in separate steps", 
   const posts = openPanel();
   fireEvent.click(await screen.findByText("Hent eller skriv inn arkivkode"));
   const archive = await screen.findByRole("link", { name: /hent overføringskoden/ });
-  expect(archive.getAttribute("href")).toBe("https://arkiv.dykkepedia.no/mediawiki/index.php?title=Spesial:OverforKonto");
+  expect(archive.getAttribute("href")).toBe("https://arkiv.dykkepedia.com/mediawiki/index.php?title=Spesial:OverforKonto");
   fireEvent.change(screen.getByLabelText("E-postadresse"), { target: { value: "test@example.invalid" } });
   fireEvent.change(screen.getByLabelText("Overføringskode fra arkivet"), { target: { value: "archive-code" } });
   fireEvent.click(screen.getByText("Send engangskode på e-post"));

@@ -3,7 +3,7 @@
 ## Production migration · 2026-12-22
 
 The owner approved launch on dykkepedia.com, redirects from .no and www,
-a preserved MediaWiki at arkiv.dykkepedia.no and retirement of the Vercel
+a preserved MediaWiki at arkiv.dykkepedia.com and retirement of the Vercel
 site after verification. The owner subsequently chose local SQLite for the new server.
 
 - [x] Replace the Vercel preview with <https://46.101.232.190> on release

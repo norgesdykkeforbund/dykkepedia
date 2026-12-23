@@ -2,8 +2,8 @@
 defined( 'MEDIAWIKI' ) || exit;
 
 // The archive and live site must never share a session or redirect a login to HTTP.
-if ( ( $_SERVER['HTTP_HOST'] ?? '' ) === 'arkiv.dykkepedia.no' ) {
-    $wgServer = 'https://arkiv.dykkepedia.no';
+if ( ( $_SERVER['HTTP_HOST'] ?? '' ) === 'arkiv.dykkepedia.com' ) {
+    $wgServer = 'https://arkiv.dykkepedia.com';
     $wgCanonicalServer = $wgServer;
     $wgCookieSecure = true;
     $wgCookieDomain = '';
