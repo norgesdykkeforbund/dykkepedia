@@ -24,7 +24,8 @@ export function Footer() {
             <Link href="/siste-endringer" className="text-muted-foreground underline">
               Siste endringer
             </Link>
-            <Link href="/om#personvern" className="text-muted-foreground underline">Personvern</Link>
+            <Link href="/personvern" className="text-muted-foreground underline">Personvern</Link>
+            <Link href="/rettigheter" className="text-muted-foreground underline">Rettigheter</Link>
             {accountsEnabled && <AccountLink />}
           </p>
         </div>
@@ -42,7 +43,7 @@ export function Footer() {
             , med mindre annet er angitt.
           </p>
           <p>
-            Kart © OpenStreetMap. Sjødybder og tidevann: Kartverket. Vær og hav: MET Norway, Open-Meteo. <Link href="/om#kilder" className="underline">Lisenser</Link>
+            Kart © OpenStreetMap. Sjødybder og tidevann: Kartverket. Vær og hav: MET Norway, Open-Meteo. <Link href="/rettigheter#kilder" className="underline">Lisenser</Link>
           </p>
         </div>
       </div>

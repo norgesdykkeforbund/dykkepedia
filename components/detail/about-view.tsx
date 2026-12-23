@@ -86,50 +86,8 @@ function Definition({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea }) {
-  const field: RenderArea = edit ?? ((_, content) => content);
-  return (
-    <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6">
-      <article>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{page.title}</h1>
-        {accountsEnabled && <ProjectActions slug={page.slug} editing={!!edit} />}
-        {page.image && field("image", <WholeImage image={page.image} />)}
-        {field("text", <WikiContent blocks={page.blocks} className="mt-4 mb-5 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />)}
-        {edit && !page.image && edit("image", null, "my-5")}
-        <ul id={page.blocks.some(block => block.type === "heading" && block.id === "historie") ? undefined : "historie"} className="divide-y divide-border border-y border-border [&_a]:text-link">
-          {HISTORY.map((item) => (
-            <li key={item.slug} className="py-3">
-              <Link href={wikiHref(item.slug)} className="font-semibold underline">
-                {item.title}
-              </Link>
-              <span className="block text-sm text-muted-foreground">{item.note}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
-
-      <Section id="nivaer" title="Nivåer">
-        <ul className="divide-y divide-border border-y border-border">
-          {LEVEL_ORDER.map((level) => {
-            const info = CMAS_LEVELS[level];
-            return (
-              <li key={level} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-4 sm:grid-cols-[4.5rem_12rem_minmax(0,1fr)]">
-                <span className="pt-0.5">
-                  <LevelBadge level={level} />
-                </span>
-                <p>
-                  <span className="font-semibold text-ink">{info.name}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {[info.cmas, info.depthLimit ? `til ${info.depthLimit} m` : null].filter(Boolean).join(" · ")}
-                  </span>
-                </p>
-                {info.description ? <p className="col-start-2 mt-1 text-sm leading-6 sm:col-start-3 sm:mt-0">{info.description}</p> : null}
-              </li>
-            );
-          })}
-        </ul>
-      </Section>
-
+export function RightsView() {
+  return <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6"><h1 className="font-display text-4xl font-bold text-ink">Rettigheter</h1>
       <Section id="kilder" title="Data og lisenser">
         <p id="lisens" className="scroll-mt-[calc(var(--sticky-top)+1rem)]">
           Tekst og bilder på Dykkepedia er tilgjengelig under{" "}
@@ -143,6 +101,7 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
           </Link>
           .
         </p>
+        <p>Kunnskapen kan brukes til ikke-kommersielle formål i tråd med lisensen. Norges Dykkeforbund har ansvar for driften av Dykkepedia og tar ikke ansvar for bruk av data på andre plattformer.</p>
         <p>
           Alle bildene, også de som ikke står på noen side nå, finnes i <Link href="/bilder">bildearkivet</Link>.
         </p>
@@ -193,14 +152,69 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
         </p>
       </Section>
 
-      <Section id="personvern" title="Personvern">
+  </div>;
+}
+
+export function PrivacyView() {
+  return <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6"><h1 className="font-display text-4xl font-bold text-ink">Personvern</h1>
+      <Section id="personvern" title="Slik behandler vi opplysninger">
         <p>Artikler, endringshistorikk, bilder og kommentarer er offentlige. Tilbakemeldinger og kontaktopplysninger du sender med dem, går til administratorene.</p>
         <p>En informasjonskapsel kjenner igjen nettleseren din når du stemmer eller sletter egne kommentarer. Ber du om kjøretid, sendes en avrundet posisjon til rutetjenesten OSRM.</p>
         {accountsEnabled && (
           <p>Brukernavnet og bidragene du signerer, vises på profilen din. E-postadressen og dokumentasjon for tidligere profiler publiseres ikke. Når du tar tilbake et brukernavn, sammenligner vi adressen du oppgir med en beskyttet kontrollverdi fra forrige versjon av Dykkepedia. Resend leverer bekreftelseskoden på e-post.</p>
         )}
-        <p><a href="#kontakt" className="underline">Kontakt oss</a> for innsyn, retting eller sletting.</p>
+        <p><a href="/om#kontakt" className="underline">Kontakt oss</a> for innsyn, retting eller sletting.</p>
       </Section>
+
+  </div>;
+}
+
+export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea }) {
+  const field: RenderArea = edit ?? ((_, content) => content);
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6">
+      <article>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{page.title}</h1>
+        {accountsEnabled && <ProjectActions slug={page.slug} editing={!!edit} />}
+        {page.image && field("image", <WholeImage image={page.image} />)}
+        {field("text", <WikiContent blocks={page.blocks} className="mt-4 mb-5 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />)}
+        {edit && !page.image && edit("image", null, "my-5")}
+        <ul id={page.blocks.some(block => block.type === "heading" && block.id === "historie") ? undefined : "historie"} className="divide-y divide-border border-y border-border [&_a]:text-link">
+          {HISTORY.map((item) => (
+            <li key={item.slug} className="py-3">
+              <Link href={wikiHref(item.slug)} className="font-semibold underline">
+                {item.title}
+              </Link>
+              <span className="block text-sm text-muted-foreground">{item.note}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <Section id="nivaer" title="Nivåer">
+        <ul className="divide-y divide-border border-y border-border">
+          {LEVEL_ORDER.map((level) => {
+            const info = CMAS_LEVELS[level];
+            return (
+              <li key={level} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 py-4 sm:grid-cols-[4.5rem_12rem_minmax(0,1fr)]">
+                <span className="pt-0.5">
+                  <LevelBadge level={level} />
+                </span>
+                <p>
+                  <span className="font-semibold text-ink">{info.name}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[info.cmas, info.depthLimit ? `til ${info.depthLimit} m` : null].filter(Boolean).join(" · ")}
+                  </span>
+                </p>
+                {info.description ? <p className="col-start-2 mt-1 text-sm leading-6 sm:col-start-3 sm:mt-0">{info.description}</p> : null}
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+
+      <p id="kilder"><Link href="/rettigheter" className="text-link underline">Rettigheter og lisenser</Link></p>
+      <p id="personvern"><Link href="/personvern" className="text-link underline">Personvern</Link></p>
 
       <Section id="kontakt" title="Kontakt oss">
         <dl>

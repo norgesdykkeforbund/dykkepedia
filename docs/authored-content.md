@@ -232,7 +232,7 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 ## Historical links and invitations · 2026-12-17
 
 - Registration uses «Jeg har en invitasjon», «Invitasjonskode» and «Invitasjonskoden er ugyldig eller utløpt.» Email is optional recovery only.
-- «Personvern» in the footer links to /om#personvern. The notice in `components/detail/about-view.tsx` covers public contributions, private feedback, the visitor cookie, directions, contact and, when enabled, account attribution, claims and recovery.
+- «Personvern» and «Rettigheter» in the footer link to /personvern and /rettigheter. The former /om fragments remain as links to the new pages. The notice in `components/detail/about-view.tsx` covers public contributions, private feedback, the visitor cookie, directions, contact and, when enabled, account attribution, claims and recovery.
 - History and old script links use «Denne versjonen finnes ikke i arkivet.» Unknown titles use «Siden finnes ikke.» and «Søk i Dykkepedia». Retired worklists use «Denne siden er utgått.» and «Kildekode og feilrapportering».
 - The file view uses «Bildearkiv», «Lastet opp av», «Vis originalfilen», «med mindre annet er angitt» and «Brukt med tillatelse fra». File descriptions without media use «Filen mangler i arkivet.» and «Filbeskrivelse fra». Gallery captions without the video use «Videoen mangler.»
 - Imported organisation tables use «Kontaktopplysninger» with the source year. The fact editor uses «Merknad om dybde» and «Merknad om adkomst». Closed places label their records «Tidligere gassfylling» and «Tidligere åpningstider».
