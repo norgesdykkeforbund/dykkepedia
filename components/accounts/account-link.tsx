@@ -35,14 +35,14 @@ export function ProjectActions({ slug, editing = false }: { slug: string; editin
   );
 }
 
-export function AccountLink({ header = false }: { header?: boolean }) {
+export function AccountLink({ header = false, onClick }: { header?: boolean; onClick?: () => void }) {
   const { signedIn } = useAccountStatus();
   return (
-    <Link href="/konto" className={header
-      ? "flex h-10 shrink-0 items-center rounded-lg border border-white/40 px-3 max-sm:w-10 max-sm:justify-center max-sm:border-transparent max-sm:px-0 text-sm font-semibold text-primary-foreground hover:bg-white/10"
+    <Link href="/konto" onClick={onClick} className={header
+      ? "flex h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 lg:h-10 lg:border lg:border-white/40 text-sm font-semibold text-primary-foreground hover:bg-white/10"
       : "text-sm text-muted-foreground underline underline-offset-2"}>
-      {header && <UserRound aria-hidden size={21} className="sm:hidden" />}
-      <span className={header ? "max-sm:sr-only" : undefined}>{signedIn ? "Min konto" : "Logg inn"}</span>
+      {header && <UserRound aria-hidden size={18} className="lg:hidden" />}
+      {signedIn ? "Min konto" : "Logg inn"}
     </Link>
   );
 }

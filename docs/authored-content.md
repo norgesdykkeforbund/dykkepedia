@@ -147,7 +147,7 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 ### Other
 
-- `components/site-header.tsx`: the single-row header keeps search, account access and the owl visible. On narrow screens «Meny» opens Kart, Oversikt, Legg til and Om. «Lukk meny» closes the list. Compact search shows «Søk».
+- `components/site-header.tsx`: the single-row header keeps search and the owl visible. On narrow screens «Meny» opens Kart, Oversikt, Legg til, Om and «Logg inn» or «Min konto». «Lukk meny» closes the list. Compact search shows «Søk».
 - `app/not-found.tsx`: "Siden finnes ikke" and navigation links.
 - `components/lightbox.tsx` (a picture clicked on any page opens enlarged over it): "2 av 7", "Vis originalfilen", and the button names Lukk, Forrige bilde, Neste bilde. The caption is the picture's own.
   - The picture's facts under the caption (2026-12-05): "Tatt {dato} kl. {tid}" (the camera's time as recorded) with "· Lastet opp av {navn}", or "Lastet opp {dato} av {navn}" when the camera gave no date; "{lisens}, med mindre annet er angitt" (from `lib/licence.ts`); and for pictures the Tillatelser page covers "Brukt med tillatelse fra {kilde}". The uploader is never called «Foto». The description between caption and facts is the picture's own old description, as written.

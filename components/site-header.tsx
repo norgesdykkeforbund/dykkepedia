@@ -104,7 +104,7 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
           <div
             id="main-navigation"
             className={cn(
-              "absolute right-2 top-full mt-1 w-52 rounded-xl bg-primary p-2 shadow-float lg:static lg:mt-0 lg:flex lg:w-auto lg:gap-1 lg:p-0 lg:shadow-none",
+              "absolute right-2 top-full mt-1 w-52 max-lg:max-h-[calc(100dvh-var(--header-h)-0.5rem)] max-lg:overflow-y-auto rounded-xl bg-primary p-2 shadow-float lg:static lg:mt-0 lg:flex lg:w-auto lg:items-center lg:gap-1 lg:p-0 lg:shadow-none",
               !open && "hidden"
             )}
           >
@@ -122,9 +122,13 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            {accountsEnabled && (
+              <div className="mt-1 border-t border-white/20 pt-1 lg:ml-3 lg:mt-0 lg:border-0 lg:pt-0">
+                <AccountLink header onClick={() => setOpen(false)} />
+              </div>
+            )}
           </div>
         </nav>
-        {accountsEnabled && <AccountLink header />}
         <a href="https://ndf.no/" className="flex size-10 shrink-0 items-center justify-center rounded-lg outline-offset-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
           {/* The owl occupies the left 434 px of the 442 px tall footer logo. */}
           <Image unoptimized src="/logo/norges-dykkeforbund.png" width={1641} height={442} className="size-9 object-cover object-left lg:size-10" alt="Norges Dykkeforbund" />
