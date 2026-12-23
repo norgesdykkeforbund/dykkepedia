@@ -97,9 +97,13 @@ export function SiteSearch({ className }: { className?: string }) {
 
   useEffect(() => {
     if (!open) return;
-    const close = (event: PointerEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
+    const close = (event: Event) => !box.current?.contains(event.target as Node) && setOpen(false);
     document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
+    };
   }, [open]);
 
   const finish = () => {
@@ -146,8 +150,9 @@ export function SiteSearch({ className }: { className?: string }) {
 
   return (
     <div ref={box} className={cn("relative", className)}>
-      <label className="flex h-10 items-center gap-2 rounded-lg border border-transparent bg-card px-3 text-foreground shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/40">
+      <label className="relative flex h-10 items-center gap-2 rounded-lg border border-transparent bg-card px-3 text-foreground shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/40">
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        {!value && <span aria-hidden className="pointer-events-none absolute left-9 text-muted-foreground md:hidden">Søk</span>}
         <input
           type="search"
           role="combobox"
@@ -184,10 +189,10 @@ export function SiteSearch({ className }: { className?: string }) {
               setOpen(false);
             }
           }}
-          className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none focus-visible:outline-none placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none placeholder:text-transparent lg:text-[15px] md:placeholder:text-muted-foreground/80 [&::-webkit-search-cancel-button]:hidden"
         />
         {value ? (
-          <button type="button" onClick={() => setValue("")} className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Tøm søk">
+          <button type="button" onClick={() => setValue("")} className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Tøm søk">
             <X className="size-4" aria-hidden />
           </button>
         ) : null}
@@ -197,7 +202,7 @@ export function SiteSearch({ className }: { className?: string }) {
           id={listId}
           role="listbox"
           aria-label="Forslag"
-          className="absolute inset-x-0 top-full z-[1100] mt-1 max-h-[min(70vh,32rem)] overflow-y-auto rounded-xl border border-border bg-card py-1 text-foreground shadow-float"
+          className="fixed inset-x-2 top-[var(--header-h)] z-[1100] md:absolute md:inset-x-0 md:top-full mt-1 max-h-[min(70vh,32rem)] overflow-y-auto rounded-xl border border-border bg-card py-1 text-foreground shadow-float"
         >
           {items.map((item, index) =>
             item.type === "text" ? (

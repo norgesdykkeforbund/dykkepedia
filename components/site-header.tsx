@@ -3,7 +3,8 @@
 import Link from "@/components/hover-prefetch-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AccountLink } from "@/components/accounts/account-link";
 import { accountsEnabled } from "@/lib/accounts/enabled";
@@ -41,22 +42,40 @@ function lastBreath(link: HTMLElement) {
   });
 }
 
-/**
- * Full width, so the logo lines up with the map's side panel. On wide screens
- * the search starts where the map does, right of the 400px panel; on narrow
- * ones it has a row of its own; the height of both is `--header-h` (app/globals.css). The line under it is an inset
- * shadow, not a border, so the header is exactly that high: the map page fills the window below it to the pixel.
- *
- * `logo` is the picture inside the link to the map (components/site-logo.tsx). It comes from the layout, so it
- * stays out of this file's script; it shows the link's focus ring itself. Hovered with a mouse or focused from the
- * keyboard, the link gets `data-dl`, which sets the diver breathing out (components/site-logo.css). Leaving stops
- * the breathing without making the bubbles vanish: see `lastBreath`.
- */
+/** Keep the map height stable by opening narrow navigation over the page. */
 export function SiteHeader({ logo }: { logo: ReactNode }) {
   const pathname = usePathname() ?? "/";
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    wide.addEventListener("change", close);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      wide.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
     <header className="sticky top-0 z-[1000] shrink-0 bg-primary text-primary-foreground shadow-[inset_0_-1px_0_rgb(255_255_255/0.1)]">
-      <div className="grid h-[var(--header-h)] grid-cols-[auto_minmax(0,1fr)] grid-rows-[3.5rem_3rem] items-center gap-x-2 px-3 min-[360px]:px-4 lg:flex lg:gap-x-4">
+      <div className="site-header-row flex h-[var(--header-h)] items-center gap-1 px-2 min-[360px]:gap-2 min-[360px]:px-3 sm:px-4 lg:gap-4">
         <Link
           href="/"
           onPointerEnter={(event) => event.pointerType !== "touch" && event.currentTarget.setAttribute("data-dl", "")}
@@ -64,37 +83,52 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
           onPointerLeave={(event) => event.pointerType !== "touch" && !event.currentTarget.matches(":focus-visible") && lastBreath(event.currentTarget)}
           onBlur={(event) => !event.currentTarget.matches(":hover") && lastBreath(event.currentTarget)}
           onAnimationEnd={(event) => event.animationName === "dl-rise" && (event.target as Element).matches(".dl-b circle:last-child") && event.currentTarget.removeAttribute("data-dl")}
-          className="group flex h-14 items-center gap-2.5 text-primary-foreground no-underline focus-visible:outline-none lg:w-[calc(400px-2rem)]" aria-label="Dykkepedia – til kartet">
+          className="group flex h-14 shrink-0 items-center text-primary-foreground no-underline focus-visible:outline-none xl:w-[calc(400px-2rem)]" aria-label="Dykkepedia – til kartet">
           {logo}
         </Link>
-        <nav aria-label="Hovedmeny" className="ml-auto flex h-14 items-center gap-0.5 sm:gap-1 lg:order-3">
-          {NAV.map((item) => {
-            const active = item.match(pathname);
-            return (
+        <Suspense fallback={<div className="h-10 min-w-0 flex-1 lg:max-w-[26rem]" />}>
+          <SiteSearch className="min-w-0 flex-1 lg:max-w-[26rem]" />
+        </Suspense>
+        <nav ref={menu} aria-label="Hovedmeny" className="ml-auto shrink-0">
+          <button
+            ref={toggle}
+            type="button"
+            aria-expanded={open}
+            aria-controls="main-navigation"
+            aria-label={open ? "Lukk meny" : "Meny"}
+            onClick={() => setOpen(!open)}
+            className="grid size-10 place-items-center rounded-lg hover:bg-white/10 aria-expanded:bg-white/10 lg:hidden"
+          >
+            {open ? <X aria-hidden /> : <Menu aria-hidden />}
+          </button>
+          <div
+            id="main-navigation"
+            className={cn(
+              "absolute right-2 top-full mt-1 w-52 rounded-xl bg-primary p-2 shadow-float lg:static lg:mt-0 lg:flex lg:w-auto lg:gap-1 lg:p-0 lg:shadow-none",
+              !open && "hidden"
+            )}
+          >
+            {NAV.map(item => (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                aria-current={item.match(pathname) ? "page" : undefined}
                 className={cn(
-                  "relative whitespace-nowrap rounded-md px-1 py-2 text-[13px] font-semibold min-[360px]:px-2 min-[360px]:text-sm text-primary-foreground/75 no-underline transition-colors hover:bg-white/10 hover:text-primary-foreground sm:px-3",
-                  active && "text-primary-foreground after:absolute after:inset-x-1 min-[360px]:after:inset-x-2 after:-bottom-[9px] sm:after:inset-x-3 after:h-[3px] after:rounded-full after:bg-accent"
+                  "relative block whitespace-nowrap rounded-md px-3 py-3 text-sm font-semibold text-primary-foreground/80 no-underline hover:bg-white/10 hover:text-primary-foreground lg:py-2",
+                  item.match(pathname) && "text-primary-foreground max-lg:bg-white/15 lg:after:absolute lg:after:inset-x-3 lg:after:-bottom-[9px] lg:after:h-[3px] lg:after:rounded-full lg:after:bg-accent"
                 )}
               >
                 {item.label}
               </Link>
-            );
-          })}
+            ))}
+          </div>
         </nav>
-        <div className="col-span-full mb-2 flex min-w-0 gap-2 lg:contents">
-          <Suspense fallback={<div className="h-10 flex-1 lg:order-2 lg:flex-none lg:w-[26rem]" />}>
-            <SiteSearch className="min-w-0 flex-1 lg:order-2 lg:w-[26rem] lg:flex-initial" />
-          </Suspense>
-          {accountsEnabled && <div className="shrink-0 whitespace-nowrap lg:order-4"><AccountLink header /></div>}
-          <a href="https://ndf.no/" className="flex size-10 shrink-0 items-center justify-center rounded-lg outline-offset-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white lg:order-5">
-            {/* The owl occupies the left 434 px of the 442 px tall footer logo. */}
-            <Image unoptimized src="/logo/norges-dykkeforbund.png" width={1641} height={442} className="size-9 object-cover object-left lg:size-10" alt="Norges Dykkeforbund" />
-          </a>
-        </div>
+        {accountsEnabled && <AccountLink header />}
+        <a href="https://ndf.no/" className="flex size-10 shrink-0 items-center justify-center rounded-lg outline-offset-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
+          {/* The owl occupies the left 434 px of the 442 px tall footer logo. */}
+          <Image unoptimized src="/logo/norges-dykkeforbund.png" width={1641} height={442} className="size-9 object-cover object-left lg:size-10" alt="Norges Dykkeforbund" />
+        </a>
       </div>
     </header>
   );

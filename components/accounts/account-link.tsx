@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { readingHref, wikiHref } from "@/lib/wiki-namespaces";
 import Link from "@/components/hover-prefetch-link";
@@ -38,9 +39,10 @@ export function AccountLink({ header = false }: { header?: boolean }) {
   const { signedIn } = useAccountStatus();
   return (
     <Link href="/konto" className={header
-      ? "flex h-10 shrink-0 items-center rounded-lg border border-white/40 px-3 text-sm font-semibold text-primary-foreground hover:bg-white/10"
+      ? "flex h-10 shrink-0 items-center rounded-lg border border-white/40 px-3 max-sm:w-10 max-sm:justify-center max-sm:border-transparent max-sm:px-0 text-sm font-semibold text-primary-foreground hover:bg-white/10"
       : "text-sm text-muted-foreground underline underline-offset-2"}>
-      {signedIn ? "Min konto" : "Logg inn"}
+      {header && <UserRound aria-hidden size={21} className="sm:hidden" />}
+      <span className={header ? "max-sm:sr-only" : undefined}>{signedIn ? "Min konto" : "Logg inn"}</span>
     </Link>
   );
 }

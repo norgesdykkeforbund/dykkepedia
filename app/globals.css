@@ -39,13 +39,14 @@
   --level-2: 0.66 0.15 70;
   --level-3: 0.55 0.19 28;
   --level-tech: 0.32 0.09 300;
-  /* The site header: one row on wide screens, a second row with the search on narrow ones. */
-  --header-h: 6.5rem;
+  --header-h: 3.5rem;
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --header-h: 3.5rem;
+/* Give the query the logo's space while typing. Keep the link in the tab order. */
+@media (max-width: 767px) {
+  .site-header-row:has([role="combobox"]:focus) > a:first-child {
+    width: 0;
+    overflow: hidden;
   }
 }
 
