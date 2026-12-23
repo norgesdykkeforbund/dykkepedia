@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/hover-prefetch-link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -88,7 +89,11 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
           <Suspense fallback={<div className="h-10 flex-1 lg:order-2 lg:flex-none lg:w-[26rem]" />}>
             <SiteSearch className="min-w-0 flex-1 lg:order-2 lg:w-[26rem] lg:flex-initial" />
           </Suspense>
-          {accountsEnabled && <div className="lg:order-4"><AccountLink header /></div>}
+          {accountsEnabled && <div className="shrink-0 whitespace-nowrap lg:order-4"><AccountLink header /></div>}
+          <a href="https://ndf.no/" className="flex size-10 shrink-0 items-center justify-center rounded-lg outline-offset-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white lg:order-5">
+            {/* The owl occupies the left 434 px of the 442 px tall footer logo. */}
+            <Image unoptimized src="/logo/norges-dykkeforbund.png" width={1641} height={442} className="size-9 object-cover object-left lg:size-10" alt="Norges Dykkeforbund" />
+          </a>
         </div>
       </div>
     </header>

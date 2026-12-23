@@ -33,7 +33,8 @@ backups and rollback. Retirement of the previous server needs approval.
 - [x] Check the standalone account build against historical URLs, including dynamic profiles behind TLS termination.
 - [x] Verify SSH and freeze MediaWiki via $wgReadOnly on December 22. Latest revision at freeze was 6514. The rollback copy of LocalSettings.php is in /root on the archive host.
 - [x] Prepare [account transfers](accounts.md) and the approved private admin list. The archive has 127 email addresses on file and no confirmed email flags. Require mailbox verification and a fresh passkey. Eight unique non-admin mailboxes qualify for the shorter reclaim flow after matching the owner-reviewed historical top 50 against surviving accounts, including both qualifying recent contributors. No grants for missing identities. Keep historical attribution separate.
-- [ ] Verify archive DNS, HTTPS and signed-in transfer, complete the final sync, verify Resend DNS and live delivery, then activate the account build only on the canonical origin.
+- [x] On December 23, verified the read-only archive on arkiv.dykkepedia.com, HTTPS, path and query preservation, anonymous transfer login and Resend DNS. Keep .no for redirects only.
+- [ ] Verify signed-in transfer, complete the final sync, verify live mail delivery, then activate the account build only on the canonical origin.
 - [ ] Verify mail, operator passkeys, moderation and trusted country detection before opening accounts. Test rollback, switch hosts, verify indexing and redirects with paths and queries, then retire Vercel.
 
 ### Final handoff to NDF

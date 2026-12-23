@@ -8,7 +8,7 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 ### Branding and agent search
 
-- The header shows a red BETA label. The footer links the Norges Dykkeforbund logo to ndf.no.
+- The header shows a red BETA label. The header links the standalone Norges Dykkeforbund owl to ndf.no on all screens. The footer uses the full logo for the same link.
 - The WebMCP search tool description lives in `lib/agent-search.ts`. Browser input and error messages live in `components/webmcp.tsx`. The remote MCP tool descriptions and query errors live in `app/mcp/route.ts` and `lib/mcp/run.ts`.
 
 ### Safety
