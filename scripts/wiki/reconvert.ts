@@ -24,6 +24,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Tag } from "@/lib/content/types";
+import { inlineText } from "@/lib/doc/model";
 import type { PageDoc } from "@/lib/doc/page-doc";
 import { slugifyTitle } from "@/lib/utils";
 
@@ -50,6 +51,30 @@ for (const slug of ["Aardal", "Hornindalsvatnet", "Høvdingen", "Hydro", "Kilde2
     doc.fields.tags = [...new Set<Tag>([...doc.fields.tags, "freshwater"])].sort();
   };
 }
+// 2026-12-24 (owner): Gisund Dykkerklubb's «Info» text reads as one
+// paragraph. The import left it as two sentences with a «Bildet mangler»
+// line for the club logo (not in the archive) between them. Merge the
+// sentences and drop the placeholder, as a transparent data fix: no
+// revision, nothing in the page's history.
+HAND_FIXES["Gisund_Dykkerklubb"] = (doc) => {
+  for (const section of doc.sections) {
+    const blocks = section.blocks;
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const block = blocks[i];
+      if (block.type === "paragraph" && inlineText(block.content).startsWith("Bildet mangler: Gisund klubblogo")) blocks.splice(i, 1);
+    }
+    for (let i = 0; i + 1 < blocks.length; i++) {
+      const first = blocks[i];
+      const second = blocks[i + 1];
+      if (first.type !== "paragraph" || second.type !== "paragraph") continue;
+      const a = inlineText(first.content);
+      const b = inlineText(second.content);
+      if (!a.endsWith("på Finnsnes hotell.") || b !== "Velkommen til oss.") continue;
+      blocks.splice(i, 2, { type: "paragraph", content: [{ t: "em", c: [{ t: "text", v: `${a} ${b}` }] }] });
+      break;
+    }
+  }
+};
 
 /* A scratch copy of the archive with every main page at its newest text --------- */
 

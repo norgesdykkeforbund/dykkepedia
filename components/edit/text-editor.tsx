@@ -3,12 +3,15 @@
 import type { Editor, Extensions, JSONContent } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, ReactNodeViewRenderer, useEditor } from "@tiptap/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PageKind } from "@/lib/content/types";
 import { placementOf } from "@/lib/doc/picture-edits";
 import { Footnote, Locked, type LockedBlock, MathInline, bodyExtensions, inlineExtensions } from "@/lib/doc/tiptap";
 import { cn } from "@/lib/utils";
 import { FootnoteView, LockedView, MathView } from "@/components/edit/node-views";
+import { EDITABLE, useEdit } from "@/components/edit/edit-context";
+import { usePictures } from "@/components/edit/picture-panel";
+import { Toolbar } from "@/components/edit/toolbar";
 
 const FootnoteNode = Footnote.extend({ addNodeView: () => ReactNodeViewRenderer(FootnoteView) });
 const MathNode = MathInline.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) });
@@ -31,8 +34,6 @@ function withViews(list: Extensions): Extensions {
 export type Registry = {
   /** An editor was created (or destroyed, with null). */
   register: (id: string, editor: Editor | null) => void;
-  /** An editor got focus: the toolbar works on it. */
-  focus: (id: string, editor: Editor) => void;
   /** Something changed in an editor. */
   change: (id: string) => void;
 };
@@ -40,8 +41,12 @@ export type Registry = {
 /**
  * One rich-text box, styled as the text it edits so the page keeps its
  * look: a section of the page ("section"), or one formatted fact such as
- * Parkering ("line": one paragraph, no lists or headings). The caller draws
- * the frame that marks it as editable.
+ * Parkering ("line": one paragraph, no lists or headings). While the box
+ * has focus, the formatting toolbar docks at its top inside the frame: a
+ * section draws its own frame only then, and its per-block frames step
+ * back (app/globals.css); a line's frame is drawn by the caller. Focus
+ * inside a text box nested in this one (a picture's caption) does not
+ * count — that box shows its own toolbar.
  */
 export function TextEditor({
   id,
@@ -62,6 +67,11 @@ export function TextEditor({
   registry: Registry;
   className?: string;
 }) {
+  const { titles } = useEdit();
+  const pictures = usePictures();
+  const box = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+
   // The registry's functions are stable; read them through a ref so the editor is made once.
   const callbacks = useRef(registry);
   useEffect(() => {
@@ -74,9 +84,9 @@ export function TextEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
     editorProps: {
-      // Leave room for the fixed save and formatting controls when typing.
-      scrollMargin: { top: 120, right: 0, bottom: 130, left: 0 },
-      scrollThreshold: { top: 110, right: 0, bottom: 110, left: 0 },
+      // Leave room for the site header and the fixed save controls when typing.
+      scrollMargin: { top: 120, right: 0, bottom: 96, left: 0 },
+      scrollThreshold: { top: 110, right: 0, bottom: 80, left: 0 },
       attributes: {
         class: cn(
           "tiptap prose prose-slate max-w-none focus:outline-none prose-headings:scroll-mt-[calc(var(--sticky-top)+1rem)] prose-headings:text-ink prose-p:leading-7",
@@ -91,9 +101,43 @@ export function TextEditor({
     },
     onCreate: ({ editor: created }) => callbacks.current.register(id, created),
     onDestroy: () => callbacks.current.register(id, null),
-    onFocus: ({ editor: focused }) => callbacks.current.focus(id, focused),
     onUpdate: () => callbacks.current.change(id),
   });
 
-  return <EditorContent editor={editor} />;
+  // The nearest text box around an element: a box is active only for focus
+  // in its own editor or toolbar, not in a box nested inside it.
+  const inOwnBox = (target: EventTarget | null) => target instanceof Element && target.closest("[data-edit-box]") === box.current;
+
+  return (
+    <div
+      ref={box}
+      data-edit-box={variant}
+      data-edit-active={active || undefined}
+      onFocus={(event) => {
+        if (inOwnBox(event.target)) setActive(true);
+      }}
+      onBlur={(event) => {
+        if (!inOwnBox(event.relatedTarget)) setActive(false);
+      }}
+      className={cn(variant === "section" && active && EDITABLE)}
+    >
+      {active && editor ? (
+        <Toolbar
+          editor={editor}
+          kind={kind}
+          line={variant === "line"}
+          titles={titles}
+          onPicture={
+            pictures
+              ? () => {
+                  if (variant === "section") pictures.open({ kind: "insert", editor });
+                }
+              : undefined
+          }
+          className="rounded-t-md border-b border-border bg-muted/40 px-1"
+        />
+      ) : null}
+      <EditorContent editor={editor} />
+    </div>
+  );
 }

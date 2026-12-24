@@ -116,7 +116,6 @@ export function CaptionField({
         editorRef.current = editor;
         registry.register(key, editor);
       },
-      focus: (key, editor) => registry.focus(key, editor),
       change: () => {
         const editor = editorRef.current;
         if (!editor) return;

@@ -338,11 +338,13 @@ math {
   display: flow-root;
 }
 /*
- * Each block in a section editor is its own text box: a dashed frame that
- * darkens on hover, so every paragraph, heading and list stands out as
- * separately editable. The section's outer frame is gone; the boxes are the
- * editable areas. Tables and locked blocks (pictures, videos) keep their own
- * frames (components/edit/picture-cards.tsx `BlockFrame`).
+ * Each block in a section editor is its own text box while the section is
+ * not being edited: a dashed frame that darkens on hover, so every
+ * paragraph, heading and list stands out as separately editable. Once the
+ * section's box has focus, its own frame and the docked formatting toolbar
+ * replace them (components/edit/text-editor.tsx, and the rules below).
+ * Tables and locked blocks (pictures, videos) keep their own frames
+ * (components/edit/picture-cards.tsx `BlockFrame`).
  */
 .tiptap[aria-multiline="true"] > p,
 .tiptap[aria-multiline="true"] > h2,
@@ -379,6 +381,19 @@ math {
 }
 .tiptap[aria-multiline="true"] > p[data-indent]:hover {
   border-left-color: oklch(var(--ink) / 0.45);
+}
+/*
+ * While a section's box is being edited, its own frame and docked toolbar
+ * replace the per-block frames: the blocks keep their padding and margins
+ * so the text does not move, but the dashed frames step back. An indented
+ * paragraph keeps its left rule, as on the page.
+ */
+[data-edit-box="section"][data-edit-active] .tiptap[aria-multiline="true"] > :is(p, h2, h3, h4, ul, ol, blockquote, hr, pre) {
+  border-color: transparent;
+  background-color: transparent;
+}
+[data-edit-box="section"][data-edit-active] .tiptap[aria-multiline="true"] > p[data-indent] {
+  border-left-color: oklch(var(--ink) / 0.25);
 }
 /* A table keeps its own frame but matches the text boxes' spacing. */
 .tiptap[aria-multiline="true"] > .tableWrapper {

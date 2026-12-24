@@ -4,9 +4,10 @@
  * Editing on the page itself: the page's own layout, with the text in
  * editors where it stands and each fact editable where the page shows it
  * (components/edit/entry-editor.tsx for places; articles and discussions
- * here). A floating bar holds the formatting tools, Avbryt and
- * Lagre; Lagre asks what was changed and saves. No preview: what is edited
- * already looks like the page.
+ * here). The formatting tools dock at the top inside the text box being
+ * written in (components/edit/text-editor.tsx); the bottom bar holds
+ * Avbryt and Lagre, and Lagre asks what was changed and saves. No preview:
+ * what is edited already looks like the page.
  *
  * The state is the same as before the page became the editor: a `Draft` of
  * the plain facts and one Tiptap editor per text field, assembled into a
@@ -35,7 +36,7 @@ import { EntryEditor } from "@/components/edit/entry-editor";
 import { HeroEditor, SectionsEditor } from "@/components/edit/page-parts";
 import { PicturesProvider, usePicturePanel } from "@/components/edit/picture-panel";
 import type { Registry } from "@/components/edit/text-editor";
-import { type PageTitle, Toolbar } from "@/components/edit/toolbar";
+import type { PageTitle } from "@/components/edit/toolbar";
 
 type Props = {
   children?: ReactNode;
@@ -79,7 +80,6 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const [{ draft: startDraft, initial }] = useState(() => startEditing(doc));
   const [draft, setDraft] = useState<Draft>(startDraft);
   const [invalid, setInvalid] = useState<Set<string>>(new Set());
-  const [active, setActive] = useState<{ id: string; editor: Editor } | null>(null);
   const [version, setVersion] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -89,7 +89,6 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   const [empty, setEmpty] = useState<ReadonlySet<string>>(
     () => new Set(SECTION_OUTLINES[bodyKind(doc)].filter((def) => !doc.sections.find((section) => section.key === def.key)?.blocks.length).map((def) => `section:${def.key}`))
   );
-  const [textFocused, setTextFocused] = useState(false);
 
   const editors = useRef(new Map<string, Editor>());
   // Pictures in the text: from the archive or uploaded, anywhere but a discussion. A page being
@@ -101,9 +100,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
       register: (id, editor) => {
         if (editor) editors.current.set(id, editor);
         else editors.current.delete(id);
-        setActive((current) => (current && current.id === id && !editor ? null : current));
       },
-      focus: (id, editor) => setActive((current) => (current?.editor === editor ? current : { id, editor })),
       change: (id) => {
         setVersion((value) => value + 1);
         const editor = editors.current.get(id);
@@ -160,21 +157,6 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
       document.removeEventListener("click", onClick, true);
     };
   }, [dirty, saving]);
-
-  // On a phone the formatting tools show only while a text is being written in.
-  useEffect(() => {
-    const check = () => {
-      const element = document.activeElement;
-      setTextFocused(Boolean(element?.closest(".ProseMirror, [data-formatting]")));
-    };
-    const later = () => window.setTimeout(check, 0);
-    document.addEventListener("focusin", check);
-    document.addEventListener("focusout", later);
-    return () => {
-      document.removeEventListener("focusin", check);
-      document.removeEventListener("focusout", later);
-    };
-  }, []);
 
   const update = useCallback((change: Partial<Draft>) => setDraft((current) => ({ ...current, ...change })), []);
   const onValidity = useCallback(
@@ -249,6 +231,7 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
     kind,
     bodyKind: bodyKind(doc),
     slug,
+    titles,
     draft,
     update,
     initial,
@@ -260,8 +243,6 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
   };
 
   const statusText = dirty ? "Ulagrede endringer" : "";
-  const activeEditor = active?.editor ?? null;
-  const activeLine = Boolean(active && !active.id.startsWith("section:"));
 
   return (
     <EditProvider value={context}>
@@ -298,14 +279,6 @@ export function PageEditor({ slug, doc: docProp, parentId: parentProp, canSave, 
               </button>
             </div>
           </div>
-          <Toolbar
-            editor={activeEditor}
-            kind={bodyKind(doc)}
-            line={activeLine}
-            titles={titles}
-            onPicture={pictures ? () => activeEditor && !activeLine && pictures.open({ kind: "insert", editor: activeEditor }) : undefined}
-            className={cn("mx-auto w-full max-w-6xl px-2 pb-1 sm:px-5", creating && "sm:block", textFocused && activeEditor && !panelOpen ? "block" : "hidden")}
-          />
           {!canSave ? <p className="mx-auto max-w-6xl px-4 pb-2 text-sm text-danger-ink sm:px-6">Lagring er ikke satt opp på denne serveren.</p> : null}
           {panelOpen ? (
             <div id={ids.panel} role="dialog" aria-label="Lagre endringene" className="border-t border-border bg-card">

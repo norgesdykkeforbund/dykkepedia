@@ -15,6 +15,7 @@ import { type ReactNode, createContext, useContext, useId, useState } from "reac
 import type { ImageInfo, PageKind } from "@/lib/content/types";
 import { type Draft, parseNumber } from "@/lib/doc/edit-state";
 import { cn } from "@/lib/utils";
+import type { PageTitle } from "@/components/edit/toolbar";
 import { type Registry, TextEditor } from "@/components/edit/text-editor";
 
 export type EditContextValue = {
@@ -23,6 +24,8 @@ export type EditContextValue = {
   bodyKind: PageKind;
   /** Null for a page not yet created. */
   slug: string | null;
+  /** Every page, for the link tool's completions. */
+  titles: PageTitle[];
   draft: Draft;
   update: (change: Partial<Draft>) => void;
   initial: Map<string, JSONContent>;
