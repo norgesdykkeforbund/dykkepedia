@@ -64,6 +64,23 @@ function dropParagraphs(doc: PageDoc, guard: (text: string) => boolean): void {
   }
 }
 
+/**
+ * Strip the missing-media label («Bildet mangler: » / «Videoen mangler. ») from
+ * a note, keeping its caption as a plain paragraph. A note is one em holding
+ * the label text node and then the caption nodes; the em is unwrapped.
+ */
+function stripNoteLabel(doc: PageDoc, guard: (text: string) => boolean): void {
+  for (const section of doc.sections) {
+    for (const block of section.blocks) {
+      if (block.type !== "paragraph" || !guard(inlineText(block.content))) continue;
+      const em = block.content[0];
+      if (block.content.length === 1 && em.t === "em" && em.c[0]?.t === "text" && /^(Bildet mangler: |Videoen mangler\. )$/.test(em.c[0].v)) {
+        block.content = coalesceTexts(em.c.slice(1));
+      }
+    }
+  }
+}
+
 // 2026-12-24 (owner): Gisund Dykkerklubb's «Info» text reads as one paragraph.
 // The import left it as two sentences with a «Bildet mangler» line for the club
 // logo (not in the archive) between them. Merge the sentences, drop the note.
@@ -95,3 +112,28 @@ HAND_FIXES["Helleneset"] = (doc) =>
 
 HAND_FIXES["Trellevika"] = (doc) =>
   joinParagraphs(doc, (a, b) => a.endsWith("Her må det påregnes litt klatring") && b.startsWith("over store molostener"));
+
+// 2026-12-24 (owner): missing-media notes, handled as content policy rather
+// than dropped by regex — credits and descriptions are preserved where they
+// carry real content, redundant labels are removed.
+
+// Kleppesjøen: keep the photographer credits, drop only the «Bildet mangler: » label.
+HAND_FIXES["Kleppesjøen"] = (doc) =>
+  stripNoteLabel(doc, (text) => text === "Bildet mangler: Foto: Matt Duke" || text === "Bildet mangler: Foto: Grzegorz Marsicki");
+
+// Short_Sunderland: the note's caption is a real 3D-model description with
+// NTNU project attribution; drop only the «Videoen mangler. » label, in place.
+HAND_FIXES["Short_Sunderland"] = (doc) => stripNoteLabel(doc, (text) => text.startsWith("Videoen mangler. 3D fotogrammetri-modell"));
+
+// Bremsund: drop both notes; the «Oversiktskart:» / «Detaljkart:» labels stay
+// as separate paragraphs (the maps themselves are not in the archive).
+HAND_FIXES["Bremsund"] = (doc) =>
+  dropParagraphs(doc, (text) => text === "Bildet mangler: Bremsund" || text === "Bildet mangler: Risør undervannsklubb");
+
+// Moloen and Skaddene: drop the map-caption notes and the club-name notes —
+// the Luftfylling paragraph already names Risør undervannsklubb itself.
+HAND_FIXES["Moloen"] = (doc) =>
+  dropParagraphs(doc, (text) => text === "Bildet mangler: Moloen i Risør" || text === "Bildet mangler: Risør undervannsklubb");
+
+HAND_FIXES["Skaddene"] = (doc) =>
+  dropParagraphs(doc, (text) => text === "Bildet mangler: Bremsund" || text === "Bildet mangler: Risør undervannsklubb");
