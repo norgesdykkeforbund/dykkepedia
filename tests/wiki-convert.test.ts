@@ -152,3 +152,44 @@ describe("infoboxes", () => {
     expect(listTexts(detail.blocks)).toEqual(["Type: Taubåt", "Lengde (m): 25 meter"]);
   });
 });
+
+describe("line breaks and trailing pictures in prose", () => {
+  const types = (blocks: Block[]) => blocks.map((block) => block.type);
+  const firstParagraph = (blocks: Block[]) => (blocks[0].type === "paragraph" ? blocks[0].content : []);
+
+  it("keeps a standalone <br> inside the paragraph when text resumes", () => {
+    const { blocks } = parseWikiText("Første linje\n<br>\nandre linje", { title: "Sted" });
+    expect(types(blocks)).toEqual(["paragraph"]);
+    const content = firstParagraph(blocks);
+    expect(content.filter((node) => node.t === "br")).toHaveLength(1);
+    expect(inlineText(content)).toBe("Første linje andre linje");
+  });
+
+  it("discards a standalone <br> at a blank line, splitting the paragraph as before", () => {
+    const { blocks } = parseWikiText("Første linje\n<br>\n\nandre linje", { title: "Sted" });
+    expect(types(blocks)).toEqual(["paragraph", "paragraph"]);
+    expect(firstParagraph(blocks).filter((node) => node.t === "br")).toHaveLength(0);
+  });
+
+  it("keeps a deliberate double break as two breaks", () => {
+    const { blocks } = parseWikiText("Første\n<br>\n<br>\nandre", { title: "Sted" });
+    expect(types(blocks)).toEqual(["paragraph"]);
+    expect(firstParagraph(blocks).filter((node) => node.t === "br")).toHaveLength(2);
+  });
+
+  it("keeps trailing thumbnails with their prose instead of splitting it open", () => {
+    const { blocks } = parseWikiText("Prosa her\nmer [[Fil:Har.jpg|thumb|Foto: Ola]]\nenda mer", { title: "Sted" });
+    expect(types(blocks)).toEqual(["paragraph", "image"]);
+    expect(inlineText(firstParagraph(blocks))).toBe("Prosa her mer enda mer");
+  });
+
+  it("leaves a standalone picture line where it stood", () => {
+    const { blocks } = parseWikiText("Første\n\n[[Fil:Har.jpg|thumb|Foto: Ola]]\n\nAndre", { title: "Sted" });
+    expect(types(blocks)).toEqual(["paragraph", "image", "paragraph"]);
+  });
+
+  it("still lifts a mid-line picture out of the running text", () => {
+    const { blocks } = parseWikiText("Første [[Fil:Har.jpg|thumb|A]] andre", { title: "Sted" });
+    expect(types(blocks)).toEqual(["image", "paragraph"]);
+  });
+});

@@ -196,12 +196,37 @@ function parseBlocks(
   const lines = text.split("\n");
   let paragraph: string[] = [];
   let listStack: ListBlock[] = [];
+  /** Standalone <br> lines buffered after prose: emitted inline when text resumes, discarded at a block edge. */
+  let pendingBreaks = 0;
+  /** Thumbnails trailing a line of prose, queued to follow the paragraph they stood on. */
+  let pendingImages: ImageBlock[] = [];
 
   const flushParagraph = () => {
-    if (paragraph.length === 0) return;
+    pendingBreaks = 0;
+    if (paragraph.length === 0) {
+      if (pendingImages.length > 0) {
+        blocks.push(...pendingImages);
+        pendingImages = [];
+      }
+      return;
+    }
     const content = parseInline(paragraph.join("\n"), ctx);
     paragraph = [];
     if (content.length > 0) blocks.push({ type: "paragraph", content });
+    if (pendingImages.length > 0) {
+      blocks.push(...pendingImages);
+      pendingImages = [];
+    }
+  };
+
+  /** Push a line of prose, emitting any buffered <br> lines inline before it. */
+  const pushLine = (text: string) => {
+    if (pendingBreaks > 0 && paragraph.length > 0) {
+      paragraph.push(MARK.br.repeat(pendingBreaks) + text);
+      pendingBreaks = 0;
+    } else {
+      paragraph.push(text);
+    }
   };
   const endList = () => {
     listStack = [];
@@ -215,7 +240,17 @@ function parseBlocks(
     const rawLine = lines[index];
     const line = rawLine.trim();
 
-    if (!line || line === MARK.br) {
+    if (!line) {
+      flushAll();
+      continue;
+    }
+    if (line === MARK.br) {
+      // A <br> alone on a line stays with the prose above when text resumes,
+      // instead of splitting the paragraph open.
+      if (paragraph.length > 0) {
+        pendingBreaks += 1;
+        continue;
+      }
       flushAll();
       continue;
     }
@@ -293,17 +328,24 @@ function parseBlocks(
       continue;
     }
 
-    // Lift embedded images out of the running text.
-    const { images, rest } = liftImages(line, ctx);
+    // Lift embedded images out of the running text. Thumbnails trailing a line
+    // of prose stay with that paragraph: the prose keeps its place and the
+    // pictures follow when the paragraph flushes, instead of splitting it open.
+    const { images, rest, trailing } = liftImages(line, ctx);
     if (images.length > 0) {
+      if (trailing && rest.trim() && paragraph.length > 0) {
+        pushLine(rest.trim());
+        pendingImages.push(...images);
+        continue;
+      }
       flushAll();
       blocks.push(...images);
-      if (rest.trim()) paragraph.push(rest.trim());
+      if (rest.trim()) pushLine(rest.trim());
       continue;
     }
 
     endList();
-    paragraph.push(line);
+    pushLine(line);
   }
 
   flushAll();
@@ -453,33 +495,44 @@ function appendListItem(blocks: Block[], stack: ListBlock[], marker: string, bod
 
 type ImageBlock = Extract<Block, { type: "image" }>;
 
-function liftImages(line: string, ctx: InlineContext): { images: ImageBlock[]; rest: string } {
-  if (!/\[\[\s*(?:fil|file|bilde|image)\s*:/i.test(line)) return { images: [], rest: line };
+function liftImages(line: string, ctx: InlineContext): { images: ImageBlock[]; rest: string; trailing: boolean } {
+  if (!/\[\[\s*(?:fil|file|bilde|image)\s*:/i.test(line)) return { images: [], rest: line, trailing: false };
   const images: ImageBlock[] = [];
   let rest = "";
   let i = 0;
+  let seenImage = false;
+  let textAfterImage = false;
   while (i < line.length) {
     const start = line.indexOf("[[", i);
     if (start < 0) {
-      rest += line.slice(i);
+      const tail = line.slice(i);
+      rest += tail;
+      if (seenImage && tail.trim()) textAfterImage = true;
       break;
     }
     const end = findClosing(line, start, "[[", "]]");
     if (end < 0) {
-      rest += line.slice(i);
+      const tail = line.slice(i);
+      rest += tail;
+      if (seenImage && tail.trim()) textAfterImage = true;
       break;
     }
     const inner = line.slice(start + 2, end);
     if (FILE_PREFIX.test(inner)) {
-      rest += line.slice(i, start);
+      const before = line.slice(i, start);
+      rest += before;
+      if (seenImage && before.trim()) textAfterImage = true;
+      seenImage = true;
       const image = parseImageLink(inner, ctx);
       if (image) images.push(image);
     } else {
-      rest += line.slice(i, end + 2);
+      const segment = line.slice(i, end + 2);
+      rest += segment;
+      if (seenImage && segment.trim()) textAfterImage = true;
     }
     i = end + 2;
   }
-  return { images, rest: rest.replace(new RegExp(MARK.br, "g"), " ") };
+  return { images, rest: rest.replace(new RegExp(MARK.br, "g"), " "), trailing: images.length > 0 && !textAfterImage };
 }
 
 function parseImageLink(inner: string, ctx: InlineContext): ImageBlock | null {
