@@ -140,21 +140,15 @@ jobs:
           # Verify the artifact exists
           [[ -f "$ARCHIVE" ]] || { echo "Artifact not found" >&2; exit 1; }
 
-          # Transfer the encrypted archive
+          SSH_OPTS="-i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+
+          # Transfer the encrypted archive via stdin
           echo "Transferring release to server..."
-          scp -i ~/.ssh/id_ed25519 \
-            -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile=~/.ssh/known_hosts \
-            "$ARCHIVE" \
-            "$DEPLOY_USER@$DEPLOY_HOST:/var/lib/dykkepedia-deploy/incoming/dykkepedia.tar.gz.age"
+          cat "$ARCHIVE" | ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" receive
 
           # Trigger activation
           echo "Activating release $SHA..."
-          ssh -i ~/.ssh/id_ed25519 \
-            -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile=~/.ssh/known_hosts \
-            "$DEPLOY_USER@$DEPLOY_HOST" \
-            "activate $SHA"
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "activate $SHA"
 
       - name: Verify production
         run: |

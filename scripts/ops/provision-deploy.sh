@@ -24,41 +24,33 @@ if ! id "$DEPLOY_USER" &>/dev/null; then
   chown "$DEPLOY_USER":"$DEPLOY_USER" /var/lib/dykkepedia-deploy
 fi
 
-# --- 2. Install the deploy SSH key ---
+# --- 2. Install the deploy SSH key with restricted forced command ---
 install -d -m 700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /var/lib/dykkepedia-deploy/.ssh
-echo "$DEPLOY_SSH_PUBLIC_KEY" > /var/lib/dykkepedia-deploy/.ssh/authorized_keys
-chmod 600 /var/lib/dykkepedia-deploy/.ssh/authorized_keys
-chown "$DEPLOY_USER":"$DEPLOY_USER" /var/lib/dykkepedia-deploy/.ssh/authorized_keys
-
-# --- 3. Restrict the deploy user's SSH access ---
-# Force command: only allow receiving files and running the activate script.
 cat > /var/lib/dykkepedia-deploy/.ssh/authorized_keys <<EOF
-restrict,command="/usr/local/bin/dykkepedia-deploy-receiver" $DEPLOY_SSH_PUBLIC_KEY
+command="/usr/local/bin/dykkepedia-deploy-receiver",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding $DEPLOY_SSH_PUBLIC_KEY
 EOF
 chmod 600 /var/lib/dykkepedia-deploy/.ssh/authorized_keys
 chown "$DEPLOY_USER":"$DEPLOY_USER" /var/lib/dykkepedia-deploy/.ssh/authorized_keys
 
-# --- 4. Install the deployment receiver script ---
-# This script handles incoming releases: saves the archive, decrypts, activates.
+# --- 3. Install the deployment receiver script ---
+# Restricted forced command: only allows receiving archives via stdin
+# and triggering activation. No interactive shell, no port forwarding.
 cat > /usr/local/bin/dykkepedia-deploy-receiver <<'RECEIVER'
 #!/usr/bin/env bash
 # Restricted command for the CI deploy user. Reads the original SSH command,
 # validates it, and performs only the allowed operation.
 set -euo pipefail
 
-BASE=/srv/dykkepedia
 INCOMING=/var/lib/dykkepedia-deploy/incoming
 mkdir -p "$INCOMING"
 
-# Parse the SSH original command. Expected formats:
-#   scp -t /var/lib/dykkepedia-deploy/incoming/dykkepedia.tar.gz.age
-#   ssh ... activate <sha>
 cmd="${SSH_ORIGINAL_COMMAND:-}"
 
 case "$cmd" in
-  "scp -t "*)
-    # Receiving a file via scp. The scp protocol handles the rest.
-    exec /usr/bin/scp -t "$INCOMING/"
+  "receive")
+    # Read the encrypted archive from stdin
+    cat > "$INCOMING/dykkepedia.tar.gz.age"
+    echo "Archive received: $(stat -c%s "$INCOMING/dykkepedia.tar.gz.age") bytes"
     ;;
   "activate "*)
     sha="${cmd#activate }"
@@ -66,7 +58,7 @@ case "$cmd" in
       echo "Invalid SHA" >&2
       exit 1
     fi
-    exec /usr/local/bin/dykkepedia-activate "$sha"
+    exec sudo /usr/local/bin/dykkepedia-activate "$sha"
     ;;
   *)
     echo "Command not allowed: $cmd" >&2
