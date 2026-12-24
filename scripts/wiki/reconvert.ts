@@ -13,8 +13,10 @@
  * to its newest revision in data/dykkepedia-com/revisions.jsonl, in a
  * scratch copy.
  *
- * Changes made by hand in content/docs.json are made again on the fresh
- * output before comparing (HAND_FIXES), so they are kept. Pages with a
+ * Changes curated by the owner in content/docs.json are made again on the
+ * fresh output before comparing (HAND_FIXES, scripts/wiki/lib/hand-fixes.ts,
+ * applied to content/docs.json directly by scripts/wiki/apply-hand-fixes.ts),
+ * so they are kept. Pages with a
  * revision saved on this site still get the new import as their first
  * version; they are listed, since what readers see is the saved revision.
  */
@@ -23,10 +25,9 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { Tag } from "@/lib/content/types";
-import { inlineText } from "@/lib/doc/model";
 import type { PageDoc } from "@/lib/doc/page-doc";
 import { slugifyTitle } from "@/lib/utils";
+import { HAND_FIXES } from "./lib/hand-fixes";
 
 const ROOT = process.cwd();
 const ARCHIVE = path.join(ROOT, "data", "dykkepedia-com");
@@ -41,40 +42,6 @@ const editedFile = args.includes("--site-edited") ? args[args.indexOf("--site-ed
 const siteEdited = new Set(editedFile ? fs.readFileSync(editedFile, "utf8").split("\n").map((line) => line.trim()).filter(Boolean) : []);
 
 type DocRecord = { updatedAt: string | null; doc: PageDoc };
-
-/** Corrections made in content/docs.json by hand, made again on fresh output. */
-const HAND_FIXES: Record<string, (doc: PageDoc) => void> = {};
-// d24cc34 (2026-12-03): six lake sites lie in fresh water.
-for (const slug of ["Aardal", "Hornindalsvatnet", "Høvdingen", "Hydro", "Kilde2", "Tinn"]) {
-  HAND_FIXES[slug] = (doc) => {
-    if (!doc.fields.categories.includes("Ferskvann")) doc.fields.categories.push("Ferskvann");
-    doc.fields.tags = [...new Set<Tag>([...doc.fields.tags, "freshwater"])].sort();
-  };
-}
-// 2026-12-24 (owner): Gisund Dykkerklubb's «Info» text reads as one
-// paragraph. The import left it as two sentences with a «Bildet mangler»
-// line for the club logo (not in the archive) between them. Merge the
-// sentences and drop the placeholder, as a transparent data fix: no
-// revision, nothing in the page's history.
-HAND_FIXES["Gisund_Dykkerklubb"] = (doc) => {
-  for (const section of doc.sections) {
-    const blocks = section.blocks;
-    for (let i = blocks.length - 1; i >= 0; i--) {
-      const block = blocks[i];
-      if (block.type === "paragraph" && inlineText(block.content).startsWith("Bildet mangler: Gisund klubblogo")) blocks.splice(i, 1);
-    }
-    for (let i = 0; i + 1 < blocks.length; i++) {
-      const first = blocks[i];
-      const second = blocks[i + 1];
-      if (first.type !== "paragraph" || second.type !== "paragraph") continue;
-      const a = inlineText(first.content);
-      const b = inlineText(second.content);
-      if (!a.endsWith("på Finnsnes hotell.") || b !== "Velkommen til oss.") continue;
-      blocks.splice(i, 2, { type: "paragraph", content: [{ t: "em", c: [{ t: "text", v: `${a} ${b}` }] }] });
-      break;
-    }
-  }
-};
 
 /* A scratch copy of the archive with every main page at its newest text --------- */
 
