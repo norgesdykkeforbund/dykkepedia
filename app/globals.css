@@ -337,6 +337,53 @@ math {
 .tiptap[aria-multiline="true"] {
   display: flow-root;
 }
+/*
+ * Each block in a section editor is its own text box: a dashed frame that
+ * darkens on hover, so every paragraph, heading and list stands out as
+ * separately editable. The section's outer frame is gone; the boxes are the
+ * editable areas. Tables and locked blocks (pictures, videos) keep their own
+ * frames (components/edit/picture-cards.tsx `BlockFrame`).
+ */
+.tiptap[aria-multiline="true"] > p,
+.tiptap[aria-multiline="true"] > h2,
+.tiptap[aria-multiline="true"] > h3,
+.tiptap[aria-multiline="true"] > h4,
+.tiptap[aria-multiline="true"] > ul,
+.tiptap[aria-multiline="true"] > ol,
+.tiptap[aria-multiline="true"] > blockquote,
+.tiptap[aria-multiline="true"] > hr,
+.tiptap[aria-multiline="true"] > pre {
+  border: 1px dashed oklch(var(--ink) / 0.25);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.375rem 0;
+  background: oklch(var(--card) / 0.5);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.tiptap[aria-multiline="true"] > p:hover,
+.tiptap[aria-multiline="true"] > h2:hover,
+.tiptap[aria-multiline="true"] > h3:hover,
+.tiptap[aria-multiline="true"] > h4:hover,
+.tiptap[aria-multiline="true"] > ul:hover,
+.tiptap[aria-multiline="true"] > ol:hover,
+.tiptap[aria-multiline="true"] > blockquote:hover,
+.tiptap[aria-multiline="true"] > hr:hover,
+.tiptap[aria-multiline="true"] > pre:hover {
+  border-color: oklch(var(--ink) / 0.45);
+  background: oklch(var(--card));
+}
+/* An indented paragraph keeps its heavier left rule and extra padding inside its text box. */
+.tiptap[aria-multiline="true"] > p[data-indent] {
+  border-left: 3px solid oklch(var(--ink) / 0.25);
+  padding-left: 1rem;
+}
+.tiptap[aria-multiline="true"] > p[data-indent]:hover {
+  border-left-color: oklch(var(--ink) / 0.45);
+}
+/* A table keeps its own frame but matches the text boxes' spacing. */
+.tiptap[aria-multiline="true"] > .tableWrapper {
+  margin: 0.375rem 0;
+}
 /* An indented paragraph and a dividing line in the text being edited, as on the page (components/wiki-content.tsx). */
 .tiptap p[data-indent] {
   border-left: 2px solid oklch(var(--border));

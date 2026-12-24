@@ -10,7 +10,7 @@ import { imageSource } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { MediaImage } from "@/components/media-image";
 import { heroFrame } from "@/components/detail/parts";
-import { EDITABLE, LineField, useEdit } from "@/components/edit/edit-context";
+import { LineField, useEdit } from "@/components/edit/edit-context";
 import { TextEditor } from "@/components/edit/text-editor";
 import { usePictures } from "@/components/edit/picture-panel";
 
@@ -34,17 +34,15 @@ export function SectionsEditor({ talk = false, lead = false, className, anchors 
             {section.title ? (
               <h2 id={anchors?.[section.key]?.title} className={cn("mb-3 scroll-mt-[calc(var(--sticky-top)+1rem)] font-display text-2xl font-bold leading-tight tracking-[-0.015em]", isEmpty ? "text-muted-foreground/70" : "text-ink")}>{section.title}</h2>
             ) : null}
-            <div className={cn(EDITABLE, "-mx-3")}>
-              <TextEditor
-                id={id}
-                kind={kind}
-                variant="section"
-                content={initial.get(id)}
-                placeholder={talk ? TALK_PLACEHOLDER : section.hint}
-                label={lead ? "Innledning" : talk ? "Diskusjon" : section.title || "Tekst"}
-                registry={registry}
-              />
-            </div>
+            <TextEditor
+              id={id}
+              kind={kind}
+              variant="section"
+              content={initial.get(id)}
+              placeholder={talk ? TALK_PLACEHOLDER : section.hint}
+              label={lead ? "Innledning" : talk ? "Diskusjon" : section.title || "Tekst"}
+              registry={registry}
+            />
           </section>
         );
       })}

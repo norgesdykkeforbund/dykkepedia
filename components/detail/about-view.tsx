@@ -11,21 +11,6 @@ import { WikiContent } from "@/components/wiki-content";
 import { wikiHref } from "@/lib/wiki-namespaces";
 import { LevelBadge } from "@/components/ui";
 
-/** Dykkepedia's own history, as its earlier version told it (content/archive/project.json). */
-const HISTORY = [
-  { slug: "Dykkepedia:Om", title: "Om Dykkepedia", note: "Hvordan Dykkepedia ble til, fortalt i 2010" },
-  { slug: "Dykkepedia:Dykkepedia_Team", title: "Dykkepedia Team", note: "De som har drevet Dykkepedia" },
-  { slug: "Dykkepedia:Nyhetsbrev_1", title: "Nyhetsbrev 1", note: "Dykkepedia to år, januar 2011" },
-];
-
-/** Written as given. The e-mail addresses stay spelled out, out of reach of address harvesters. */
-const CONTACTS: Array<{ label: string; value: string; tel?: string }> = [
-  { label: "NDF sentralbord", value: "(+ 47) 21029000", tel: "+4721029000" },
-  { label: "NDF epost", value: "dykking [@] nif.idrett.no" },
-  { label: "Webmaster telefon", value: "(+ 47) 91 75 22 14", tel: "+4791752214" },
-  { label: "Webmaster epost", value: "skjefstad . joakim [@] gmail.com" },
-];
-
 /** The public repository: the code (AGPL-3.0, section 13 asks for this offer) and the data dump on its releases. */
 const SOURCE_REPOSITORY = "https://github.com/norgesdykkeforbund/dykkepedia";
 
@@ -74,15 +59,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
       </h2>
       <div className="mt-3 space-y-4 leading-7 text-foreground [&_a]:text-link">{children}</div>
     </section>
-  );
-}
-
-function Definition({ term, children }: { term: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-1 border-t border-border py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6">
-      <dt className="font-semibold text-ink">{term}</dt>
-      <dd className="text-foreground">{children}</dd>
-    </div>
   );
 }
 
@@ -177,18 +153,8 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
         <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{page.title}</h1>
         {accountsEnabled && <ProjectActions slug={page.slug} editing={!!edit} />}
         {page.image && field("image", <WholeImage image={page.image} />)}
-        {field("text", <WikiContent blocks={page.blocks} className="mt-4 mb-5 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />)}
+        {field("text", <WikiContent blocks={page.blocks} className="mt-4 [&>p:first-child]:text-lg [&>p:first-child]:leading-8 [&>p:first-child]:text-muted-foreground" />)}
         {edit && !page.image && edit("image", null, "my-5")}
-        <ul id={page.blocks.some(block => block.type === "heading" && block.id === "historie") ? undefined : "historie"} className="divide-y divide-border border-y border-border [&_a]:text-link">
-          {HISTORY.map((item) => (
-            <li key={item.slug} className="py-3">
-              <Link href={wikiHref(item.slug)} className="font-semibold underline">
-                {item.title}
-              </Link>
-              <span className="block text-sm text-muted-foreground">{item.note}</span>
-            </li>
-          ))}
-        </ul>
       </article>
 
       <Section id="nivaer" title="Nivåer">
@@ -215,22 +181,6 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
 
       <p id="kilder"><Link href="/rettigheter" className="text-link underline">Rettigheter og lisenser</Link></p>
       <p id="personvern"><Link href="/personvern" className="text-link underline">Personvern</Link></p>
-
-      <Section id="kontakt" title="Kontakt oss">
-        <dl>
-          {CONTACTS.map((contact) => (
-            <Definition key={contact.label} term={contact.label}>
-              {contact.tel ? (
-                <a href={`tel:${contact.tel}`} className="underline">
-                  {contact.value}
-                </a>
-              ) : (
-                contact.value
-              )}
-            </Definition>
-          ))}
-        </dl>
-      </Section>
     </div>
   );
 }
