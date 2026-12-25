@@ -1,6 +1,7 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { WebMcp } from "@/components/webmcp";
+import { WebMcpSupport } from "@/components/webmcp-support";
 
 afterEach(() => {
   cleanup();
@@ -57,4 +58,22 @@ it("supports earlier clients and returns recoverable errors without leaking resp
   expect(await tool.execute({ query: "Spring" })).toEqual({ error: "Søket mislyktes. Prøv igjen senere." });
   unmount();
   expect(unregisterTool).toHaveBeenCalledWith("search_dykkepedia");
+});
+
+it("shows the WebMCP support notice only when the browser can register tools", async () => {
+  // Unsupported browser: a notice pointing to the other surfaces, no errors.
+  const { unmount } = render(<WebMcpSupport />);
+  expect(await screen.findByText(/støtter ikke WebMCP/)).toBeTruthy();
+  unmount();
+  // Supported browser: the notice names the tool.
+  Object.assign(document, { modelContext: { registerTool: () => {} } });
+  render(<WebMcpSupport />);
+  expect(await screen.findByText(/støtter WebMCP/)).toBeTruthy();
+  expect(screen.getByText(/search_dykkepedia/)).toBeTruthy();
+  // The earlier navigator.modelContext placement counts too.
+  cleanup();
+  Reflect.deleteProperty(document, "modelContext");
+  Object.assign(navigator, { modelContext: { registerTool: () => {} } });
+  render(<WebMcpSupport />);
+  expect(await screen.findByText(/støtter WebMCP/)).toBeTruthy();
 });

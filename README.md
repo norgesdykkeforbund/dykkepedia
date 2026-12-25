@@ -120,6 +120,19 @@ metadata. See [MediaWiki sync](docs/old-wiki-sync.md). Production excludes
 
 See [Code Mode MCP and WebMCP](docs/webmcp.md) for read-only agent access to the public wiki.
 
+## Developer access
+
+Public, read-only access for developers and agents needs no login:
+
+- `GET /api/v1/...` — the versioned public read API (pages, text, photos, nearby, conditions), with filtering, pagination and fair-use quotas
+- `/openapi.json` — the OpenAPI 3.1 document for the API
+- `/mcp` — the remote MCP server (Streamable HTTP) with explicit read tools and a sandboxed code mode
+- WebMCP — compatible browsers discover `search_dykkepedia` while the wiki is open
+- `/developers` — the developer portal with examples, the fair-use policy and licensing; `/llms.txt` summarizes the same
+
+Quotas and the global capacity cap are configured with the `PUBLIC_API_*` variables in
+`.env.example`; the limits live in `lib/public-api/limits.ts`.
+
 ## Checks
 
 ```sh

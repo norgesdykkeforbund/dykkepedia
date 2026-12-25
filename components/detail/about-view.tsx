@@ -182,6 +182,7 @@ export function AboutView({ page, edit }: { page: EntryDetail; edit?: RenderArea
 
       <p id="kilder"><Link href="/rettigheter" className="text-link underline">Rettigheter og lisenser</Link></p>
       <p id="personvern"><Link href="/personvern" className="text-link underline">Personvern</Link></p>
+      <p id="utviklere"><Link href="/developers" className="text-link underline">For utviklere: API, MCP og WebMCP</Link></p>
     </div>
   );
 }

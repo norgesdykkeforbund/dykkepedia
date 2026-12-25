@@ -26,6 +26,7 @@ export function Footer() {
             </Link>
             <Link href="/personvern" className="text-muted-foreground underline">Personvern</Link>
             <Link href="/rettigheter" className="text-muted-foreground underline">Rettigheter</Link>
+            <Link href="/developers" className="text-muted-foreground underline">For utviklere</Link>
             {accountsEnabled && <AccountLink />}
           </p>
         </div>

@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { join } from "node:path";
-import { publicCatalog, spec } from "./catalog";
+import { publicCatalog, spec } from "@/lib/public-api/catalog";
 
 export class QueryError extends Error {}
 

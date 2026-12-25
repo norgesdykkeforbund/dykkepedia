@@ -8,7 +8,7 @@ import { readingHref } from "@/lib/wiki-namespaces";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!canIndex((await headers()).get("host"))) return [];
   const [entries, articles] = await Promise.all([getLiveEntries(), getLiveArticles()]);
-  const paths = new Set(["/", "/oversikt", "/om"]);
+  const paths = new Set(["/", "/oversikt", "/om", "/developers"]);
   for (const { slug } of [...entries, ...articles, ...projectArticles()]) {
     if (slug !== "Forside") paths.add(readingHref(slug));
   }

@@ -1,5 +1,10 @@
 # December 2026 roadmap
 
+## Public developer interface · 2026-12-25
+
+- [x] Public read-only access for developers and agents, no login: versioned GET `/api/v1` (pages, page, text, photos, nearby, conditions) over a shared public catalog (`lib/public-api/`) that the MCP tools and the QuickJS guest also read; `/openapi.json` (OpenAPI 3.1), `/developers` with curl and MCP client examples, fair-use policy and licensing, `/llms.txt`; links from the footer, `/om`, README and sitemap; robots allows `/api/v1/`. MCP 2.1.0 adds explicit tools (search_pages, get_page, get_page_text, list_photos, nearby_pages, get_conditions) beside the sandboxed search/execute and records clientInfo. Tiered per-IP quotas (descriptive User-Agent/clientInfo vs generic or missing), global concurrency cap, 429/503 with Retry-After, short-lived in-memory telemetry; identification is soft, never authentication. `/api/sok` and the legacy conditions panel route are IP-limited for browser traffic. WebMCP support checker on `/developers`. `server.json` added for the official MCP Registry, deliberately not published. Checks: typecheck, lint, 412 tests, build, content:check all pass.
+- [ ] Production release pending owner go-ahead: committed and pushed to `develop`, but the droplet activation (`docs/maintenance.md` #production, `scripts/deploy.sh --droplet`) has not run. Verified 2026-12-25: prod 404s `/api/v1/*`, `/developers`, `/openapi.json`, `/llms.txt` and `/mcp` still identifies as 2.0.0. An independent verification thread (no project, no browser) checks prod over plain HTTP.
+
 ## Moderator analytics · 2026-12-25
 
 - [x] Owner approved release after adding date selection. Offer 1, 7, 30 and 90 UTC days and inclusive custom dates within retention. Use TanStack Charts for daily views and sections. Keep raw server traffic out of measured views.
