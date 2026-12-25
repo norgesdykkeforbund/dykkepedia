@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { DYKKEPEDIA_ORIGIN, OWN_SITE_ROUTE, clubSiteRewrites } from "./lib/club-sites";
+import { canonicalOrigin, OWN_SITE_ROUTE, clubSiteRewrites } from "./lib/club-sites";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -55,6 +55,12 @@ const nextConfig: NextConfig = {
   // A club's own host is served the club's own site (lib/club-sites.ts). Before the files: its / is not Dykkepedia's.
   async rewrites() {
     // Keep ordinary wiki pages static. Only legacy query links need a lookup.
+    // A page's Markdown address (/wiki/<slug>.md, advertised as rel="alternate"
+    // type="text/markdown") is mapped here, in the router, rather than in
+    // proxy.ts: a middleware rewrite builds its target from request.url, which
+    // behind the droplet's nginx is the internal bind address (localhost:3100),
+    // not the public origin.
+    const markdownPage = { source: "/wiki/:slug.md", destination: "/api/v1/pages/:slug/markdown" };
     const queryLinks = ["oldid", "diff", "curid", "action", "search"].map(key => ({
       source: "/wiki/:slug",
       has: [{ type: "query" as const, key }],
@@ -63,6 +69,7 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         ...clubSiteRewrites(),
+        markdownPage,
         ...queryLinks,
         // Profile ownership and signed edits must bypass the article cache.
         ...(process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ACCOUNTS_ENABLED === "true"
@@ -94,9 +101,12 @@ const nextConfig: NextConfig = {
       // The Link header advertises /llms.txt on every response, including the
       // API and other non-HTML answers; HTML pages also carry the same
       // relation as <link rel="describedby"> (app/(dykkepedia)/layout.tsx).
+      // The value uses canonicalOrigin, not DYKKEPEDIA_ORIGIN: headers() is
+      // evaluated when the package is built (CI), where the runtime origin
+      // env is not set, while route handlers read it on the server.
       {
         source: "/(.*)",
-        headers: [...securityHeaders, { key: "Link", value: `<${DYKKEPEDIA_ORIGIN}/llms.txt>; rel="describedby"` }],
+        headers: [...securityHeaders, { key: "Link", value: `<${canonicalOrigin}/llms.txt>; rel="describedby"` }],
       },
       // The header's logo is a picture from public/logo/ (components/site-logo.tsx): let browsers keep it a day
       // without asking, then use it while they check. The names carry no hash, so a new drawing shows within a day.

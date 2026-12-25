@@ -1,6 +1,6 @@
-import { DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
+import { canonicalOrigin, DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
 
-export const canonicalOrigin = "https://dykkepedia.com";
+export { canonicalOrigin };
 
 /** A preview build must stay closed even if it inherits production settings. */
 export function canIndex(host: string | null) {

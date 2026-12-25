@@ -61,6 +61,14 @@ export const CLUB_SITES: readonly ClubSite[] = [
  */
 export const DYKKEPEDIA_ORIGIN = process.env.DYKKEPEDIA_ORIGIN ?? (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://scuba-smoky.vercel.app");
 
+/**
+ * The canonical public address, independent of environment: build-time code
+ * (next.config.ts headers and rewrites) cannot read the runtime origin env,
+ * so it uses this. Kept in this import-free file because next.config.ts
+ * reads it directly (lib/publication.ts re-exports it).
+ */
+export const canonicalOrigin = "https://dykkepedia.com";
+
 export const clubSite = (path: string): ClubSite | null => CLUB_SITES.find((site) => site.path.toLowerCase() === path.toLowerCase()) ?? null;
 
 /** The club site whose tabs a page holds, if any. */

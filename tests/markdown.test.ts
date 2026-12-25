@@ -34,14 +34,36 @@ vi.mock("@/lib/content/live", async () => {
 });
 
 import { GET as markdownRoute } from "@/app/api/v1/pages/[slug]/markdown/route";
+import { getRewrittenUrl, unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
+import nextConfig from "@/next.config";
 import { newDoc } from "@/lib/doc/page-doc";
 import { pageMarkdown } from "@/lib/doc/markdown";
+import { canonicalOrigin } from "@/lib/publication";
 import { resetPublicApiState } from "@/lib/public-api/limits";
 
 const paramsOf = (slug: string) => Promise.resolve({ slug });
 const request = (url: string) => new Request(url);
 
 beforeEach(() => resetPublicApiState());
+
+describe("the /wiki/<slug>.md address and the Link header (next.config.ts)", () => {
+  const visit = (path: string) =>
+    unstable_getResponseFromNextConfig({ url: `https://dykkepedia.com${path}`, nextConfig, headers: { host: "dykkepedia.com" } });
+
+  it("rewrites a page's Markdown address to the public API route, and nothing else", async () => {
+    expect(getRewrittenUrl(await visit("/wiki/Spring.md"))).toBe("https://dykkepedia.com/api/v1/pages/Spring/markdown");
+    // The slug stays percent-encoded through the rewrite; the route decodes it once.
+    expect(getRewrittenUrl(await visit("/wiki/D%2FS_Olof.md"))).toBe("https://dykkepedia.com/api/v1/pages/D%2FS_Olof/markdown");
+    expect(getRewrittenUrl(await visit("/wiki/Spring"))).toBeNull();
+    expect(getRewrittenUrl(await visit("/wiki/Spring/historikk"))).toBeNull();
+  });
+
+  it("advertises llms.txt with the canonical origin in the Link header on every response", async () => {
+    const rules = await nextConfig.headers!();
+    const sitewide = rules.find((rule) => rule.source === "/(.*)")!.headers;
+    expect(sitewide.find((header) => header.key === "Link")!.value).toBe(`<${canonicalOrigin}/llms.txt>; rel="describedby"`);
+  });
+});
 
 describe("GET /api/v1/pages/{slug}/markdown", () => {
   it("serves the page as Markdown with facts, body and source footer", async () => {

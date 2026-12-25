@@ -78,12 +78,12 @@ describe("proxy", () => {
     for (const url of ["/", "/wiki/Spring/historikk", "/oversikt", "/sok", "/media/images/a/a2/x.jpg", "/_next/image"]) expect(runs(url)).toBe(false);
   });
 
-  it("rewrites a wiki page's Markdown address to the public API route, leaving the HTML page alone", () => {
-    const rewritten = proxy(request("/wiki/Spring.md"));
-    expect(rewritten.headers.get("x-middleware-rewrite")).toContain("/api/v1/pages/Spring/markdown");
-    // The slug stays percent-encoded in the rewrite; the route decodes it once.
-    const encoded = proxy(request("/wiki/D%2FS_Olof.md"));
-    expect(encoded.headers.get("x-middleware-rewrite")).toContain("/api/v1/pages/D%2FS_Olof/markdown");
+  it("leaves the Markdown address to the next.config.ts rewrite, passing it through the ordinary legacy lookup", () => {
+    // The .md mapping lives in next.config.ts rewrites (see tests/markdown.test.ts):
+    // a middleware rewrite would build its target from request.url, which behind
+    // the droplet's nginx is the internal bind address, not the public origin.
+    // The proxy only does its ordinary legacy-title lookup on the way through.
+    expect(answer("/wiki/Spring.md", "GET")).toBe("next");
     expect(answer("/wiki/Spring", "GET")).toBe("next");
     expect(answer("/wiki/Spring/historikk", "GET")).toBe("next");
   });

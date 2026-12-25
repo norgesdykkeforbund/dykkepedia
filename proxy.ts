@@ -19,9 +19,11 @@
  *
  * Administrators can log in and moderate from abroad. Account routes check
  * the country after parsing the action. Moderation requires an admin session.
- * Old article shortcuts are resolved before Next's static page cache, and a
- * wiki page's Markdown address (/wiki/<slug>.md, advertised as rel="alternate"
- * type="text/markdown") is rewritten to its public API route.
+ * Old article shortcuts are resolved before Next's static page cache. A wiki
+ * page's Markdown address (/wiki/<slug>.md) is mapped to its public API route
+ * in next.config.ts rewrites, not here: a middleware rewrite builds its
+ * target from request.url, which behind the droplet's nginx is the internal
+ * bind address, not the public origin.
  */
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -44,13 +46,6 @@ function editPage(back: string) {
 export function proxy(request: NextRequest) {
   const { pathname: path, searchParams } = request.nextUrl;
   if (READ_METHODS.has(request.method) && /^\/wiki\/[^/]+$/.test(path)) {
-    // The page's Markdown version, advertised on the HTML page as
-    // rel="alternate" type="text/markdown". The slug stays percent-encoded
-    // in the rewrite; the route decodes it once, like the other /api/v1 routes.
-    const markdown = /^\/wiki\/(.+)\.md$/.exec(path);
-    if (markdown) {
-      return NextResponse.rewrite(new URL(`/api/v1/pages/${markdown[1]}/markdown`, request.url));
-    }
     // These parameters select a specific revision or action. Let the link
     // handler resolve both the title and the request in a single operation.
     if (["oldid", "diff", "curid", "action", "search"].some(key => searchParams.has(key))) return NextResponse.next();
