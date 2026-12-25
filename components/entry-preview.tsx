@@ -23,11 +23,13 @@ const WARNING_TAGS = ["diving_banned", "not_diveable", "not_found", "closed"] as
 export function EntryPreview({
   entry,
   distanceKm,
+  popularity,
   onClose,
   className,
   ...rest
 }: {
   entry: EntrySummary;
+  popularity?: string;
   distanceKm: number | null;
   /** Without it the card is a hover preview: no close button and no buttons. */
   onClose?: () => void;
@@ -76,6 +78,7 @@ export function EntryPreview({
               {distanceKm !== null ? ` · ${formatDistanceKm(distanceKm)} unna` : null}
             </span>
           </p>
+          {popularity && <p className="mt-2 text-sm font-semibold text-link">{popularity}</p>}
           <EntryMeta entry={entry} className="mt-2" />
           {warnings.length > 0 ? (
             <div className="mt-2 flex flex-wrap gap-1.5">

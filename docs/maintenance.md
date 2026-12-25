@@ -164,8 +164,10 @@ reviewed aggregates with scripts/deploy.sh --traffic-history nginx FILE.
 The installer refuses to overwrite a snapshot. Do not import server requests
 as browser views. Install the separately reviewed archive snapshot with
 scripts/deploy.sh --traffic-history mediawiki FILE. Combine disjoint time
-windows only in the dashboard. Verify the two series and their shared
-cutover date in «Vis tall» and check rankings with each filter.
+windows only in the dashboard. Verify one daily total across the
+cutover with the GoatCounter marker on 25 December. Check «Vis varmekart»
+against the same dates. Anonymous requests to /api/moderering/trafikk
+must fail. The heatmap uses site coordinates, never reader locations.
 
 A hidden
 tab counts when shown. A prefetch does not mount a page. Repeated visits

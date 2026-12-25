@@ -10,6 +10,7 @@ import { placeBeside } from "@/components/map/place-beside";
 
 type Props = {
   entries: EntrySummary[];
+  views?: Map<string, number>;
   /** Drawn large: the hovered or tapped place, or the one a link named. */
   selected: string | null;
   /** The card to keep beside `cardFor`'s marker (on phones: across the bottom of the map). */
@@ -53,7 +54,7 @@ const MENU_DELAY_MS = 250;
  * the page on the second (or on the card). A click on empty map offers to add
  * a place there.
  */
-export function ExploreMap({ entries, selected, card, cardFor, onHover, onTap, onOpen, onDismiss, onBoundsChange, initialView, focus, userPosition }: Props) {
+export function ExploreMap({ entries, views, selected, card, cardFor, onHover, onTap, onOpen, onDismiss, onBoundsChange, initialView, focus, userPosition }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const cardBox = useRef<HTMLDivElement>(null);
   const menuBox = useRef<HTMLDivElement>(null);
@@ -210,6 +211,38 @@ export function ExploreMap({ entries, selected, card, cardFor, onHover, onTap, o
     );
     (mapRef.current?.getSource("points") as GeoJSONSource | undefined)?.setData(pointsToGeoJSON(points));
   }, [entries, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !views) return;
+    const peak = Math.max(1, ...views.values());
+    const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
+    for (const entry of entries) {
+      const count = views.get(entry.slug);
+      if (!count || entry.lat === null || entry.lon === null) continue;
+      features.push({
+        type: "Feature", geometry: { type: "Point", coordinates: [entry.lon, entry.lat] },
+        properties: { weight: Math.sqrt(count / peak) },
+      });
+    }
+    map.addSource("popularity", { type: "geojson", data: { type: "FeatureCollection", features } });
+    map.addLayer({
+      id: "popularity", source: "popularity", type: "heatmap",
+      paint: {
+        "heatmap-weight": ["get", "weight"],
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 26, 12, 65],
+        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.35, 12, 1.6],
+        "heatmap-opacity": 0.78,
+        "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
+          0, "rgba(34,211,238,0)", 0.08, "#22d3ee", 0.45, "#fcd34d", 1, "#e11d48"],
+      },
+    }, "labels");
+    return () => {
+      if (mapRef.current !== map) return;
+      map.removeLayer("popularity");
+      map.removeSource("popularity");
+    };
+  }, [entries, ready, views]);
 
   useEffect(() => {
     if (!ready) return;

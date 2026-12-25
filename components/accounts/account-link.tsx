@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { readingHref, wikiHref } from "@/lib/wiki-namespaces";
 import Link from "@/components/hover-prefetch-link";
 
-function useAccountStatus() {
+export function useAccountStatus() {
   const [status, setStatus] = useState({ signedIn: false, admin: false });
   useEffect(() => {
     const refresh = () =>

@@ -3,22 +3,24 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import TrafficPage from "@/app/(dykkepedia)/moderering/trafikk/page";
 import ModerationPage from "@/app/(dykkepedia)/moderering/page";
+import { NextRequest } from "next/server";
+import { GET } from "@/app/api/moderering/trafikk/route";
 import { Traffic } from "@/components/community/traffic";
 
 const range = { from: "2026-12-24", to: "2026-12-25" };
-const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn(), history: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn(), history: vi.fn().mockResolvedValue(null) }));
 vi.mock("@/lib/content/live", () => ({
   getLiveEntries: () => [
-    { slug: "Bjørn", title: "Bjørn", kind: "dive_site", region: { county: "Vestland" } },
-    { slug: "Spring", title: "Spring", kind: "wreck", region: { county: "Vestland" } },
+    { slug: "Bjørn", title: "Bjørn", kind: "dive_site", lat: null, lon: null, region: { county: "Vestland" } },
+    { slug: "Spring", title: "Spring", kind: "wreck", lat: 60, lon: 5, region: { county: "Vestland" } },
   ],
   getLiveArticles: () => [{ slug: "Nitrox", title: "Nitrox" }],
 }));
 vi.mock("next/headers", () => ({ cookies: () => new Map(), headers: () => new Headers() }));
-vi.mock("@/lib/accounts/session", () => ({ sessionCookie: "session", session: mocks.session }));
+vi.mock("@/lib/accounts/session", () => ({ sessionCookie: "session", currentAccount: mocks.session, session: mocks.session }));
 vi.mock("@/lib/accounts/enabled", () => ({ accountsEnabled: true }));
 vi.mock("@/components/community/moderation", () => ({ Moderation: () => null }));
-vi.mock("@/lib/traffic-history", () => ({ firstMeasuredDay: "2026-12-25", trafficHistory: mocks.history }));
+vi.mock("@/lib/traffic-history", () => ({ trafficHistory: mocks.history }));
 vi.mock("@/lib/goatcounter", () => ({ pageViews: mocks.views }));
 
 it("requires a signed-in administrator", async () => {
@@ -37,7 +39,7 @@ it("shows an empty or unavailable report without falling back to server requests
   const html = renderToStaticMarkup(await Traffic({ range }));
   expect(html).toContain("midlertidig utilgjengelige");
   expect(html).not.toContain("Forespørsler til serveren");
-  mocks.views.mockResolvedValueOnce({ days: [] });
+  mocks.views.mockResolvedValueOnce({ days: [], pages: new Map(), areas: new Map() });
   expect(renderToStaticMarkup(await Traffic({ range }))).toContain("Ingen sidevisninger");
 });
 
@@ -59,7 +61,7 @@ it("charts browser views and links public pages with locations grouped by county
   expect(html).not.toContain("Unknown");
 });
 
-it("combines the rankings but shows the measured and estimated series separately", async () => {
+it("combines both sources on the transition day with one marker", async () => {
   const stats = (count: number) => ({
     days: [{ day: "2026-12-25", count }], areas: new Map([["Wiki", count]]), pages: new Map([["Spring", count]]),
   });
@@ -67,9 +69,30 @@ it("combines the rankings but shows the measured and estimated series separately
   mocks.views.mockResolvedValueOnce({ ...stats(17), referrals: new Map(), mtime: new Date(0) });
   const html = renderToStaticMarkup(await Traffic({ range }));
   expect(mocks.views).toHaveBeenLastCalledWith({ from: "2026-12-25", to: "2026-12-25" });
-  expect(html).toContain("Totalt inkl. anslag");
+  expect(html).toContain("GoatCounter tatt i bruk");
   expect(html.match(/<svg/g)).toHaveLength(1);
-  expect(html).toContain(">113<");
-  expect(html).toContain(">17<");
+  expect(html).not.toContain(">113<");
+  expect(html).not.toContain(">17<");
   expect(html).toContain(">130<");
+});
+
+it("restricts map counts to administrators and mapped public dive sites and wrecks", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2026-12-25T15:00:00Z"));
+    const request = new NextRequest("https://dykkepedia.com/api/moderering/trafikk?fra=2026-12-24&til=2026-12-25");
+    mocks.session.mockResolvedValueOnce(null).mockResolvedValueOnce({ admin: false }).mockResolvedValueOnce({ admin: true });
+    expect((await GET(request)).status).toBe(401);
+    expect((await GET(request)).status).toBe(403);
+    const stats = (count: number) => ({
+      days: [{ day: "2026-12-25", count }], areas: new Map(), pages: new Map([["Spring", count], ["Nitrox", 10], ["Bjørn", 3]]),
+    });
+    mocks.history.mockResolvedValueOnce(stats(11)).mockResolvedValueOnce(stats(5));
+    mocks.views.mockResolvedValueOnce(stats(9));
+    const response = await GET(request);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await response.json()).toEqual({ range, views: [["Spring", 25]] });
+  } finally {
+    vi.useRealTimers();
+  }
 });

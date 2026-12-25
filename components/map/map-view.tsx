@@ -18,6 +18,7 @@ import { DetailedFilters, KindChips } from "@/components/filter-controls";
 import { KindBadge } from "@/components/ui";
 import { useUrlFilters } from "@/components/use-url-filters";
 import { MAP_FOCUS_EVENT, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
+import { usePopularity } from "./use-popularity";
 import { MapBoundary } from "@/components/map/map-boundary";
 
 const ExploreMap = dynamic(() => import("@/components/map/explore-map").then((mod) => mod.ExploreMap), {
@@ -30,6 +31,7 @@ const NORWAY: View = { center: [64.6, 13.5], zoom: 5 };
 export function MapView({ entries }: { entries: EntrySummary[] }) {
   const { filters, setFilters, setParam, params } = useUrlFilters();
   const router = useRouter();
+  const popularity = usePopularity(params);
   // A place named by a link (?sted=) keeps its card open, at the corner. Hovering (mouse) or tapping (finger) a place
   // shows its card beside its marker instead (across the bottom on phones). A tap is not put in the address: going
   // back from the page should bring the map back as it was, not centred on the place.
@@ -69,6 +71,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
     return COUNTY_ORDER.filter((name) => counts.has(name)).map((name) => ({ name, count: counts.get(name)! }));
   }, [entries]);
 
+  const views = popularity.counts;
   const inView = useMemo(() => {
     if (!bounds) return [];
     const centerLat = (bounds.north + bounds.south) / 2;
@@ -76,10 +79,10 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
     return filtered
       .filter((entry) => entry.lat! >= bounds.south && entry.lat! <= bounds.north && entry.lon! >= bounds.west && entry.lon! <= bounds.east)
       .map((entry) => ({ entry, km: haversineKm(centerLat, centerLon, entry.lat!, entry.lon!) }))
-      .sort((a, b) => a.km - b.km)
+      .sort((a, b) => (views?.get(b.entry.slug) ?? 0) - (views?.get(a.entry.slug) ?? 0) || a.km - b.km)
       .slice(0, 120)
       .map(({ entry }) => entry);
-  }, [filtered, bounds]);
+  }, [filtered, bounds, views]);
 
   const open = useCallback((slug: string) => router.push(`/wiki/${encodeURIComponent(slug)}`), [router]);
   const dismiss = useCallback(() => {
@@ -146,7 +149,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
           </details>
         </div>
         <div className="flex items-baseline justify-between px-4 pb-2 pt-3">
-          <h2 className="text-sm font-semibold">I kartutsnittet</h2>
+          <h2 className="text-sm font-semibold">{views ? "Mest vist i kartutsnittet" : "I kartutsnittet"}</h2>
           <span className="text-xs text-muted-foreground tabular">
             {inView.length === 120 ? "120+" : inView.length} av {filtered.length} treff
           </span>
@@ -168,6 +171,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
                   <span className="truncate font-semibold text-ink">{entry.title}</span>
                   <KindBadge kind={entry.kind} className="shrink-0" />
                 </span>
+                {views?.has(entry.slug) && <span className="block text-xs font-semibold text-link">{popularity.label(entry.slug)}</span>}
                 <span className="block truncate text-xs text-muted-foreground">
                   {[entry.region.municipality, entry.region.county].filter(Boolean).join(", ")}
                 </span>
@@ -190,12 +194,14 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
         >
           <ExploreMap
             entries={filtered}
+            views={views}
             selected={selected}
             cardFor={activeEntry?.slug ?? null}
             card={
               activeEntry ? (
                 <EntryPreview
                   entry={activeEntry}
+                  popularity={popularity.label(activeEntry.slug)}
                   distanceKm={distanceTo(activeEntry)}
                   onClose={hovered ? undefined : () => setTapped(null)}
                   // A hovered card goes when the pointer leaves, so it is never clicked: it lets the pointer through to
@@ -229,6 +235,29 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
           </button>
         </div>
 
+        {accountsEnabled && popularity.admin && (
+          <div className="absolute left-3 top-28 z-[500] max-w-[calc(100%-5rem)] rounded-xl border border-border bg-card p-3 text-xs shadow-panel lg:top-3">
+            <button type="button" aria-pressed={popularity.enabled}
+              className="flex items-center gap-2 font-semibold text-ink"
+              onClick={() => setParam("trafikk", popularity.enabled ? null : "1")}>
+              <span aria-hidden className={cn("flex w-8 rounded-full p-0.5", popularity.enabled ? "justify-end bg-blue-600" : "bg-slate-400")}>
+                <span className="size-3.5 rounded-full bg-white" />
+              </span>
+              Varmekart
+            </button>
+            {popularity.enabled && <div role="status" className="mt-2">
+              {views ? <>
+                <a className="text-link underline" href={params.has("fra") ? `/moderering/trafikk?fra=${params.get("fra")}&til=${params.get("til")}` : "/moderering/trafikk"}>
+                  Sidevisninger · {popularity.period}
+                </a>
+                {filtered.some(entry => views.get(entry.slug)) ?
+                  <div className="mt-2 flex items-center gap-2">Få<span className="h-2 flex-1 rounded-full bg-linear-to-r from-cyan-400 via-amber-300 to-rose-600" />Mange</div>
+                  : <p>Ingen visninger for utvalget.</p>}
+              </> : popularity.failed ? "Kunne ikke hente sidevisninger." : "Henter sidevisninger …"}
+            </div>}
+          </div>
+        )}
+
         {/* Map tools */}
         <div className="absolute right-3 top-16 z-[500] flex flex-col items-end gap-2 lg:top-3">
           <button
@@ -249,6 +278,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
         {pinnedEntry ? (
           <EntryPreview
             entry={pinnedEntry}
+            popularity={popularity.label(pinnedEntry.slug)}
             distanceKm={distanceTo(pinnedEntry)}
             onClose={() => setParam("sted", null)}
             className="absolute inset-x-2 bottom-2 z-[600] max-h-[60%] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[360px] sm:max-h-[calc(100%-2rem)]"

@@ -240,6 +240,6 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 - /konto offers «Logg inn som lokal moderator» only on a loopback development server with a local database and no regular accounts.
 
-- Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators. «I dag», «7 dager», «30 dager», «90 dager» and «Fra (UTC)» / «Til (UTC)» with «Vis periode» filter the report. «Totalt inkl. anslag», «Målt» and «Anslag» filter the daily line chart, its «Vis tall» table and the rankings. «Områder på nettstedet» lists section totals. Rankings cover dive sites, wrecks, counties, articles and «Kjente trafikkilder». /personvern describes self-hosted measurement and known referral services.
+- Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators. «I dag», «7 dager», «30 dager», «90 dager» and «Fra (UTC)» / «Til (UTC)» with «Vis periode» filter the report. «Sidevisninger per dag» shows a single line with «Vis tall» and a vertical marker for «25. des. 2026 · GoatCounter tatt i bruk». «Områder på nettstedet» lists section totals. Rankings cover dive sites, wrecks, counties, articles and «Kjente trafikkilder». /personvern describes self-hosted measurement and known referral services.
 
-- «Historisk anslag» marks the start of browser measurements on 25 December 2026. Server estimates have separate totals and rankings, with warnings about partial days, robots and prefetching.
+- «Vis varmekart» opens the selected period on the map. Administrators can toggle «Varmekart» directly for the last seven days. «Mest vist i kartutsnittet» and place previews show page views for dive sites and wrecks.

@@ -5,7 +5,7 @@ import { useCallback, useMemo } from "react";
 import { type Filters, filtersFromParams, filtersToParams } from "@/lib/filters";
 
 /** Non-filter parameters that survive filter changes. */
-const KEEP = ["sted", "vis", "sort"];
+const KEEP = ["sted", "vis", "sort", "trafikk", "fra", "til"];
 
 /**
  * Filters live in the URL so a view can be shared. Updates use the history

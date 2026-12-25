@@ -1,7 +1,7 @@
 import type { TrafficRange } from "@/lib/traffic-range";
 import { sections, referral, sources } from "@/lib/traffic";
 
-async function api(endpoint: string, body?: object) {
+async function api(endpoint: string, body?: object, retry = true): Promise<Response> {
   const token = process.env.GOATCOUNTER_TOKEN;
   if (!token) throw new Error("GoatCounter is disabled");
   const result = await fetch("http://127.0.0.1:3187/api/v0/" + endpoint, {
@@ -10,6 +10,11 @@ async function api(endpoint: string, body?: object) {
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store", redirect: "error", signal: AbortSignal.timeout(2000),
   });
+  // Dashboard and heatmap can request two stats endpoints in quick succession.
+  if (result.status === 429 && !body && retry) {
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    return api(endpoint, undefined, false);
+  }
   if (!result.ok) throw new Error("GoatCounter HTTP " + result.status);
   return result;
 }
