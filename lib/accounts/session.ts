@@ -1,10 +1,12 @@
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import { createHash, randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { db } from "@/lib/db";
+import { db, localEdits } from "@/lib/db";
 
 export const secure = process.env.NODE_ENV === "production";
-export const sessionCookie = secure ? "__Host-dk_session" : "dk_session";
+export const localModerator = "local-development-moderator";
+export const localMode = () => process.env.NODE_ENV === "development" && process.env.DK_LOCAL_MODERATOR === "1" && !process.env.VERCEL && localEdits;
+export const sessionCookie = secure ? "__Host-dk_session" : localMode() ? "dk_dev_session" : "dk_session";
 export const flowCookie = secure ? "__Host-dk_flow" : "dk_flow";
 export const cookieOptions = { httpOnly: true, secure, sameSite: "lax", path: "/" } as const;
 export const secret = () => randomBytes(32).toString("base64url");
@@ -23,6 +25,7 @@ export async function session(value?: string) {
       args: [hash(value), Date.now()],
     })
   ).rows[0];
+  if (row?.id === localModerator && !localMode()) return null;
   return row
     ? {
         id: String(row.id),

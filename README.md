@@ -59,7 +59,11 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Then open <http://localhost:3000>.
+Then open <http://localhost:3000>. The development command binds to loopback.
+With a local edits database and no regular accounts, choose “Logg inn som
+lokal moderator” at /konto for an eight-hour development session. The
+dedicated test identity is reused across logins. Never expose this development
+server through a tunnel or public proxy.
 
 No environment variables are needed. Without them the site reads its pages
 from `content/`, and keeps everything visitors write (edits, votes, comments,

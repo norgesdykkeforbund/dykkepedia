@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { currentAccount } from "@/lib/accounts/session";
 import { db } from "@/lib/db";
 import { fail, readJson, sameOrigin } from "@/lib/guards";
-import { canModerate, moderatorRefusal } from "@/lib/moderation";
+import { moderatorRefusal } from "@/lib/moderation";
 import { revalidatePath } from "next/cache";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const reviewer = await currentAccount(request);
-  if (sameOrigin(request) || !canModerate(reviewer, request.headers)) return fail(403, "Krever administratortilgang.");
+  if (sameOrigin(request) || !reviewer?.admin) return fail(403, "Krever administratortilgang.");
   const body = await readJson<{ id: string; status: string }>(request, 1000);
   if (!body || typeof body.id !== "string" || !["approved", "rejected", "revoked"].includes(body.status)) return fail(400, "Ugyldig valg.");
   const revoke = body.status === "revoked";

@@ -5,7 +5,7 @@ import TrafficPage from "@/app/(dykkepedia)/moderering/trafikk/page";
 import ModerationPage from "@/app/(dykkepedia)/moderering/page";
 import { Traffic } from "@/components/community/traffic";
 
-const mocks = vi.hoisted(() => ({ session: vi.fn(), read: vi.fn(), allowed: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), read: vi.fn() }));
 vi.mock("@/lib/content/live", () => ({
   getLiveEntries: () => [
     { slug: "Bjørn", title: "Bjørn", kind: "dive_site", region: { county: "Vestland" } },
@@ -16,16 +16,14 @@ vi.mock("@/lib/content/live", () => ({
 vi.mock("next/headers", () => ({ cookies: () => new Map(), headers: () => new Headers() }));
 vi.mock("@/lib/accounts/session", () => ({ sessionCookie: "session", session: mocks.session }));
 vi.mock("@/lib/accounts/enabled", () => ({ accountsEnabled: true }));
-vi.mock("@/lib/moderation", () => ({ canModerate: mocks.allowed }));
 vi.mock("@/components/community/moderation", () => ({ Moderation: () => null }));
 vi.mock("node:fs/promises", () => ({ readFile: mocks.read, stat: () => ({ mtime: new Date(0) }) }));
 
-it("requires a signed-in administrator even when local moderation is allowed", async () => {
-  mocks.allowed.mockReturnValue(true);
+it("requires a signed-in administrator", async () => {
   for (const user of [null, { admin: false }, { admin: true }]) {
     mocks.session.mockResolvedValue(user);
-    const page = await ModerationPage();
-    expect(page.props.children.props.children?.props.href).toBe(user?.admin ? "/moderering/trafikk" : undefined);
+    if (user?.admin) expect((await ModerationPage()).props.children.props.children.props.href).toBe("/moderering/trafikk");
+    else await expect(ModerationPage()).rejects.toThrow(user ? "404" : "NEXT_REDIRECT");
     if (!user) await expect(TrafficPage()).rejects.toThrow("NEXT_REDIRECT");
     else if (!user.admin) await expect(TrafficPage()).rejects.toThrow("404");
     else expect((await TrafficPage()).props.children.at(-1).type).toBe(Traffic);

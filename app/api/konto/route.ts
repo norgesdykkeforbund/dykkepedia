@@ -1,8 +1,9 @@
+import { localLogin, localLoginAvailable, localLifetime } from "@/lib/accounts/local-moderator";
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import { randomUUID } from "node:crypto";
 import { changesAllowed } from "@/lib/country";
 import { after, NextResponse, type NextRequest } from "next/server";
-import { currentAccount, cookieOptions, hash, secure, sessionCookie } from "@/lib/accounts/session";
+import { currentAccount, localModerator, cookieOptions, hash, secure, sessionCookie } from "@/lib/accounts/session";
 import { begin, consume, finish, issueToken } from "@/lib/accounts/passkeys";
 import { checkTransfer, enrollmentRole, reservedLegacyName } from "@/lib/accounts/legacy";
 import { availableName, nameKey } from "@/lib/accounts/names";
@@ -21,7 +22,8 @@ export async function GET(request: NextRequest) {
   if (!accountsEnabled) return new NextResponse(null, { status: 404 });
   const user = await currentAccount(request);
   if (request.nextUrl.searchParams.has("status")) return json({ signedIn: !!user, name: user?.name, admin: user?.admin });
-  if (!user) return json({ user: null });
+  if (!user) return json({ user: null, localLogin: await localLoginAvailable(request) || undefined });
+  if (user.id === localModerator) return json({ user: { id: user.id, name: user.name, admin: user.admin, email: null }, localModerator: true });
   const client = await db();
   const keys = await client.execute({
     sql: "select id,created from credentials where account=? and revoked is null order by created",
@@ -60,12 +62,20 @@ export async function POST(request: NextRequest) {
   const user = await currentAccount(request);
   const client = await db();
   try {
+    if (action === "local-login") {
+      const token = !user && await localLogin(request);
+      if (!token) return fail(403, "Lokal innlogging er ikke tilgjengelig.");
+      const result = ok();
+      result.cookies.set(sessionCookie, token, { ...cookieOptions, maxAge: localLifetime });
+      return result;
+    }
     if (action === "logout") {
       await client.execute({ sql: "update sessions set expires=0 where digest=?", args: [hash(request.cookies.get(sessionCookie)?.value ?? "")] });
       const result = ok();
       result.cookies.set(sessionCookie, "", { ...cookieOptions, maxAge: 0 });
       return result;
     }
+    if (user?.id === localModerator) return fail(403, "Logg ut av den lokale kontoen først.");
     if (action === "login" || action === "register" || action === "add" || action === "recover" || action === "reclaim") {
       const invitation = typeof body?.invitation === "string" ? body.invitation.trim() : "";
       return await begin(action, user, value, new URL(origin).hostname, invitation);

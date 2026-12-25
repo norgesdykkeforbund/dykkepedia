@@ -7,6 +7,8 @@ import { contributorHref } from "./contributor-href";
 import { wikiHref } from "@/lib/wiki-namespaces";
 
 type State = {
+  localLogin?: boolean;
+  localModerator?: boolean;
   user: { id: string; name: string; admin: boolean; email: string | null } | null;
   digest?: "off" | "daily" | "weekly";
   keys?: { id: string; current: boolean; created: number }[];
@@ -77,6 +79,10 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
         }
         await post(action, { value, evidence });
         if (action === "request") setMode("recover");
+        if (action === "local-login") {
+          location.replace("/moderering");
+          return;
+        }
         if (action === "logout") {
           location.replace("/konto");
           return;
@@ -294,6 +300,11 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
             )}
             {mode === "login" ? (
               <>
+                {state.localLogin && (
+                  <button type="button" className={primary} disabled={busy} onClick={() => run("local-login")}>
+                    Logg inn som lokal moderator
+                  </button>
+                )}
                 <button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border font-semibold text-link hover:bg-muted" onClick={() => choose("request-reclaim")}>
                   <UserRound size={17} aria-hidden /> Ta tilbake tidligere brukernavn
                 </button>
@@ -328,7 +339,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               Logg ut
             </button>
           </div>
-          {user.admin && (
+          {!state.localModerator && user.admin && (
             <section className={card}>
               <h2 className={title}><Mail size={19} /> E-post om moderering</h2>
               {user.email ? (
@@ -346,14 +357,14 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               ) : <p>Du trenger en bekreftet e-postadresse for å få oppsummeringer.</p>}
             </section>
           )}
-          {claiming || claim ? (
+          {!state.localModerator && (claiming || claim ? (
             application
           ) : (
             <a className={link + " flex items-center gap-2"} href="/konto?profil=1">
               <UserRound size={17} aria-hidden /> Knytt til tidligere profil
             </a>
-          )}
-          <section className={card}>
+          ))}
+          {!state.localModerator && <section className={card}>
             <h2 className={title}>
               <KeyRound size={19} /> Passnøkler
             </h2>
@@ -373,7 +384,7 @@ export function AccountPanel({ requested, claiming, newAdmin = false }: { reques
               Legg til passnøkkel
             </button>
             {user.admin && <p>Administratorer trenger en reservepassnøkkel på en annen enhet.</p>}
-          </section>
+          </section>}
           {!user.admin && (
             <form
               className={card}

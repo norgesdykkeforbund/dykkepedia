@@ -138,17 +138,17 @@ it("attributes signed revisions from the session and respects anonymous saves", 
   expect(versions.slice(0, 3).map((row) => row.by?.name ?? null)).toEqual([null, null, user.name]);
 });
 
-it("allows signed-out moderation only on local development hosts", async () => {
+it("requires a moderator session even on local development hosts", async () => {
   try {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("VERCEL", undefined);
-    expect((await claims.GET(request())).status).toBe(200);
+    expect((await claims.GET(request())).status).toBe(401);
     expect((await claims.GET(request(other))).status).toBe(403);
     for (const header of ["host", "x-forwarded-host"]) {
       expect((await claims.GET(request("", undefined, { [header]: "dykkepedia.com" }))).status).toBe(401);
     }
     expect((await claims.POST(request("", { id: "missing", status: "approved" }, { origin: "https://other.test" }))).status).toBe(403);
-    expect((await claims.POST(request("", { id: "missing", status: "approved" }))).status).toBe(409);
+    expect((await claims.POST(request("", { id: "missing", status: "approved" }))).status).toBe(403);
     vi.stubEnv("VERCEL", "1");
     expect((await claims.GET(request())).status).toBe(401);
     vi.stubEnv("VERCEL", undefined);

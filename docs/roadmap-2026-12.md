@@ -98,7 +98,7 @@ DNS changes and deployment of accounts need separate approval.
 - [ ] Before switching domains, recheck HTTPS and redirects for dykkepedia.com and www.dykkepedia.com, important historical article and media URLs, indexing, privacy, backups and rollback. See the cutover checks in [wiki compatibility](wiki-compatibility.md).
 - [x] Try [passkey accounts](accounts.md) locally with optional verified recovery email, anonymous editing, reviewed profile links, footer login and admin moderation.
 - [x] Surface profile claims on the login screen and in account settings. Remove redundant reader and editor instructions while preserving privacy and data loss warnings.
-- [x] Allow signed-out moderation on localhost in development with a local edits database. Keep production admin-only.
+- [x] Replace signed-out moderation with explicit local moderator login for empty development databases. Production continues to require passkeys.
 - [ ] Before enabling production accounts, check real devices and recovery mail delivery on the intended origin, admin provisioning and spare keys, privacy, abuse limits and claim evidence retention. Keep local test accounts isolated.
 - [x] Consolidate maintainer procedures, clarify reader and editor access, verify local documentation links and run repository checks.
 

@@ -238,3 +238,5 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - Imported organisation tables use «Kontaktopplysninger» with the source year. The fact editor uses «Merknad om dybde» and «Merknad om adkomst». Closed places label their records «Tidligere gassfylling» and «Tidligere åpningstider».
 
 - Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators with top dive sites, wrecks, articles, counties and request totals by UTC day and section, the refresh time and a warning about bots and prefetching. «Personvern» describes the server log counts. See components/community/traffic.tsx and components/detail/about-view.tsx.
+
+- /konto offers «Logg inn som lokal moderator» only on a loopback development server with a local database and no regular accounts.
