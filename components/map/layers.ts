@@ -5,10 +5,10 @@
 import type { CmasLevel } from "@/lib/cmas";
 import type { EntryKind } from "@/lib/content/types";
 
-// Evenly spaced samples of Matplotlib's viridis, from low to high density.
-export const viridis = [
-  "#440154", "#482878", "#3b528b", "#2c728e", "#21918c",
-  "#28ae80", "#5ec962", "#addc30", "#fde725",
+// Evenly spaced samples of Matplotlib's magma, from low to high density.
+export const magma = [
+  "#000004", "#1d1147", "#51127c", "#832681", "#b73779",
+  "#e75263", "#fc8961", "#fec488", "#fcfdbf",
 ] as const;
 
 const KARTVERKET = '© <a href="https://www.kartverket.no/">Kartverket</a>';
