@@ -18,6 +18,7 @@ import { DetailedFilters, KindChips } from "@/components/filter-controls";
 import { KindBadge } from "@/components/ui";
 import { useUrlFilters } from "@/components/use-url-filters";
 import { MAP_FOCUS_EVENT, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
+import { HeatmapPeriod } from "./heatmap-period";
 import { usePopularity } from "./use-popularity";
 import { MapBoundary } from "@/components/map/map-boundary";
 
@@ -194,6 +195,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
         >
           <ExploreMap
             entries={filtered}
+            heatmapCounty={views && !linked ? filters.county : null}
             views={views}
             selected={selected}
             cardFor={activeEntry?.slug ?? null}
@@ -236,7 +238,7 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
         </div>
 
         {accountsEnabled && popularity.admin && (
-          <div className="absolute left-3 top-28 z-[500] max-w-[calc(100%-5rem)] rounded-xl border border-border bg-card p-3 text-xs shadow-panel lg:top-3">
+          <div className="absolute left-3 top-28 z-[500] max-h-[calc(100%-8rem)] max-w-[calc(100%-5rem)] overflow-auto rounded-xl border border-border bg-card p-3 text-xs shadow-panel lg:top-3">
             <button type="button" aria-pressed={popularity.enabled}
               className="flex items-center gap-2 font-semibold text-ink"
               onClick={() => setParam("trafikk", popularity.enabled ? null : "1")}>
@@ -245,6 +247,8 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
               </span>
               Varmekart
             </button>
+            {popularity.enabled && <HeatmapPeriod range={popularity.range}
+              onChange={({ from, to }) => setFilters(filters, { fra: from, til: to })} />}
             {popularity.enabled && <div role="status" className="mt-2">
               {views ? <>
                 <a className="text-link underline" href={params.has("fra") ? `/moderering/trafikk?fra=${params.get("fra")}&til=${params.get("til")}` : "/moderering/trafikk"}>

@@ -11,6 +11,7 @@ import { placeBeside } from "@/components/map/place-beside";
 type Props = {
   entries: EntrySummary[];
   views?: Map<string, number>;
+  heatmapCounty?: string | null;
   /** Drawn large: the hovered or tapped place, or the one a link named. */
   selected: string | null;
   /** The card to keep beside `cardFor`'s marker (on phones: across the bottom of the map). */
@@ -54,7 +55,7 @@ const MENU_DELAY_MS = 250;
  * the page on the second (or on the card). A click on empty map offers to add
  * a place there.
  */
-export function ExploreMap({ entries, views, selected, card, cardFor, onHover, onTap, onOpen, onDismiss, onBoundsChange, initialView, focus, userPosition }: Props) {
+export function ExploreMap({ entries, views, heatmapCounty, selected, card, cardFor, onHover, onTap, onOpen, onDismiss, onBoundsChange, initialView, focus, userPosition }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const cardBox = useRef<HTMLDivElement>(null);
   const menuBox = useRef<HTMLDivElement>(null);
@@ -211,6 +212,21 @@ export function ExploreMap({ entries, views, selected, card, cardFor, onHover, o
     );
     (mapRef.current?.getSource("points") as GeoJSONSource | undefined)?.setData(pointsToGeoJSON(points));
   }, [entries, ready]);
+
+  const fittedCounty = useRef<string | null>(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!heatmapCounty) {
+      fittedCounty.current = null;
+      return;
+    }
+    if (!ready || !map || !entries.length || fittedCounty.current === heatmapCounty) return;
+    const xs = entries.map(entry => entry.lon!);
+    const ys = entries.map(entry => entry.lat!);
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
+      { padding: 48, maxZoom: 12, duration: 500 });
+    fittedCounty.current = heatmapCounty;
+  }, [ready, heatmapCounty, entries]);
 
   useEffect(() => {
     const map = mapRef.current;

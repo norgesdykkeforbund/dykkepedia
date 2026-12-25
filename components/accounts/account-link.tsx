@@ -8,15 +8,23 @@ import Link from "@/components/hover-prefetch-link";
 export function useAccountStatus() {
   const [status, setStatus] = useState({ signedIn: false, admin: false });
   useEffect(() => {
-    const refresh = () =>
-      fetch("/api/konto?status", { cache: "no-store" })
+    let current: AbortController | undefined;
+    const refresh = () => {
+      current?.abort();
+      current = new AbortController();
+      const { signal } = current;
+      void fetch("/api/konto?status", { signal, cache: "no-store" })
         .then((response) => response.json())
-        .then((data) => setStatus(data))
-        .catch(() => setStatus({ signedIn: false, admin: false }));
+        .then((data) => { if (!signal.aborted) setStatus(data); })
+        .catch(() => { if (!signal.aborted) setStatus({ signedIn: false, admin: false }); });
+    };
     void refresh();
     window.addEventListener("pageshow", refresh);
+    window.addEventListener("focus", refresh);
     window.addEventListener("account-change", refresh);
     return () => {
+      current?.abort();
+      window.removeEventListener("focus", refresh);
       window.removeEventListener("pageshow", refresh);
       window.removeEventListener("account-change", refresh);
     };

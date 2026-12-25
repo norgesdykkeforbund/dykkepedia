@@ -7,7 +7,7 @@ const date = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", 
 
 export function usePopularity(params: URLSearchParams) {
   const { admin } = useAccountStatus();
-  const enabled = admin && params.get("trafikk") === "1";
+  const enabled = !!admin && params.get("trafikk") === "1";
   const query = new URLSearchParams();
   for (const key of ["fra", "til"]) {
     const value = params.get(key);
@@ -37,5 +37,5 @@ export function usePopularity(params: URLSearchParams) {
     const count = counts?.get(slug);
     return count === undefined ? undefined : count.toLocaleString("nb-NO") + (count === 1 ? " sidevisning" : " sidevisninger");
   }
-  return { admin, enabled, counts, period, label, failed: !!current && !counts };
+  return { admin, enabled, counts, range, period, label, failed: !!current && !counts };
 }

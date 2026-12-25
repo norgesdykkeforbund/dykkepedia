@@ -56,7 +56,9 @@ it("charts browser views and links public pages with locations grouped by county
   expect(html).toContain("/wiki/Bj%C3%B8rn");
   expect(html).toContain("/wiki/Spring");
   expect(html).toContain("/wiki/Nitrox");
-  expect(html).toContain("Vestland");
+  expect(html).toContain("Interesse etter fylke");
+  expect(html).toContain("fylke=Vestland");
+  expect(html).toContain("100");
   expect(html).toContain(">26<");
   expect(html).not.toContain("Unknown");
 });

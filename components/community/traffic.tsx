@@ -24,6 +24,30 @@ function Ranking({ title, rows, note }: { title: string; rows: TrafficRow[]; not
   </section>;
 }
 
+function RegionInterest({ counties, range }: { counties: Counts; range: TrafficRange }) {
+  const rows = ranked(counties);
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  if (!total) return null;
+  const percent = new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 });
+  return <section className="rounded-xl border border-border bg-card p-5">
+    <h2 className="font-display text-lg font-bold text-ink">Interesse etter fylke</h2>
+    <p className="mt-1 text-xs text-muted-foreground">Andel av {numbers.format(total)} visninger av dykkesteder og vrak med kjent fylke.</p>
+    <ol className="mt-3 divide-y divide-border">
+      {rows.map(({ title, count }) => <li key={title}>
+        <a className="grid grid-cols-[1fr_auto_4rem] items-center gap-x-2 gap-y-1.5 py-2.5 text-sm tabular-nums hover:underline"
+          href={`/?trafikk=1&fra=${range.from}&til=${range.to}&fylke=${encodeURIComponent(title)}`}>
+          <span className="font-medium text-link">{title}</span>
+          <span>{numbers.format(count)}</span>
+          <span className="text-right text-xs text-muted-foreground">{percent.format(count / total)}</span>
+          <span aria-hidden className="col-span-full h-1 rounded-full bg-muted">
+            <span className="block h-full rounded-full bg-blue-600" style={{ width: `${100 * count / total}%` }} />
+          </span>
+        </a>
+      </li>)}
+    </ol>
+  </section>;
+}
+
 function ranked(counts: Counts) {
   return Array.from(counts, ([title, count]) => ({ title, count })).sort(byCount);
 }
@@ -71,7 +95,7 @@ export async function Traffic({ range }: { range: TrafficRange }) {
       <Ranking title="Mest viste vrak" rows={wrecks.sort(byCount).slice(0, 10)} />
       <Ranking title="Områder på nettstedet" rows={ranked(areas)} />
       <Ranking title="Kjente trafikkilder" rows={ranked(referrals)} note="Bare visninger med kjent kilde fra GoatCounter." />
-      <Ranking title="Dykkesteder og vrak etter fylke" rows={ranked(counties)} />
+      <RegionInterest counties={counties} range={range} />
       <Ranking title="Mest viste artikler" rows={knowledge.sort(byCount).slice(0, 10)} />
     </div>
     <p className="mt-5 text-xs text-muted-foreground">
