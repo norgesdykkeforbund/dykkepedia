@@ -144,7 +144,7 @@ pages edited in both versions.
 ## Moderator traffic report
 
 Only signed-in administrators can view /moderering/trafikk. The dashboard
-uses GoatCounter for page views and rankings. Verify the seven UTC dates,
+uses GoatCounter for page views and rankings. Verify the seven-day default, custom inclusive UTC dates within the last 90 days,
 section counts and accessible tables. With no data or an unavailable service,
 show a status message. Keep GoAccess separate for server diagnostics.
 

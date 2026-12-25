@@ -1,3 +1,4 @@
+import type { TrafficRange } from "@/lib/traffic-range";
 import { sections, referral, sources } from "@/lib/traffic";
 
 async function api(endpoint: string, body?: object) {
@@ -20,11 +21,8 @@ export function countView(path: string, source?: string) {
 
 type Hit = { path: string; count: number; stats: { day: string; daily: number }[] };
 
-export async function pageViews() {
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
-  start.setUTCDate(start.getUTCDate() - 6);
-  const query = "start=" + encodeURIComponent(start.toISOString());
+export async function pageViews({ from, to }: TrafficRange) {
+  const query = new URLSearchParams({ start: from + "T00:00:00Z", end: to + "T23:59:59Z" });
   const [hits, refs] = await Promise.all([
     api("stats/hits?limit=5000&daily=true&" + query).then(r => r.json()),
     api("stats/toprefs?limit=50&" + query).then(r => r.json()),

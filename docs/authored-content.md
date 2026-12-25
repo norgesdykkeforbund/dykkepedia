@@ -240,4 +240,4 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 
 - /konto offers «Logg inn som lokal moderator» only on a loopback development server with a local database and no regular accounts.
 
-- Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators. «Sidevisninger per dag (UTC)» and «Områder på nettstedet» have expandable tables («Vis tall»). Rankings cover dive sites, wrecks, counties, articles and «Kjente trafikkilder». /personvern describes self-hosted measurement and known referral services.
+- Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators. «I dag», «7 dager», «30 dager», «90 dager» and «Fra (UTC)» / «Til (UTC)» with «Vis periode» filter the report. «Sidevisninger per dag (UTC)» and «Områder på nettstedet» have expandable tables («Vis tall»). Rankings cover dive sites, wrecks, counties, articles and «Kjente trafikkilder». /personvern describes self-hosted measurement and known referral services.

@@ -34,7 +34,12 @@ it("keeps browser views separate from log totals and groups known referrers", as
   vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({ hits: [
     { path: "/wiki/Bjørn", count: 2, stats: [{ day: "2026-12-25", daily: 2 }] },
   ] })).mockResolvedValueOnce(Response.json({ stats: [{ name: "https://chatgpt.com", count: 1 }] })));
-  const report = await pageViews();
+  const report = await pageViews({ from: "2026-12-23", to: "2026-12-25" });
+  for (const [url] of vi.mocked(fetch).mock.calls) {
+    const query = new URL(String(url)).searchParams;
+    expect(query.get("start")).toBe("2026-12-23T00:00:00Z");
+    expect(query.get("end")).toBe("2026-12-25T23:59:59Z");
+  }
   expect(report.areas.get("Wiki")).toBe(2);
   expect(report.referrals.get("ChatGPT")).toBe(1);
   expect(report.days[0]).toEqual({ day: "2026-12-25", count: 2 });

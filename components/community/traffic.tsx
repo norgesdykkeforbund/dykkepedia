@@ -1,3 +1,4 @@
+import type { TrafficRange } from "@/lib/traffic-range";
 import { TrafficChart } from "./traffic-chart";
 import { getLiveArticles, getLiveEntries } from "@/lib/content/live";
 import { wikiHref } from "@/lib/wiki-namespaces";
@@ -35,10 +36,10 @@ function Ranking({ title, rows }: { title: string; rows: Row[] }) {
   </section>;
 }
 
-export async function Traffic() {
-  const data = await pageViews().catch(() => null);
+export async function Traffic({ range }: { range: TrafficRange }) {
+  const data = await pageViews(range).catch(() => null);
   if (!data) return <p className="mt-3">Sidevisninger er midlertidig utilgjengelige.</p>;
-  if (!data.days.length) return <p className="mt-3">Ingen sidevisninger registrert ennå.</p>;
+  if (!data.days.length) return <p className="mt-3">Ingen sidevisninger i denne perioden.</p>;
   const [entries, articles] = await Promise.all([getLiveEntries(), getLiveArticles()]);
   const counties = new Map<string, number>();
   const sites: Row[] = [], wrecks: Row[] = [], knowledge: Row[] = [];
@@ -56,7 +57,7 @@ export async function Traffic() {
   const daily = data.days.map(row => ({ title: date.format(new Date(row.day)), count: row.count }));
   const sum = (rows: Row[]) => numbers.format(rows.reduce((n, row) => n + row.count, 0));
   return <>
-    <p className="mt-2 text-sm text-muted-foreground">Siste sju dager · Hentet {time.format(data.mtime)} norsk tid</p>
+    <p className="mt-2 text-sm text-muted-foreground">Hentet {time.format(data.mtime)} norsk tid</p>
     <dl className="my-6 grid grid-cols-3 gap-2 rounded-xl bg-primary px-3 py-5 text-primary-foreground sm:px-6">
       {[["Sidevisninger", sum(daily)], ["Dykkesteder", sum(sites)], ["Vrak", sum(wrecks)]].map(([label, value]) =>
         <div key={label}><dt className="text-xs sm:text-sm">{label}</dt><dd className="text-xl font-bold tabular-nums sm:text-3xl">{value}</dd></div>)}
@@ -70,6 +71,6 @@ export async function Traffic() {
       <Ranking title="Mest viste artikler" rows={knowledge.sort(byCount).slice(0, 10)} />
       <Ranking title="Kjente trafikkilder" rows={ranked(data.referrals)} />
     </div>
-    <p className="mt-6 text-sm text-muted-foreground">Gjentatte visninger teller med. Vi filtrerer bort kjente roboter og forhåndslasting. Dagens tall er foreløpige.</p>
+    <p className="mt-6 text-sm text-muted-foreground">Gjentatte visninger teller med. Vi filtrerer bort kjente roboter og forhåndslasting.{range.to === data.mtime.toISOString().slice(0, 10) && " Dagens tall er foreløpige."}</p>
   </>;
 }

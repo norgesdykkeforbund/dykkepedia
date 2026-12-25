@@ -5,6 +5,7 @@ import TrafficPage from "@/app/(dykkepedia)/moderering/trafikk/page";
 import ModerationPage from "@/app/(dykkepedia)/moderering/page";
 import { Traffic } from "@/components/community/traffic";
 
+const range = { from: "2026-12-24", to: "2026-12-25" };
 const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn() }));
 vi.mock("@/lib/content/live", () => ({
   getLiveEntries: () => [
@@ -24,19 +25,19 @@ it("requires a signed-in administrator", async () => {
     mocks.session.mockResolvedValue(user);
     if (user?.admin) expect((await ModerationPage()).props.children.props.children.props.href).toBe("/moderering/trafikk");
     else await expect(ModerationPage()).rejects.toThrow(user ? "404" : "NEXT_REDIRECT");
-    if (!user) await expect(TrafficPage()).rejects.toThrow("NEXT_REDIRECT");
-    else if (!user.admin) await expect(TrafficPage()).rejects.toThrow("404");
-    else expect((await TrafficPage()).props.children.at(-1).type).toBe(Traffic);
+    if (!user) await expect(TrafficPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+    else if (!user.admin) await expect(TrafficPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("404");
+    else expect((await TrafficPage({ searchParams: Promise.resolve({}) })).props.children.at(-1).type).toBe(Traffic);
   }
 });
 
 it("shows an empty or unavailable report without falling back to server requests", async () => {
   mocks.views.mockRejectedValueOnce(new Error("offline"));
-  const html = renderToStaticMarkup(await Traffic());
+  const html = renderToStaticMarkup(await Traffic({ range }));
   expect(html).toContain("midlertidig utilgjengelige");
   expect(html).not.toContain("Forespørsler til serveren");
   mocks.views.mockResolvedValueOnce({ days: [] });
-  expect(renderToStaticMarkup(await Traffic())).toContain("Ingen sidevisninger");
+  expect(renderToStaticMarkup(await Traffic({ range }))).toContain("Ingen sidevisninger");
 });
 
 it("charts browser views and links public pages with locations grouped by county", async () => {
@@ -45,7 +46,7 @@ it("charts browser views and links public pages with locations grouped by county
     areas: new Map([["Wiki", 52]]), referrals: new Map([["Claude", 1]]), mtime: new Date(0),
     pages: new Map(["Bjørn", "Spring", "Nitrox", "Unknown"].map(slug => [slug, 13])),
   });
-  const html = renderToStaticMarkup(await Traffic());
+  const html = renderToStaticMarkup(await Traffic({ range }));
   expect(html.match(/<svg/g)).toHaveLength(2);
   expect(html).toContain("Sidevisninger per dag");
   expect(html).toContain("Claude");
