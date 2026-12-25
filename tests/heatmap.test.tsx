@@ -1,5 +1,6 @@
 import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { viewBand } from "@/components/map/layers";
 import { HeatmapPeriod } from "@/components/map/heatmap-period";
 import { usePopularity } from "@/components/map/use-popularity";
 import { trafficRange } from "@/lib/traffic-range";
@@ -40,4 +41,9 @@ it("never fetches counts for regular members and clears labels on logout", async
   fireEvent(window, new Event("account-change"));
   await waitFor(() => expect(result.current.counts).toBeUndefined());
   expect(result.current.label("Spring")).toBeUndefined();
+});
+
+it("uses fixed per-site page-view bands without coloring unviewed sites", () => {
+  expect([0, 1, 9, 10, 24, 25, 49, 50, 99, 100, 900].map(n => viewBand(n)?.min))
+    .toEqual([undefined, 1, 1, 10, 10, 25, 25, 50, 50, 100, 100]);
 });

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { EntrySummary } from "@/lib/content/types";
 import { EMPTY, createMap, labelLayer, markerImageId, pointsToGeoJSON, type GeoJSONSource, type MapLibreMap } from "@/components/map/gl";
-import { INK, USER_COLOR, magma, storeView, type Bounds, type MapView } from "@/components/map/layers";
+import { INK, USER_COLOR, viewBand, storeView, type Bounds, type MapView } from "@/components/map/layers";
 import { AddHereMenu } from "@/components/map/add-here-menu";
 import { hoverHit } from "@/components/map/hover-hit";
 import { placeBeside } from "@/components/map/place-beside";
@@ -231,28 +231,30 @@ export function ExploreMap({ entries, views, heatmapCounty, selected, card, card
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !views) return;
-    const peak = Math.max(1, ...views.values());
     const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
     for (const entry of entries) {
-      const count = views.get(entry.slug);
-      if (!count || entry.lat === null || entry.lon === null) continue;
+      const count = views.get(entry.slug) ?? 0;
+      const band = viewBand(count);
+      if (!band || entry.lat === null || entry.lon === null) continue;
       features.push({
         type: "Feature", geometry: { type: "Point", coordinates: [entry.lon, entry.lat] },
-        properties: { weight: Math.sqrt(count / peak) },
+        properties: { count, color: band.color },
       });
     }
     map.addSource("popularity", { type: "geojson", data: { type: "FeatureCollection", features } });
     map.addLayer({
-      id: "popularity", source: "popularity", type: "heatmap",
+      id: "popularity", source: "popularity", type: "circle",
+      // Put popular sites on top instead of adding together overlapping views.
+      layout: { "circle-sort-key": ["get", "count"] },
       paint: {
-        "heatmap-weight": ["get", "weight"],
-        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 26, 12, 65],
-        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.35, 12, 1.6],
-        "heatmap-opacity": 0.78,
-        "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
-          0, "rgba(0,0,4,0)", 0.025, magma[0],
-          0.125, magma[1], 0.25, magma[2], 0.375, magma[3], 0.5, magma[4],
-          0.625, magma[5], 0.75, magma[6], 0.875, magma[7], 1, magma[8]],
+        "circle-color": ["get", "color"],
+        "circle-stroke-width": 1,
+        "circle-stroke-color": "rgba(15,23,42,0.35)",
+        // Limit overlap at country scale and leave a visible rim around the 26–34px markers.
+        "circle-radius": ["interpolate", ["linear"], ["zoom"],
+          4, ["interpolate", ["linear"], ["get", "count"], 1, 8, 100, 24],
+          9, ["interpolate", ["linear"], ["get", "count"], 1, 14, 100, 27],
+          12, ["interpolate", ["linear"], ["get", "count"], 1, 21, 100, 33]],
       },
     }, "labels");
     return () => {

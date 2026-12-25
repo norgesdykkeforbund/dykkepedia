@@ -5,11 +5,20 @@
 import type { CmasLevel } from "@/lib/cmas";
 import type { EntryKind } from "@/lib/content/types";
 
-// Evenly spaced samples of Matplotlib's magma, from low to high density.
-export const magma = [
-  "#000004", "#1d1147", "#51127c", "#832681", "#b73779",
-  "#e75263", "#fc8961", "#fec488", "#fcfdbf",
+// Fixed page-view bands sampled from Matplotlib magma. Zero has no halo.
+export const viewBands = [
+  { min: 1, color: "#1d1147" },
+  { min: 10, color: "#832681" },
+  { min: 25, color: "#e75263" },
+  { min: 50, color: "#fc8961" },
+  { min: 100, color: "#fcfdbf" },
 ] as const;
+
+export function viewBand(count: number) {
+  for (let i = viewBands.length - 1; i >= 0; i--) {
+    if (count >= viewBands[i].min) return viewBands[i];
+  }
+}
 
 const KARTVERKET = '© <a href="https://www.kartverket.no/">Kartverket</a>';
 
