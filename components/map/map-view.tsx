@@ -17,7 +17,7 @@ import Link, { HoverPrefetchLink } from "@/components/hover-prefetch-link";
 import { DetailedFilters, KindChips } from "@/components/filter-controls";
 import { KindBadge } from "@/components/ui";
 import { useUrlFilters } from "@/components/use-url-filters";
-import { MAP_FOCUS_EVENT, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
+import { MAP_FOCUS_EVENT, viridis, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
 import { HeatmapPeriod } from "./heatmap-period";
 import { usePopularity } from "./use-popularity";
 import { MapBoundary } from "@/components/map/map-boundary";
@@ -255,7 +255,12 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
                   Sidevisninger · {popularity.period}
                 </a>
                 {filtered.some(entry => views.get(entry.slug)) ?
-                  <div className="mt-2 flex items-center gap-2">Få<span className="h-2 flex-1 rounded-full bg-linear-to-r from-cyan-400 via-amber-300 to-rose-600" />Mange</div>
+                  <div className="mt-2 flex items-center gap-2">
+                    Få
+                    <span aria-hidden className="h-2.5 min-w-20 flex-1 rounded-full"
+                      style={{ backgroundImage: `linear-gradient(to right, ${viridis.join(", ")})` }} />
+                    Mange
+                  </div>
                   : <p>Ingen visninger for utvalget.</p>}
               </> : popularity.failed ? "Kunne ikke hente sidevisninger." : "Henter sidevisninger …"}
             </div>}

@@ -5,6 +5,12 @@
 import type { CmasLevel } from "@/lib/cmas";
 import type { EntryKind } from "@/lib/content/types";
 
+// Evenly spaced samples of Matplotlib's viridis, from low to high density.
+export const viridis = [
+  "#440154", "#482878", "#3b528b", "#2c728e", "#21918c",
+  "#28ae80", "#5ec962", "#addc30", "#fde725",
+] as const;
+
 const KARTVERKET = '© <a href="https://www.kartverket.no/">Kartverket</a>';
 
 /** The one base map: OpenStreetMap. Sea depth from Kartverket is drawn on top when zoomed in. */
