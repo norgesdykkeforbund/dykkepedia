@@ -88,10 +88,19 @@ wordmark appears only in the footer.
 
 Run `bun scripts/logo/facebook.ts` to export PNGs and self-contained SVGs
 to `dist/dykkepedia-facebook/`. The profile uses the compact mark with
-room for a circular crop. Keep the cover centred. The illustrated cover
-comes with and without the site's beta label. The alternative uses the
-wiki's depth contours. The wreck is fictional.
+room for a circular crop. Keep the cover centred. The illustrated wreck
+is fictional. The second cover uses the wiki's
+depth contours. The Facebook assets omit the site's beta label.
 
 The feed and story images include the site address as paths. The two
 transparent logos are for placement on light and dark backgrounds.
 These exports stay outside the website and Git.
+
+For the screenshot cover and post, run `bun scripts/logo/facebook.ts <directory>`
+with three signed-out PNG captures at twice CSS size. Use `map.png` for
+`/` at 850 × 630 CSS pixels and `plura.png` and `spring.png` for
+`/wiki/Plura` and `/wiki/Spring` at 450 × 900. Wait for the map and
+photos to load. These crops assume a 56 px header and a 15 px scrollbar
+on the articles. Review framing and credits after any layout change.
+Keep captures and exports out of Git. Include the supplied credits with
+the images when publishing.

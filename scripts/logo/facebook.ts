@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
+import { SITE_LICENCE } from "../../lib/licence";
 
 const root = resolve(import.meta.dirname, "../..");
 const out = resolve(root, "dist/dykkepedia-facebook");
@@ -186,7 +187,6 @@ function address(y: number) {
 const cover = scene(1640, 720);
 const title = wordmark(820, 291, 934);
 await save("cover", 1640, 720, cover + title);
-await save("cover-beta", 1640, 720, cover + title.replace(logo, inside("logo/dykkepedia-beta-on-dark")));
 await save("post", 1080, 1350, scene(1080, 1350) + wordmark(540, 565, 930) + address(1210));
 await save("story", 1080, 1920, scene(1080, 1920) + wordmark(540, 824, 930) + address(1630));
 
@@ -199,4 +199,49 @@ await save("profile", 240, 240, navy + chart("translate(-169 -61)") +
 await save("cover-chart", 1640, 720, navy + chart("scale(2.28)") + wordmark(820, 350, 1000));
 for (const theme of ["light", "dark"]) {
   await save("logo-on-" + theme, 581, 95, inside("logo/dykkepedia-logo-short-on-" + theme), 4);
+}
+
+// Optional public screenshots at 2x. Embed only the visible crop.
+const captures = process.argv[2];
+if (captures) {
+  async function panel(name: string, width: number, height: number) {
+    const pixels = await sharp(resolve(captures, name + ".png"))
+      .extract({ left: 0, top: 114, width, height }).png().toBuffer();
+    return (x: number, y: number, w: number, degrees = 0) => {
+      const h = Math.round(w * height / width);
+      return group(`translate(${x} ${y}) rotate(${degrees} ${w / 2} ${h / 2})`, `
+        <clipPath id="${name}"><rect width="${w}" height="${h}" rx="15"/></clipPath>
+        <rect x="-6" y="4" width="${w + 12}" height="${h + 12}" rx="21" fill="#000d2d" opacity=".55"/>
+        <rect x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="20" fill="#fff"/>
+        <image clip-path="url(#${name})" width="${w}" height="${h}" preserveAspectRatio="none" xlink:href="data:image/png;base64,${pixels.toString("base64")}"/>`);
+    };
+  }
+
+  const baseMap = await panel("map", 1700, 1146);
+  function map(x: number, y: number, w: number) {
+    const bottom = y + Math.round(w * 1146 / 1700);
+    return baseMap(x, y, w) + `<rect x="${x - 5}" y="${bottom + 2}" width="${w + 10}" height="31" rx="5" fill="#fff"/>
+      <text x="${x + w / 2}" y="${bottom + 22}" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#001947">© OpenStreetMap · openstreetmap.org/copyright</text>`;
+  }
+  const plura = await panel("plura", 870, 735);
+  const spring = await panel("spring", 870, 688);
+  await save("cover-pages", 1640, 720, navy + chart("scale(2.28)") +
+    wordmark(820, 153, 707) + plura(180, 286, 364, -4) + spring(1096, 296, 364, 4) +
+    map(575, 253, 490));
+  await save("post-pages", 1080, 1350, navy + chart("translate(-730 0) scale(3.75)") +
+    wordmark(540, 126, 830) + map(130, 225, 820) +
+    plura(54, 854, 470, -2) + spring(556, 868, 470, 2));
+  writeFileSync(`${out}/kilder.txt`, `Skjermbilder i cover-pages og post-pages
+
+Utsnitt fra Dykkepedia, satt sammen for Facebook.
+Plura – foto av Øystein Røimål – https://dykkepedia.com/wiki/Plura
+D/S Spring – foto av Øyvind Brevik – https://dykkepedia.com/wiki/Spring
+Se historikken på hver side for bidragsytere.
+Wikiinnhold – ${SITE_LICENCE.short} med mindre annet er oppgitt.
+${SITE_LICENCE.url}
+
+Kart fra https://dykkepedia.com/
+Kartdata © OpenStreetMap-bidragsyterne (ODbL)
+https://www.openstreetmap.org/copyright
+`);
 }
