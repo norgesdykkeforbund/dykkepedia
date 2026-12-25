@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { EntrySummary } from "@/lib/content/types";
 import { EMPTY, createMap, labelLayer, markerImageId, pointsToGeoJSON, type GeoJSONSource, type MapLibreMap } from "@/components/map/gl";
-import { INK, USER_COLOR, viewBand, storeView, type Bounds, type MapView } from "@/components/map/layers";
+import { INK, USER_COLOR, heatColors, heatIntensity, storeView, type Bounds, type MapView } from "@/components/map/layers";
 import { AddHereMenu } from "@/components/map/add-here-menu";
 import { hoverHit } from "@/components/map/hover-hit";
 import { placeBeside } from "@/components/map/place-beside";
@@ -233,28 +233,22 @@ export function ExploreMap({ entries, views, heatmapCounty, selected, card, card
     if (!ready || !map || !views) return;
     const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
     for (const entry of entries) {
-      const count = views.get(entry.slug) ?? 0;
-      const band = viewBand(count);
-      if (!band || entry.lat === null || entry.lon === null) continue;
+      const count = views.get(entry.slug);
+      if (!count || entry.lat === null || entry.lon === null) continue;
       features.push({
         type: "Feature", geometry: { type: "Point", coordinates: [entry.lon, entry.lat] },
-        properties: { count, color: band.color },
+        properties: { count },
       });
     }
     map.addSource("popularity", { type: "geojson", data: { type: "FeatureCollection", features } });
     map.addLayer({
-      id: "popularity", source: "popularity", type: "circle",
-      // Put popular sites on top instead of adding together overlapping views.
-      layout: { "circle-sort-key": ["get", "count"] },
+      id: "popularity", source: "popularity", type: "heatmap",
       paint: {
-        "circle-color": ["get", "color"],
-        "circle-stroke-width": 1,
-        "circle-stroke-color": "rgba(15,23,42,0.35)",
-        // Limit overlap at country scale and leave a visible rim around the 26–34px markers.
-        "circle-radius": ["interpolate", ["linear"], ["zoom"],
-          4, ["interpolate", ["linear"], ["get", "count"], 1, 8, 100, 24],
-          9, ["interpolate", ["linear"], ["get", "count"], 1, 14, 100, 27],
-          12, ["interpolate", ["linear"], ["get", "count"], 1, 21, 100, 33]],
+        "heatmap-weight": ["get", "count"],
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 26, 12, 65],
+        "heatmap-intensity": heatIntensity,
+        "heatmap-opacity": 0.78,
+        "heatmap-color": heatColors,
       },
     }, "labels");
     return () => {

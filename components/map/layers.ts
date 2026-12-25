@@ -5,20 +5,29 @@
 import type { CmasLevel } from "@/lib/cmas";
 import type { EntryKind } from "@/lib/content/types";
 
-// Fixed page-view bands sampled from Matplotlib magma. Zero has no halo.
-export const viewBands = [
-  { min: 1, color: "#1d1147" },
-  { min: 10, color: "#832681" },
-  { min: 25, color: "#e75263" },
-  { min: 50, color: "#fc8961" },
-  { min: 100, color: "#fcfdbf" },
+// Evenly spaced samples of Matplotlib's magma, from low to high density.
+const magma = [
+  "#000004", "#1d1147", "#51127c", "#832681", "#b73779",
+  "#e75263", "#fc8961", "#fec488", "#fcfdbf",
 ] as const;
 
-export function viewBand(count: number) {
-  for (let i = viewBands.length - 1; i >= 0; i--) {
-    if (count >= viewBands[i].min) return viewBands[i];
-  }
-}
+// Use the same continuous ramp for the shader and the legend. Give the
+// low end extra color resolution so quieter sites are still distinguishable.
+export const heatTicks = [1, 10, 25, 50, 100] as const;
+const ceiling = heatTicks[4];
+export const heatGradient = `linear-gradient(to right, ${magma.join(", ")})`;
+
+// MapLibre's Gaussian peaks at 1 / sqrt(2π). Normalize its center so an
+// isolated site with 25 views yields 0.25 density. Nearby tails add smoothly.
+export const heatIntensity = Math.sqrt(2 * Math.PI) / ceiling;
+export const heatColors = ["interpolate", ["linear"], ["heatmap-density"],
+  0, "rgba(0,0,4,0)",
+  ...magma.flatMap((color, i) => {
+    const j = Math.floor(i / 2);
+    const value = i % 2 ? (heatTicks[j] + heatTicks[j + 1]) / 2 : heatTicks[j];
+    return [value / ceiling, color];
+  }),
+] satisfies import("maplibre-gl").ExpressionSpecification;
 
 const KARTVERKET = '© <a href="https://www.kartverket.no/">Kartverket</a>';
 

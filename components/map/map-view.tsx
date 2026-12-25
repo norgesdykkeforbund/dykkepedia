@@ -17,7 +17,7 @@ import Link, { HoverPrefetchLink } from "@/components/hover-prefetch-link";
 import { DetailedFilters, KindChips } from "@/components/filter-controls";
 import { KindBadge } from "@/components/ui";
 import { useUrlFilters } from "@/components/use-url-filters";
-import { MAP_FOCUS_EVENT, viewBands, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
+import { MAP_FOCUS_EVENT, heatGradient, heatTicks, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
 import { HeatmapPeriod } from "./heatmap-period";
 import { usePopularity } from "./use-popularity";
 import { MapBoundary } from "@/components/map/map-boundary";
@@ -256,16 +256,16 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
                 </a>
                 {filtered.some(entry => views.get(entry.slug)) ?
                   <div className="mt-2">
-                    <p className="mb-1 font-medium">Sidevisninger per sted</p>
-                    <ol className="flex gap-1 text-center text-[11px] tabular-nums">
-                      {viewBands.map(({ min, color }, index) => {
-                        const next = viewBands[index + 1];
-                        return <li key={min} className="min-w-9 flex-1">
-                          <span aria-hidden className="mb-1 block h-2.5 rounded-sm border border-black/10" style={{ backgroundColor: color }} />
-                          {next ? `${min}–${next.min - 1}` : `${min}+`}
-                        </li>;
-                      })}
-                    </ol>
+                    <p className="mb-1 font-medium">Vektede sidevisninger</p>
+                    <div className="mx-3 min-w-40">
+                      <div aria-hidden className="h-2.5 rounded-full border border-black/10" style={{ backgroundImage: heatGradient }} />
+                      <div className="mt-1 flex justify-between tabular-nums">
+                        {heatTicks.map((n, i) => <span key={n} className="flex w-0 justify-center">
+                          {n}{i === heatTicks.length - 1 && "+"}
+                        </span>)}
+                      </div>
+                    </div>
+                    <p className="mt-1 max-w-52 text-muted-foreground">Steder i nærheten bidrar til fargen. Bidraget avtar med avstanden.</p>
                   </div>
                   : <p>Ingen visninger for utvalget.</p>}
               </> : popularity.failed ? "Kunne ikke hente sidevisninger." : "Henter sidevisninger …"}
