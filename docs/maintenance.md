@@ -157,3 +157,30 @@ and hex-encoded public wiki slugs from that list reach GoAccess. The report at
 requests contribute to the Wiki total only. The required host is a constant, so use
 hits only. GET 200 counts include bots, prefetch and Next navigation requests.
 First and last days can be partial. The web app needs no log permissions.
+
+### GoatCounter
+
+The moderator page separates visible page views over seven UTC dates from
+GoAccess requests over the retained logs. No historical backfill. A hidden
+tab counts when shown. A prefetch does not mount a page. Repeated visits
+count. Automated browsers that mimic readers can still count and a reader
+blocking scripts may be absent. Referral names come from a fixed list on
+initial navigation. AI referrals do not measure crawler or MCP activity.
+
+For the first install on Debian x86-64, download the upstream
+[GoatCounter v2.7.0 Linux amd64 gzip](https://github.com/arp242/goatcounter/releases/tag/v2.7.0).
+With sqlite3 and openssl installed, run
+`bash scripts/deploy.sh --goatcounter /absolute/path/to/goatcounter-v2.7.0-linux-amd64.gz`
+as root before activating the accounts package. It verifies the pinned digest,
+creates a dedicated user, configures a private site with 90-day retention and
+only referrer collection, and adds a root-only token file to the web service.
+The CLI permission workaround is specific to 2.7.0. Review before upgrading.
+Do not publish port 3187 or add a reverse proxy to the native dashboard.
+
+Verify the loopback listener and service with `systemctl status dykkepedia-goatcounter`.
+After activation, open a public article, allow a minute for aggregation, and
+check /moderering/trafikk as an administrator. Inspect the journal if the
+report is unavailable. To pause collection and restore the log-only view,
+set GOATCOUNTER_TOKEN to an empty value in the service environment file
+after preserving it privately, then restart the app. Keep the analytics
+database separate from edits, public dumps and release artifacts.

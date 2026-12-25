@@ -67,6 +67,7 @@ describe("proxy", () => {
     expect(answer("/api/pages/Spring/kommentarer", "GET", "SE")).toBe("next");
     expect(answer("/api/conditions/Spring", "GET", "SE")).toBe("next");
     expect(answer("/api/travel?to=Spring&lat=60&lon=5", "GET", "SE")).toBe(403);
+    expect(answer("/api/trafikk", "POST", "SE")).toBe("next");
     expect(answer("/api/moderering", "POST", "SE")).toBe("next");
     expect(answer("/wiki/Spring", "GET", "SE")).toBe("next");
   });

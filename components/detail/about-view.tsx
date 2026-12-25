@@ -135,7 +135,7 @@ export function PrivacyView() {
   return <div className="mx-auto w-full max-w-3xl space-y-14 px-4 pb-16 pt-10 sm:px-6"><h1 className="font-display text-4xl font-bold text-ink">Personvern</h1>
       <Section id="personvern" title="Slik behandler vi opplysninger">
         <p>Artikler, endringshistorikk, bilder og kommentarer er offentlige. Tilbakemeldinger og kontaktopplysninger du sender med dem, går til administratorene.</p>
-        <p>Vi teller forespørsler per dag, område og offentlig wikiside. Statistikken bygger på serverloggen og bruker verken informasjonskapsler, IP-adresser eller søkeord. Bare innloggede administratorer kan se den.</p>
+        <p>Vi teller visninger av offentlige sider og forespørsler til serveren. Når du følger en lenke fra en kjent tjeneste, kan vi registrere navnet på tjenesten. Vi driver GoatCounter på vår egen server og sender ikke IP-adresser, søkeord eller bruker-ID til statistikken. Vi bruker ingen informasjonskapsler til dette. Bare innloggede administratorer kan se tallene.</p>
         <p>En informasjonskapsel kjenner igjen nettleseren din når du stemmer eller sletter egne kommentarer. Ber du om kjøretid, sendes en avrundet posisjon til rutetjenesten OSRM.</p>
         {accountsEnabled && (
           <p>Brukernavnet og bidragene du signerer, vises på profilen din. E-postadressen og dokumentasjon for tidligere profiler publiseres ikke. Når du tar tilbake et brukernavn, sammenligner vi adressen du oppgir med en beskyttet kontrollverdi fra forrige versjon av Dykkepedia. Resend leverer bekreftelseskoden på e-post.</p>

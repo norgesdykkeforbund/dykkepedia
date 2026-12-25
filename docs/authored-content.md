@@ -240,3 +240,5 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - Moderering → «Trafikk» opens /moderering/trafikk for signed-in administrators with top dive sites, wrecks, articles, counties and request totals by UTC day and section, the refresh time and a warning about bots and prefetching. «Personvern» describes the server log counts. See components/community/traffic.tsx and components/detail/about-view.tsx.
 
 - /konto offers «Logg inn som lokal moderator» only on a loopback development server with a local database and no regular accounts.
+
+- «Sidevisninger siste sju dager» and «Kjente trafikkilder» on /moderering/trafikk show GoatCounter views separately from «Forespørsler til serveren». /personvern describes self-hosted measurement and known referral services.

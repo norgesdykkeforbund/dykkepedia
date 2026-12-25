@@ -1,0 +1,24 @@
+[Unit]
+Description=Dykkepedia private GoatCounter
+After=network.target
+
+[Service]
+User=dykkepedia-goat
+StateDirectory=dykkepedia-goat
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/dykkepedia-goat
+ExecStart=/usr/local/lib/dykkepedia-goatcounter serve -listen 127.0.0.1:3187 -tls http -api-max 5000 -ratelimit api-count:60/1
+Restart=on-failure
+RestartSec=5
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1
+MemoryHigh=384M
+MemoryMax=640M
+
+[Install]
+WantedBy=multi-user.target

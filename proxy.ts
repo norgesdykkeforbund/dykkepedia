@@ -56,7 +56,7 @@ export function proxy(request: NextRequest) {
     if (location) return NextResponse.redirect(new URL(location, request.url), 308);
   }
   if (changesAllowed(request)) return NextResponse.next();
-  if (path === "/api/konto" || path.startsWith("/api/moderering")) return NextResponse.next();
+  if (path === "/api/trafikk" || path === "/api/konto" || path.startsWith("/api/moderering")) return NextResponse.next();
   if (path.startsWith("/api/")) {
     if (READ_METHODS.has(request.method) && !path.startsWith("/api/travel")) return NextResponse.next();
     return NextResponse.json({ error: "Dykkepedia kan bare endres fra Norge." }, { status: 403, headers: { "cache-control": "no-store" } });

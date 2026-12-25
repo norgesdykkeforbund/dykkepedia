@@ -57,3 +57,21 @@ it("joins public counts to current wiki pages, with locations grouped by county"
   expect(html).toContain(">26<");
   expect(html).not.toContain("Unknown");
 });
+
+it("preserves the server report during a GoatCounter outage", async () => {
+  vi.stubEnv("GOATCOUNTER_TOKEN", "test-only");
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+  try {
+    mocks.read.mockResolvedValue(JSON.stringify({
+      visitors: { data: [{ data: "20261225", hits: { count: 22 } }] },
+      requests: { data: [{ data: "/sok", hits: { count: 22 } }] },
+    }));
+    const html = renderToStaticMarkup(await Traffic());
+    expect(html).toContain("midlertidig utilgjengelige");
+    expect(html).toContain("Søk");
+    expect(html).not.toContain("test-only");
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
+});

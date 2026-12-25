@@ -1,11 +1,9 @@
 import { readFile, stat } from "node:fs/promises";
 import { getLiveArticles, getLiveEntries } from "@/lib/content/live";
 import { wikiHref } from "@/lib/wiki-namespaces";
+import { sections } from "@/lib/traffic";
+import { pageViews } from "@/lib/goatcounter";
 
-const sections = new Map([
-  ["/", "Kart"], ["/wiki", "Wiki"], ["/oversikt", "Oversikt"],
-  ["/sok", "Søk"], ["/bilder", "Bilder"], ["/siste-endringer", "Siste endringer"], ["/om", "Om"],
-]);
 const numbers = new Intl.NumberFormat("nb-NO");
 const time = new Intl.DateTimeFormat("nb-NO", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Oslo" });
 const date = (key: string) => `${key.slice(6)}.${key.slice(4, 6)}.${key.slice(0, 4)}`;
@@ -63,10 +61,35 @@ async function report() {
   }
 }
 
+type Report = NonNullable<Awaited<ReturnType<typeof report>>> & { referrals?: Map<string, number> };
+
 export async function Traffic() {
-  const data = await report();
-  if (!data) return <p className="mt-3">Trafikktall er ikke tilgjengelige ennå.</p>;
+  const logs = await report();
+  const views = process.env.GOATCOUNTER_TOKEN ? await pageViews().catch(() => null) : null;
   const [entries, articles] = await Promise.all([getLiveEntries(), getLiveArticles()]);
+  const breakdown = (data: Report | null, views = false) => {
+    if (!data) return <p className="mt-3">Trafikktall er ikke tilgjengelige ennå.</p>;
+    return <Breakdown data={data} views={views} entries={entries} articles={articles} />;
+  };
+  return <>
+    {process.env.GOATCOUNTER_TOKEN && <>
+      <h2 className="mt-8 font-display text-2xl font-bold text-ink">Sidevisninger siste sju dager</h2>
+      {views?.days.length ? breakdown(views, true) :
+        <p className="mt-3">{views ? "Ingen sidevisninger registrert ennå." : "Sidevisninger er midlertidig utilgjengelige."}</p>}
+    </>}
+    <details open={!views?.days.length} className="mt-8">
+      <summary className="cursor-pointer font-display text-xl font-bold text-ink">Forespørsler til serveren</summary>
+      {breakdown(logs)}
+    </details>
+  </>;
+}
+
+function Breakdown({ data, views, entries, articles }: {
+  data: Report;
+  views: boolean;
+  entries: Awaited<ReturnType<typeof getLiveEntries>>;
+  articles: Awaited<ReturnType<typeof getLiveArticles>>;
+}) {
   const counties = new Map<string, number>();
   const sites: Row[] = [], wrecks: Row[] = [], knowledge: Row[] = [];
   const hits = (slug: string) => data.pages.get(Buffer.from(slug).toString("hex"));
@@ -86,16 +109,17 @@ export async function Traffic() {
   return <>
     <p className="mt-2 text-sm text-muted-foreground">{daily[daily.length - 1].title} – {daily[0].title} (UTC) · Oppdatert {time.format(data.mtime)} norsk tid</p>
     <dl className="my-6 grid gap-4 rounded-xl bg-primary p-5 text-primary-foreground sm:grid-cols-3">
-      {[[ "Forespørsler i alt", sum(daily)], ["Dykkesteder", sum(sites)], ["Vrak", sum(wrecks)]].map(([label, value]) =>
+      {[[views ? "Sidevisninger" : "Forespørsler i alt", sum(daily)], ["Dykkesteder", sum(sites)], ["Vrak", sum(wrecks)]].map(([label, value]) =>
         <div key={label}><dt className="text-sm">{label}</dt><dd className="text-3xl font-bold tabular-nums">{value}</dd></div>)}
     </dl>
-    <p className="mb-6 text-sm text-muted-foreground">Tallene viser vellykkede forespørsler til utvalgte sider. Roboter, forhåndslasting og gjentatte besøk teller med. Første og siste dag kan være ufullstendige.</p>
+    <p className="mb-6 text-sm text-muted-foreground">{views ? "Vi teller sider som vises i nettleseren. Gjentatte visninger teller med. Kjente roboter og forhåndslasting filtreres bort." : "Tallene viser vellykkede forespørsler til utvalgte sider. Roboter, forhåndslasting og gjentatte besøk teller med. Første og siste dag kan være ufullstendige."}</p>
     <div className="grid items-start gap-5 md:grid-cols-2">
       <Chart title="Mest viste dykkesteder" rows={sites.sort(byCount).slice(0, 10)} />
       <Chart title="Mest viste vrak" rows={wrecks.sort(byCount).slice(0, 10)} />
       <Chart title="Dykkesteder og vrak etter fylke" rows={ranked(counties)} />
       <Chart title="Mest viste artikler" rows={knowledge.sort(byCount).slice(0, 10)} />
-      <Chart title="Forespørsler per dag (UTC)" rows={daily} />
+      <Chart title={views ? "Sidevisninger per dag (UTC)" : "Forespørsler per dag (UTC)"} rows={daily} />
+      {data.referrals && <Chart title="Kjente trafikkilder" rows={ranked(data.referrals)} />}
       <Chart title="Områder på nettstedet" rows={ranked(data.areas)} />
     </div>
   </>;
