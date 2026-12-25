@@ -2,10 +2,11 @@
 
 ## Moderator analytics · 2026-12-25
 
-- [x] Owner approved release after adding date selection. Offer 1, 7, 30 and 90 UTC days and inclusive custom dates within retention. Use TanStack Charts for daily views and sections. Keep server requests out of the moderator dashboard.
+- [x] Owner approved release after adding date selection. Offer 1, 7, 30 and 90 UTC days and inclusive custom dates within retention. Use TanStack Charts for daily views and sections. Keep raw server traffic out of measured views.
 
 - [x] Choose self-hosted GoatCounter for visible public page views and known referrals. Keep GoAccess for server requests. No session tracking, raw referrer URLs, IPs or search terms in GoatCounter.
-- [ ] Install the [private service](maintenance.md#goatcounter), activate the accounts build and check the date-filtered report after a public navigation.
+- [x] Activated [GoatCounter](maintenance.md#goatcounter) with f23d7f8 and verified a public view in the date-filtered API.
+- [x] Preserve the 26,374 selected GET 200 requests from 2026-12-22 15:13:02 UTC up to, excluding, 2026-12-25 12:38:49 UTC as separate historical estimates. Page rankings use sitemap matches only.
 
 - [x] Activated GoAccess on 018be26 using the existing path-only logs without visitor tracking. Anonymous requests redirect to login.
 - [ ] Verify the separate administrator-only /moderering/trafikk page with a signed-in account per [maintenance](maintenance.md#moderator-traffic-report). Rank public dive sites, wrecks and articles by page views, with counties based on the place, never the reader.

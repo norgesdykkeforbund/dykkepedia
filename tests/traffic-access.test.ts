@@ -6,7 +6,7 @@ import ModerationPage from "@/app/(dykkepedia)/moderering/page";
 import { Traffic } from "@/components/community/traffic";
 
 const range = { from: "2026-12-24", to: "2026-12-25" };
-const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn(), history: vi.fn() }));
 vi.mock("@/lib/content/live", () => ({
   getLiveEntries: () => [
     { slug: "Bjørn", title: "Bjørn", kind: "dive_site", region: { county: "Vestland" } },
@@ -18,6 +18,7 @@ vi.mock("next/headers", () => ({ cookies: () => new Map(), headers: () => new He
 vi.mock("@/lib/accounts/session", () => ({ sessionCookie: "session", session: mocks.session }));
 vi.mock("@/lib/accounts/enabled", () => ({ accountsEnabled: true }));
 vi.mock("@/components/community/moderation", () => ({ Moderation: () => null }));
+vi.mock("@/lib/traffic-history", () => ({ firstMeasuredDay: "2026-12-25", trafficHistory: mocks.history }));
 vi.mock("@/lib/goatcounter", () => ({ pageViews: mocks.views }));
 
 it("requires a signed-in administrator", async () => {
@@ -56,4 +57,18 @@ it("charts browser views and links public pages with locations grouped by county
   expect(html).toContain("Vestland");
   expect(html).toContain(">26<");
   expect(html).not.toContain("Unknown");
+});
+
+it("marks the cutoff and keeps same-day estimates out of measured totals", async () => {
+  const stats = (count: number) => ({
+    days: [{ day: "2026-12-25", count }], areas: new Map([["Wiki", count]]), pages: new Map([["Spring", count]]),
+  });
+  mocks.history.mockResolvedValueOnce(stats(113));
+  mocks.views.mockResolvedValueOnce({ ...stats(17), referrals: new Map(), mtime: new Date(0) });
+  const html = renderToStaticMarkup(await Traffic({ range }));
+  expect(mocks.views).toHaveBeenLastCalledWith({ from: "2026-12-25", to: "2026-12-25" });
+  expect(html).toContain("Historisk anslag");
+  expect(html).toContain(">113<");
+  expect(html).toContain(">17<");
+  expect(html).not.toContain(">130<");
 });

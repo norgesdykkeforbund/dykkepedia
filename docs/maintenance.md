@@ -155,7 +155,16 @@ Counts include bots and prefetches. The required host is a constant.
 
 ### GoatCounter
 
-There is no historical backfill. A hidden
+Historical estimates stay in separate daily JSON snapshots in
+/var/lib/dykkepedia-traffic, outside the release and GoatCounter. On the
+host, pass the existing wiki logs through traffic.sh --sections with the
+public sitemap allowlist, then through scripts/ops/backfill-traffic.py.
+Check the daily counts, file digest and exclusive cutover. Only install
+reviewed aggregates with scripts/deploy.sh --traffic-history nginx FILE.
+The installer refuses to overwrite a snapshot. Do not import server requests
+as browser views or combine counts from different servers.
+
+A hidden
 tab counts when shown. A prefetch does not mount a page. Repeated visits
 count. Automated browsers that mimic readers can still count and a reader
 blocking scripts may be absent. Referral names come from a fixed list on
