@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { EntrySummary } from "@/lib/content/types";
 import { EMPTY, createMap, labelLayer, markerImageId, pointsToGeoJSON, type GeoJSONSource, type MapLibreMap } from "@/components/map/gl";
-import { INK, USER_COLOR, heatColors, heatIntensity, storeView, type Bounds, type MapView } from "@/components/map/layers";
+import { INK, USER_COLOR, heatColors, heatIntensity, heatRadius, storeView, type Bounds, type MapView } from "@/components/map/layers";
 import { AddHereMenu } from "@/components/map/add-here-menu";
 import { hoverHit } from "@/components/map/hover-hit";
 import { placeBeside } from "@/components/map/place-beside";
@@ -245,7 +245,7 @@ export function ExploreMap({ entries, views, heatmapCounty, selected, card, card
       id: "popularity", source: "popularity", type: "heatmap",
       paint: {
         "heatmap-weight": ["get", "count"],
-        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 26, 12, 65],
+        "heatmap-radius": heatRadius,
         "heatmap-intensity": heatIntensity,
         "heatmap-opacity": 0.78,
         "heatmap-color": heatColors,

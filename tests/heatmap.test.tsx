@@ -1,6 +1,6 @@
 import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { heatColors, heatGradient, heatIntensity, heatTicks } from "@/components/map/layers";
+import { heatColors, heatGradient, heatIntensity, heatRadius, heatTicks } from "@/components/map/layers";
 import { HeatmapPeriod } from "@/components/map/heatmap-period";
 import { usePopularity } from "@/components/map/use-popularity";
 import { trafficRange } from "@/lib/traffic-range";
@@ -50,6 +50,18 @@ it("keeps the blended magma ramp aligned with the numeric legend", () => {
   heatTicks.forEach((count, i) => {
     const density = count * heatIntensity / Math.sqrt(2 * Math.PI);
     expect(heatColors[5 + 4 * i]).toBeCloseTo(density);
-    expect(heatColors[6 + 4 * i]).toBe(colors![2 * i]);
+    expect(String(heatColors[6 + 4 * i]).slice(0, 7)).toBe(colors![2 * i]);
   });
+});
+
+it("softens low-density edges and expands the radius through regional zooms", () => {
+  const alpha = heatColors.slice(6).filter((_, i) => i % 2 === 0)
+    .map(color => parseInt(String(color).slice(-2), 16));
+  expect(alpha[0]).toBeLessThan(32);
+  expect(alpha).toEqual([...alpha].sort((a, b) => a - b));
+  expect(alpha.at(-1)).toBe(255);
+  const stops = heatRadius.slice(3).map(Number);
+  const radius = (zoom: number) => stops[stops.findIndex((z, i) => i % 2 === 0 && z === zoom) + 1];
+  expect(radius(12)).toBeGreaterThan(2 * radius(9));
+  expect(stops.at(-1)).toBeLessThan(200);
 });
