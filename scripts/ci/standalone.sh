@@ -27,7 +27,7 @@ app=.next/standalone
 if [[ "$NEXT_PUBLIC_ACCOUNTS_ENABLED" == true ]]; then
   bun build scripts/accounts/digest.ts --target=bun --define 'process.env.NODE_ENV="production"' --outfile "$app/digest.js"
   cp scripts/ops/dykkepedia-digest.{service,timer} "$app/"
-  cp scripts/ops/traffic.sh scripts/ops/dykkepedia-traffic.{service,timer} "$app/"
+  cp scripts/ops/traffic.sh scripts/ops/traffic-pages.py scripts/ops/dykkepedia-traffic.{service,timer} "$app/"
   TZ=Europe/Oslo bun scripts/ci/digest.ts "$app/digest.js"
 fi
 if [[ -n ${GITHUB_SHA:-} ]]; then

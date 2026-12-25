@@ -2,7 +2,8 @@
 
 ## Moderator analytics · 2026-12-25
 
-- [ ] Activate GoAccess with the next approved accounts release and verify administrator-only traffic totals per [maintenance](maintenance.md#moderator-traffic-report). Reuse the existing path-only logs without visitor tracking.
+- [x] Activated GoAccess on 018be26 using the existing path-only logs without visitor tracking. Anonymous requests redirect to login.
+- [ ] Verify the separate administrator-only /moderering/trafikk page with a signed-in account per [maintenance](maintenance.md#moderator-traffic-report). Rank public dive sites, wrecks and articles by requests, with counties based on the place, never the reader.
 
 ## Production cutover · 2026-12-23
 

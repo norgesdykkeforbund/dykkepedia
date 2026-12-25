@@ -11,3 +11,13 @@ it("passes only successful public reads and fixed sections to GoAccess", () => {
   const output = execFileSync("bash", ["scripts/ops/traffic.sh", "--sections"], { input, encoding: "utf8" });
   expect(output).toBe(["/wiki", "/", "/sok"].map(section => `127.0.0.1 2026-12-23 09:12:00 ${section} 200 91\n`).join(""));
 });
+
+it("limits ranking keys to public wiki paths and handles Norwegian letters", () => {
+  const input = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://dykkepedia.com/wiki/Bj%C3%B8rn</loc></url>
+    <url><loc>https://dykkepedia.com/wiki/Edit/rediger</loc></url>
+    <url><loc>https://dykkepedia.com/konto</loc></url>
+  </urlset>`;
+  const output = execFileSync("python3", ["scripts/ops/traffic-pages.py"], { input, encoding: "utf8" });
+  expect(output).toBe("/wiki/Bjørn\t/wiki/426ac3b8726e\n");
+});
