@@ -37,5 +37,6 @@ it("keeps browser views separate from log totals and groups known referrers", as
   const report = await pageViews();
   expect(report.areas.get("Wiki")).toBe(2);
   expect(report.referrals.get("ChatGPT")).toBe(1);
-  expect(report.days[0].hits.count).toBe(2);
+  expect(report.days[0]).toEqual({ day: "2026-12-25", count: 2 });
+  expect(report.pages.get("Bjørn")).toBe(2);
 });

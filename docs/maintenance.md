@@ -143,25 +143,19 @@ pages edited in both versions.
 
 ## Moderator traffic report
 
-Install Debian's `goaccess` package before deploying an accounts build via
-`scripts/deploy.sh --droplet`. Activation detects /usr/bin/goaccess and enables
-dykkepedia-traffic.timer. Check `journalctl -u dykkepedia-traffic.service` and
-the update time under Moderering → Trafikk after the first run. Verify a member
-and a signed-out reader cannot see the report. No HTTP file alias is needed.
+Only signed-in administrators can view /moderering/trafikk. The dashboard
+uses GoatCounter for page views and rankings. Verify the seven UTC dates,
+section counts and accessible tables. With no data or an unavailable service,
+show a status message. Keep GoAccess separate for server diagnostics.
 
-Hourly, the isolated job reads the existing wiki log and its retained rotations
-(UTC host). It replaces /var/lib/dykkepedia-traffic/report.json atomically.
-The worker can reach loopback to fetch the public sitemap. Only fixed sections
-and hex-encoded public wiki slugs from that list reach GoAccess. The report at
-/moderering/trafikk joins counts to current titles and counties. Unlisted wiki
-requests contribute to the Wiki total only. The required host is a constant, so use
-hits only. GET 200 counts include bots, prefetch and Next navigation requests.
-First and last days can be partial. The web app needs no log permissions.
+On hosts with /usr/bin/goaccess, the optional dykkepedia-traffic.timer job
+writes /var/lib/dykkepedia-traffic/report.json hourly. Inspect it on the
+host only. The worker matches wiki paths against the public sitemap.
+Counts include bots and prefetches. The required host is a constant.
 
 ### GoatCounter
 
-The moderator page separates visible page views over seven UTC dates from
-GoAccess requests over the retained logs. No historical backfill. A hidden
+There is no historical backfill. A hidden
 tab counts when shown. A prefetch does not mount a page. Repeated visits
 count. Automated browsers that mimic readers can still count and a reader
 blocking scripts may be absent. Referral names come from a fixed list on
@@ -180,7 +174,7 @@ Do not publish port 3187 or add a reverse proxy to the native dashboard.
 Verify the loopback listener and service with `systemctl status dykkepedia-goatcounter`.
 After activation, open a public article, allow a minute for aggregation, and
 check /moderering/trafikk as an administrator. Inspect the journal if the
-report is unavailable. To pause collection and restore the log-only view,
+report is unavailable. To pause collection,
 set GOATCOUNTER_TOKEN to an empty value in the service environment file
 after preserving it privately, then restart the app. Keep the analytics
 database separate from edits, public dumps and release artifacts.

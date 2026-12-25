@@ -5,7 +5,7 @@ import TrafficPage from "@/app/(dykkepedia)/moderering/trafikk/page";
 import ModerationPage from "@/app/(dykkepedia)/moderering/page";
 import { Traffic } from "@/components/community/traffic";
 
-const mocks = vi.hoisted(() => ({ session: vi.fn(), read: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), views: vi.fn() }));
 vi.mock("@/lib/content/live", () => ({
   getLiveEntries: () => [
     { slug: "Bjørn", title: "Bjørn", kind: "dive_site", region: { county: "Vestland" } },
@@ -17,7 +17,7 @@ vi.mock("next/headers", () => ({ cookies: () => new Map(), headers: () => new He
 vi.mock("@/lib/accounts/session", () => ({ sessionCookie: "session", session: mocks.session }));
 vi.mock("@/lib/accounts/enabled", () => ({ accountsEnabled: true }));
 vi.mock("@/components/community/moderation", () => ({ Moderation: () => null }));
-vi.mock("node:fs/promises", () => ({ readFile: mocks.read, stat: () => ({ mtime: new Date(0) }) }));
+vi.mock("@/lib/goatcounter", () => ({ pageViews: mocks.views }));
 
 it("requires a signed-in administrator", async () => {
   for (const user of [null, { admin: false }, { admin: true }]) {
@@ -30,48 +30,29 @@ it("requires a signed-in administrator", async () => {
   }
 });
 
-it("handles unavailable reports and renders only known labels and request counts", async () => {
-  mocks.read.mockRejectedValueOnce(new Error("missing"));
-  expect(renderToStaticMarkup(await Traffic())).toContain("ikke tilgjengelige");
-  const row = (data: string) => ({ data, hits: { count: 42 }, visitors: { count: 999 } });
-  mocks.read.mockResolvedValue(JSON.stringify({ visitors: { data: [row("20261225")] }, requests: { data: [row("/sok")] } }));
+it("shows an empty or unavailable report without falling back to server requests", async () => {
+  mocks.views.mockRejectedValueOnce(new Error("offline"));
   const html = renderToStaticMarkup(await Traffic());
-  expect(html).toContain("Forespørsler i alt");
-  expect(html).toContain("Søk");
-  expect(html).toContain("25.12.2026");
-  expect(html).not.toContain("999");
+  expect(html).toContain("midlertidig utilgjengelige");
+  expect(html).not.toContain("Forespørsler til serveren");
+  mocks.views.mockResolvedValueOnce({ days: [] });
+  expect(renderToStaticMarkup(await Traffic())).toContain("Ingen sidevisninger");
 });
 
-it("joins public counts to current wiki pages, with locations grouped by county", async () => {
-  const data = ["Bjørn", "Spring", "Nitrox", "Unknown"].map(slug => ({
-    data: "/wiki/" + Buffer.from(slug).toString("hex"), hits: { count: 13 },
-  }));
-  mocks.read.mockResolvedValue(JSON.stringify({
-    visitors: { data: [{ data: "20261225", hits: { count: 52 } }] }, requests: { data },
-  }));
+it("charts browser views and links public pages with locations grouped by county", async () => {
+  mocks.views.mockResolvedValueOnce({
+    days: [{ day: "2026-12-24", count: 12 }, { day: "2026-12-25", count: 40 }],
+    areas: new Map([["Wiki", 52]]), referrals: new Map([["Claude", 1]]), mtime: new Date(0),
+    pages: new Map(["Bjørn", "Spring", "Nitrox", "Unknown"].map(slug => [slug, 13])),
+  });
   const html = renderToStaticMarkup(await Traffic());
+  expect(html.match(/<svg/g)).toHaveLength(2);
+  expect(html).toContain("Sidevisninger per dag");
+  expect(html).toContain("Claude");
   expect(html).toContain("/wiki/Bj%C3%B8rn");
   expect(html).toContain("/wiki/Spring");
   expect(html).toContain("/wiki/Nitrox");
   expect(html).toContain("Vestland");
   expect(html).toContain(">26<");
   expect(html).not.toContain("Unknown");
-});
-
-it("preserves the server report during a GoatCounter outage", async () => {
-  vi.stubEnv("GOATCOUNTER_TOKEN", "test-only");
-  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-  try {
-    mocks.read.mockResolvedValue(JSON.stringify({
-      visitors: { data: [{ data: "20261225", hits: { count: 22 } }] },
-      requests: { data: [{ data: "/sok", hits: { count: 22 } }] },
-    }));
-    const html = renderToStaticMarkup(await Traffic());
-    expect(html).toContain("midlertidig utilgjengelige");
-    expect(html).toContain("Søk");
-    expect(html).not.toContain("test-only");
-  } finally {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  }
 });

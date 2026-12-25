@@ -21,6 +21,7 @@
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
     "@tailwindcss/typography": "^0.5.19",
+    "@tanstack/charts": "1.6.1",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-code": "3.35.1",
     "@tiptap/extension-document": "3.35.1",

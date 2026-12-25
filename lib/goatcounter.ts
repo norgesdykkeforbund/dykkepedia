@@ -37,14 +37,13 @@ export async function pageViews() {
     const area = sections.get(wiki ? "/wiki" : hit.path);
     if (!area) continue;
     areas.set(area, (areas.get(area) ?? 0) + hit.count);
-    if (wiki) pages.set(Buffer.from(hit.path.slice(6)).toString("hex"), hit.count);
+    if (wiki) pages.set(hit.path.slice(6), hit.count);
     for (const { day, daily: n } of hit.stats) daily.set(day, (daily.get(day) ?? 0) + n);
   }
   for (const { name, count } of refs.stats) {
     const label = sources.get(referral(name) ?? "") ?? [...sources.values()].find(value => value === name);
     if (label) referrals.set(label, (referrals.get(label) ?? 0) + count);
   }
-  const days = [...daily].sort(([a], [b]) => b.localeCompare(a)).map(([day, count]) =>
-    ({ data: day.replaceAll("-", ""), hits: { count } }));
+  const days = [...daily].sort(([a], [b]) => a.localeCompare(b)).map(([day, count]) => ({ day, count }));
   return { days, areas, pages, referrals, mtime: new Date() };
 }

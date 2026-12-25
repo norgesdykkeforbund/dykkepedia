@@ -2,11 +2,13 @@
 
 ## Moderator analytics · 2026-12-25
 
+- [ ] Hold deployment until the owner finishes testing locally. Use TanStack Charts for daily views and sections. Keep server requests out of the moderator dashboard.
+
 - [x] Choose self-hosted GoatCounter for visible public page views and known referrals. Keep GoAccess for server requests. No session tracking, raw referrer URLs, IPs or search terms in GoatCounter.
 - [ ] Install the [private service](maintenance.md#goatcounter), activate the accounts build and check the seven-day report after a public navigation.
 
 - [x] Activated GoAccess on 018be26 using the existing path-only logs without visitor tracking. Anonymous requests redirect to login.
-- [ ] Verify the separate administrator-only /moderering/trafikk page with a signed-in account per [maintenance](maintenance.md#moderator-traffic-report). Rank public dive sites, wrecks and articles by requests, with counties based on the place, never the reader.
+- [ ] Verify the separate administrator-only /moderering/trafikk page with a signed-in account per [maintenance](maintenance.md#moderator-traffic-report). Rank public dive sites, wrecks and articles by page views, with counties based on the place, never the reader.
 
 ## Production cutover · 2026-12-23
 
