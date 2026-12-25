@@ -38,3 +38,11 @@ server {
         proxy_pass http://127.0.0.1:3100;
     }
 }
+server {
+    listen 443 ssl;
+    server_name dykkepedia.no www.dykkepedia.no;
+    ssl_certificate /etc/letsencrypt/live/dykkepedia.no/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dykkepedia.no/privkey.pem;
+    access_log /var/log/nginx/dykkepedia.log wiki;
+    return 308 https://dykkepedia.com$request_uri;
+}

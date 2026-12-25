@@ -33,7 +33,8 @@ Load [dykkepedia](../scripts/ops/dykkepedia.nginx) before
 [preview](../scripts/ops/preview.nginx) for shared log and GeoIP definitions.
 Keep dykkepedia-http for ACME. The IP redirects normal requests to .com,
 but the authenticated monthly export and IP certificate challenges stay on the IP.
-The .com certificate renews via webroot. Expand certificate coverage before adding .no.
+The .com and .no certificates renew via webroot. The separate `dykkepedia.no`
+certificate covers apex and www; nginx redirects both to the same URI on .com.
 
 ### Frankfurt host
 
@@ -47,9 +48,13 @@ Refresh the database and reload Nginx after updates.
 
 Use the [HTTP challenge site](../scripts/ops/dykkepedia-http.nginx) with
 webroot `/var/www/acme` and the [HTTPS site](../scripts/ops/dykkepedia.nginx)
-with a certificate covering both apex and www names. Prefer DNS validation
-before cutover. Verify renewal with an Nginx reload hook. Check redirect paths and queries. Do not change MX
-or TXT records unrelated to certificate verification.
+with certificates covering both apex and www names. For a .no cutover, stage
+the HTTPS configuration and back up visitor data and nginx files before
+changing only the apex A record to the production host. Issue the separate
+certificate with `certbot certonly --webroot -w /var/www/acme --cert-name dykkepedia.no -d dykkepedia.no -d www.dykkepedia.no`,
+then activate only after `nginx -t`. Verify renewal with the Nginx reload hook
+and `certbot renew --dry-run --cert-name dykkepedia.no`. Check redirect paths
+and queries. Do not change MX or TXT records unrelated to certificate verification.
 
 ### Debian activation
 
