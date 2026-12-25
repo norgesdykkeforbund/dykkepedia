@@ -1,3 +1,4 @@
+export const firstMeasuredDay = "2026-12-25";
 export type TrafficQuery = { fra?: string | string[]; til?: string | string[]; dager?: string | string[] };
 export type TrafficRange = { from: string; to: string };
 

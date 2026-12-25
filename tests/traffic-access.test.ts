@@ -48,7 +48,7 @@ it("charts browser views and links public pages with locations grouped by county
     pages: new Map(["Bjørn", "Spring", "Nitrox", "Unknown"].map(slug => [slug, 13])),
   });
   const html = renderToStaticMarkup(await Traffic({ range }));
-  expect(html.match(/<svg/g)).toHaveLength(2);
+  expect(html.match(/<svg/g)).toHaveLength(1);
   expect(html).toContain("Sidevisninger per dag");
   expect(html).toContain("Claude");
   expect(html).toContain("/wiki/Bj%C3%B8rn");
@@ -59,7 +59,7 @@ it("charts browser views and links public pages with locations grouped by county
   expect(html).not.toContain("Unknown");
 });
 
-it("marks the cutoff and keeps same-day estimates out of measured totals", async () => {
+it("combines the rankings but shows the measured and estimated series separately", async () => {
   const stats = (count: number) => ({
     days: [{ day: "2026-12-25", count }], areas: new Map([["Wiki", count]]), pages: new Map([["Spring", count]]),
   });
@@ -67,8 +67,9 @@ it("marks the cutoff and keeps same-day estimates out of measured totals", async
   mocks.views.mockResolvedValueOnce({ ...stats(17), referrals: new Map(), mtime: new Date(0) });
   const html = renderToStaticMarkup(await Traffic({ range }));
   expect(mocks.views).toHaveBeenLastCalledWith({ from: "2026-12-25", to: "2026-12-25" });
-  expect(html).toContain("Historisk anslag");
+  expect(html).toContain("Totalt inkl. anslag");
+  expect(html.match(/<svg/g)).toHaveLength(1);
   expect(html).toContain(">113<");
   expect(html).toContain(">17<");
-  expect(html).not.toContain(">130<");
+  expect(html).toContain(">130<");
 });

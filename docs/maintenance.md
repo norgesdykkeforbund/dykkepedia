@@ -162,7 +162,10 @@ public sitemap allowlist, then through scripts/ops/backfill-traffic.py.
 Check the daily counts, file digest and exclusive cutover. Only install
 reviewed aggregates with scripts/deploy.sh --traffic-history nginx FILE.
 The installer refuses to overwrite a snapshot. Do not import server requests
-as browser views or combine counts from different servers.
+as browser views. Install the separately reviewed archive snapshot with
+scripts/deploy.sh --traffic-history mediawiki FILE. Combine disjoint time
+windows only in the dashboard. Verify the two series and their shared
+cutover date in «Vis tall» and check rankings with each filter.
 
 A hidden
 tab counts when shown. A prefetch does not mount a page. Repeated visits

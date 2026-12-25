@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { sections } from "@/lib/traffic";
-import type { TrafficRange } from "@/lib/traffic-range";
+import { firstMeasuredDay, type TrafficRange } from "@/lib/traffic-range";
 
-export const firstMeasuredDay = "2026-12-25";
 export const lastArchiveDay = "2026-12-22";
 
 export function historicalCounts(raw: string, range: TrafficRange) {
