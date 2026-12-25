@@ -52,9 +52,11 @@ export default function DevelopersPage() {
               <li><code>GET /api/v1/pages</code> — list sider; filtrer med <code>q</code>, <code>kind</code> og <code>slug</code>, paginer med <code>limit</code> (1–100, standard 50) og <code>offset</code></li>
               <li><code>GET /api/v1/pages/{"{slug}"}</code> — én side med fakta</li>
               <li><code>GET /api/v1/pages/{"{slug}"}/text</code> — sidens tekst som ren tekst</li>
+              <li><code>GET /api/v1/pages/{"{slug}"}/markdown</code> — siden som Markdown, også på <code>/wiki/{"{slug}"}.md</code></li>
               <li><code>GET /api/v1/photos</code> — arkivbilder; filtrer med <code>slug</code></li>
               <li><code>GET /api/v1/nearby</code> — steder innen <code>radiusKm</code> fra <code>lat</code>, <code>lon</code></li>
               <li><code>GET /api/v1/conditions/{"{slug}"}</code> — vær, hav, tidevann og historikk for et sted</li>
+              <li><code>GET /data/dive-sites.geojson</code> — alle sider med posisjon som GeoJSON; <a href="/data/README.md">datakatalogen</a> beskriver feltene</li>
             </ul>
             <p><code>/pages</code> og <code>/photos</code> svarer med <code>{"{ items, total, limit, offset }"}</code>. <code>/nearby</code> svarer med <code>{"{ items, total }"}</code>. Eksempler:</p>
             <Code>{`curl -A "${agent}" \\
@@ -115,7 +117,9 @@ curl -A "${agent}" \\
               <li>
                 Standardkvoten er 120 forespørsler per minutt per IP-adresse for identifiserte
                 klienter og 30 for andre. Endepunktet for forhold har strengere kvoter (20 og 10),
-                fordi hver ubufferet forespørsel henter data fra eksterne kilder.
+                fordi hver ubufferet forespørsel henter data fra eksterne kilder. GeoJSON-eksporten
+                har kvotene 60 og 20; last den ned én gang og behold kopien i stedet for å hente
+                den på nytt.
               </li>
               <li>
                 Når kvoten er brukt opp, svarer tjeneren <code>429</code> med <code>Retry-After</code>.

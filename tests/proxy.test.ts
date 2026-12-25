@@ -74,7 +74,17 @@ describe("proxy", () => {
 
   it("matches the API, editing pages and wiki titles, leaving other reads alone", () => {
     const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
-    for (const url of ["/wiki/Spring", "/api/pages", "/api/pages/D%2FS_Olof/kommentarer", "/ny", "/tilbakemelding", "/wiki/Spring/rediger", "/wiki/D%2FS_Olof/rediger"]) expect(runs(url)).toBe(true);
+    for (const url of ["/wiki/Spring", "/wiki/Spring.md", "/api/pages", "/api/pages/D%2FS_Olof/kommentarer", "/ny", "/tilbakemelding", "/wiki/Spring/rediger", "/wiki/D%2FS_Olof/rediger"]) expect(runs(url)).toBe(true);
     for (const url of ["/", "/wiki/Spring/historikk", "/oversikt", "/sok", "/media/images/a/a2/x.jpg", "/_next/image"]) expect(runs(url)).toBe(false);
+  });
+
+  it("rewrites a wiki page's Markdown address to the public API route, leaving the HTML page alone", () => {
+    const rewritten = proxy(request("/wiki/Spring.md"));
+    expect(rewritten.headers.get("x-middleware-rewrite")).toContain("/api/v1/pages/Spring/markdown");
+    // The slug stays percent-encoded in the rewrite; the route decodes it once.
+    const encoded = proxy(request("/wiki/D%2FS_Olof.md"));
+    expect(encoded.headers.get("x-middleware-rewrite")).toContain("/api/v1/pages/D%2FS_Olof/markdown");
+    expect(answer("/wiki/Spring", "GET")).toBe("next");
+    expect(answer("/wiki/Spring/historikk", "GET")).toBe("next");
   });
 });

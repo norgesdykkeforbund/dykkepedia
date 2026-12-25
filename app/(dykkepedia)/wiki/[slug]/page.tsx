@@ -61,7 +61,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: page.title,
     description: page.excerpt ?? undefined,
-    alternates: { canonical: `/wiki/${encodeURIComponent(page.slug)}` },
+    alternates: {
+      canonical: `/wiki/${encodeURIComponent(page.slug)}`,
+      // The clean Markdown version, served by app/api/v1/pages/[slug]/markdown
+      // through the /wiki/<slug>.md rewrite in proxy.ts.
+      types: { "text/markdown": `${wikiHref(page.slug)}.md` },
+    },
   };
 }
 

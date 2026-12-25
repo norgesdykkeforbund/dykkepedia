@@ -17,7 +17,7 @@ function envInt(name: string, fallback: number): number {
   return Number.isInteger(value) && value > 0 ? value : fallback;
 }
 
-export type LimitGroup = "default" | "conditions" | "mcp";
+export type LimitGroup = "default" | "conditions" | "mcp" | "export";
 
 /** Requests per minute for one address, by group and identity tier. */
 export function limitFor(group: LimitGroup, identity: ClientIdentity): number {
@@ -28,6 +28,9 @@ export function limitFor(group: LimitGroup, identity: ClientIdentity): number {
       return descriptive ? envInt("PUBLIC_API_CONDITIONS_RPM_IDENTIFIED", 20) : envInt("PUBLIC_API_CONDITIONS_RPM_ANONYMOUS", 10);
     case "mcp":
       return descriptive ? envInt("PUBLIC_API_MCP_RPM_IDENTIFIED", 120) : envInt("PUBLIC_API_MCP_RPM_ANONYMOUS", 60);
+    case "export":
+      // The bulk export is one large answer; download it once and keep it.
+      return descriptive ? envInt("PUBLIC_API_EXPORT_RPM_IDENTIFIED", 60) : envInt("PUBLIC_API_EXPORT_RPM_ANONYMOUS", 20);
     default:
       return descriptive ? envInt("PUBLIC_API_RPM_IDENTIFIED", 120) : envInt("PUBLIC_API_RPM_ANONYMOUS", 30);
   }

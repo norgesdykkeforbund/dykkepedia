@@ -39,6 +39,9 @@ import { GET as getTextRoute } from "@/app/api/v1/pages/[slug]/text/route";
 import { GET as photosRoute } from "@/app/api/v1/photos/route";
 import { GET as nearbyRoute } from "@/app/api/v1/nearby/route";
 import { GET as conditionsRoute } from "@/app/api/v1/conditions/[slug]/route";
+import { GET as geoJsonRoute } from "@/app/data/dive-sites.geojson/route";
+import { GET as dataDictionaryRoute } from "@/app/data/README.md/route";
+import { GET as llmsRoute } from "@/app/llms.txt/route";
 import { GET as legacyConditionsRoute } from "@/app/api/conditions/[slug]/route";
 import { GET as sokRoute } from "@/app/api/sok/route";
 import {
@@ -47,9 +50,11 @@ import {
   listPages,
   listPhotos,
   nearbyPages,
+  publicData,
   type PublicCatalog,
   type PublicPage,
 } from "@/lib/public-api/catalog";
+import { SITE_LICENCE } from "@/lib/licence";
 import { identifyClientInfo, identifyUserAgent, recallMcpClient, rememberMcpClient, resetMcpClients } from "@/lib/public-api/identify";
 import { handlePublicGet, json } from "@/lib/public-api/http";
 import { activeRequests, rejectionTelemetry, resetPublicApiState } from "@/lib/public-api/limits";
@@ -62,6 +67,8 @@ const ENV_KEYS = [
   "PUBLIC_API_CONDITIONS_PANEL_RPM",
   "PUBLIC_API_MCP_RPM_IDENTIFIED",
   "PUBLIC_API_MCP_RPM_ANONYMOUS",
+  "PUBLIC_API_EXPORT_RPM_IDENTIFIED",
+  "PUBLIC_API_EXPORT_RPM_ANONYMOUS",
   "PUBLIC_API_CONCURRENCY",
   "PUBLIC_API_SOK_RPM",
 ] as const;
@@ -119,7 +126,7 @@ describe("MCP clientInfo", () => {
 
 const page = (slug: string, kind: PublicPage["kind"], lat: number | null = null, lon: number | null = null): PublicPage => ({
   slug, title: slug, kind, url: `https://example.test/wiki/${slug}`, lat, lon,
-  municipality: null, county: null, depth: null, access: null, tags: [], wreck: null,
+  municipality: null, county: null, depth: null, access: null, level: null, tags: [], wreck: null, updated: null,
 });
 
 const catalog: PublicCatalog = {
@@ -283,6 +290,71 @@ describe("GET /api/v1/conditions/{slug}", () => {
   });
 });
 
+describe("GET /data/dive-sites.geojson", () => {
+  it("exports every positioned page as a GeoJSON point with the page fields as properties", async () => {
+    const response = await geoJsonRoute(request("https://example.test/data/dive-sites.geojson"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("application/geo+json; charset=utf-8");
+    const collection = await response.json();
+    expect(collection.type).toBe("FeatureCollection");
+    expect(collection.features.length).toBeGreaterThan(0);
+    const data = await publicData();
+    const positioned = data.pages.filter((page) => page.lat !== null && page.lon !== null);
+    expect(collection.features).toHaveLength(positioned.length);
+    for (const feature of collection.features) {
+      expect(feature.geometry.type).toBe("Point");
+      const page = positioned.find((candidate) => candidate.slug === feature.properties.slug);
+      expect(page).toBeTruthy();
+      expect(feature.geometry.coordinates).toEqual([page!.lon, page!.lat]);
+      // The position lives in the geometry, not repeated in the properties.
+      expect(feature.properties).not.toHaveProperty("lat");
+      expect(feature.properties).not.toHaveProperty("lon");
+      expect(feature.properties.url).toBe(page!.url);
+      expect(feature.properties).toHaveProperty("depth");
+      expect(feature.properties).toHaveProperty("level");
+      expect(feature.properties).toHaveProperty("updated");
+    }
+  });
+
+  it("has its own quota, separate from the default group", async () => {
+    process.env.PUBLIC_API_EXPORT_RPM_ANONYMOUS = "1";
+    const call = () => geoJsonRoute(request("https://example.test/data/dive-sites.geojson", { "x-forwarded-for": "10.3.3.3" }));
+    expect((await call()).status).toBe(200);
+    const limited = await call();
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBeTruthy();
+    // The default group is untouched by the export quota.
+    expect((await listPagesRoute(request("https://example.test/api/v1/pages?limit=1", { "x-forwarded-for": "10.3.3.3" }))).status).toBe(200);
+  });
+});
+
+describe("the agent discovery documents", () => {
+  it("serves /llms.txt as Markdown with the base URL and the data exports", async () => {
+    const response = await llmsRoute();
+    expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    const text = await response.text();
+    expect(text).toContain("# Dykkepedia");
+    expect(text).toContain("Base URL:");
+    expect(text).toContain("/data/dive-sites.geojson");
+    expect(text).toContain("/data/README.md");
+    expect(text).toContain("/openapi.json");
+    expect(text).toContain("/developers");
+  });
+
+  it("serves the data dictionary as Markdown describing fields, quotas and licence", async () => {
+    const response = await dataDictionaryRoute();
+    expect(response.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    const text = await response.text();
+    expect(text).toContain("# Dykkepedia datakatalog");
+    expect(text).toContain("Base URL:");
+    for (const field of ["slug", "kind", "lat", "depth", "access", "level", "updated", "wreck"]) {
+      expect(text).toContain(`\`${field}\``);
+    }
+    expect(text).toContain("Retry-After");
+    expect(text).toContain(SITE_LICENCE.short);
+  });
+});
+
 /* Quotas and capacity ------------------------------------------------------- */
 
 describe("rate limiting", () => {
@@ -356,8 +428,10 @@ describe("OpenAPI document", () => {
       "/api/v1/nearby",
       "/api/v1/pages",
       "/api/v1/pages/{slug}",
+      "/api/v1/pages/{slug}/markdown",
       "/api/v1/pages/{slug}/text",
       "/api/v1/photos",
+      "/data/dive-sites.geojson",
     ]);
     for (const path of Object.values(document.paths)) {
       expect(path.get.responses["429"]).toBeTruthy();

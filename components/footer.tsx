@@ -29,6 +29,13 @@ export function Footer() {
             <Link href="/developers" className="text-muted-foreground underline">For utviklere</Link>
             {accountsEnabled && <AccountLink />}
           </p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+            <span>For agenter:</span>
+            <a href="/llms.txt" className="underline">llms.txt</a>
+            <a href="/openapi.json" className="underline">OpenAPI</a>
+            <a href="/data/dive-sites.geojson" className="underline">GeoJSON-eksport</a>
+            <a href="/data/README.md" className="underline">Datakatalog</a>
+          </p>
         </div>
         <div className="shrink-0 md:order-last">
           <a href="https://ndf.no/" className="inline-flex rounded-lg bg-primary px-3 py-2 outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">

@@ -124,11 +124,12 @@ See [Code Mode MCP and WebMCP](docs/webmcp.md) for read-only agent access to the
 
 Public, read-only access for developers and agents needs no login:
 
-- `GET /api/v1/...` — the versioned public read API (pages, text, photos, nearby, conditions), with filtering, pagination and fair-use quotas
+- `GET /api/v1/...` — the versioned public read API (pages, page, text, Markdown, photos, nearby, conditions), with filtering, pagination and fair-use quotas
 - `/openapi.json` — the OpenAPI 3.1 document for the API
+- `/data/dive-sites.geojson` — bulk export of every positioned page as GeoJSON; `/data/README.md` is the data dictionary (fields, quotas, licence)
 - `/mcp` — the remote MCP server (Streamable HTTP) with explicit read tools and a sandboxed code mode
 - WebMCP — compatible browsers discover `search_dykkepedia` while the wiki is open
-- `/developers` — the developer portal with examples, the fair-use policy and licensing; `/llms.txt` summarizes the same
+- `/developers` — the developer portal with examples, the fair-use policy and licensing; `/llms.txt` summarizes the same and is advertised from every response with `Link: rel="describedby"` and from HTML pages with `<link rel="describedby">`; each wiki page also advertises its Markdown version at `/wiki/<slug>.md` with `rel="alternate" type="text/markdown"`
 
 Quotas and the global capacity cap are configured with the `PUBLIC_API_*` variables in
 `.env.example`; the limits live in `lib/public-api/limits.ts`.

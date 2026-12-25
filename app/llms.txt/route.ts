@@ -13,10 +13,18 @@ export async function GET() {
 > Kart og wiki over dykkesteder, vrak, dykkeklubber og dykkebutikker i Norge.
 > Offentlig, skrivebeskyttet tilgang for utviklere og agenter, uten innlogging.
 
+Base URL: ${origin}/
+
 ## Docs
 
 - [Utviklerportal](${origin}/developers): HTTP API, MCP og WebMCP med eksempler, bruksvilkår, lisens og kildehenvisning
 - [OpenAPI 3.1-dokument](${origin}/openapi.json): skjemaer for det offentlige API-et
+- [Datakatalog](${origin}/data/README.md): felt, lisenser, oppdatering og kvoter for dataene
+
+## Maskinlesbare data
+
+- [GeoJSON-eksport](${origin}/data/dive-sites.geojson): alle offentlige sider med posisjon, som FeatureCollection
+- Markdown-versjon av en side: ${origin}/wiki/<slug>.md (også ${origin}/api/v1/pages/<slug>/markdown)
 
 ## Offentlig HTTP API (GET, ingen innlogging)
 
@@ -47,7 +55,7 @@ export async function GET() {
 `;
   return new Response(text, {
     headers: {
-      "content-type": "text/plain; charset=utf-8",
+      "content-type": "text/markdown; charset=utf-8",
       "cache-control": "public, max-age=3600, s-maxage=86400",
     },
   });

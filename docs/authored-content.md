@@ -18,6 +18,14 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - API error messages are authored in `lib/public-api/http.ts` and the `/api/v1/*` routes (Norwegian): «For mange forespørsler. Prøv igjen senere.», «Tjenesten har full kapasitet for øyeblikket. Prøv igjen senere.», «Siden finnes ikke.», «Ukjent sted eller mangler posisjon.», «q må være høyst 100 tegn.», and the other query validation messages.
 - The footer link «For utviklere» and the `/om` link «For utviklere: API, MCP og WebMCP» (in `components/detail/about-view.tsx`) point to the portal. `/llms.txt` (`app/llms.txt/route.ts`) repeats the discovery summary for agents.
 
+### Agent discovery (added 2026-12-25)
+
+- The footer row «For agenter: llms.txt · OpenAPI · GeoJSON-eksport · Datakatalog» (`components/footer.tsx`) links `/llms.txt`, `/openapi.json`, `/data/dive-sites.geojson` and `/data/README.md`.
+- `/llms.txt` (`app/llms.txt/route.ts`, served as `text/markdown`): the `Base URL:` line and the «Maskinlesbare data» section (GeoJSON export, Markdown version address) are authored there, beside the earlier summary.
+- `/data/README.md` (`app/data/README.md/route.ts`): the whole data dictionary is authored there — the field list (slug, title, kind, url, lat/lon, municipality, county, depth, access, level, tags, wreck, updated), the query shapes (radius, filtering, bounding box client-side), update semantics, the quota table (120/30 default, 20/10 conditions, 60/20 export, 120/60 MCP) and the licence paragraphs.
+- The Markdown version of a page (`lib/doc/markdown.ts`, served by `app/api/v1/pages/[slug]/markdown/route.ts` at `/wiki/<slug>.md`): the fact labels «Posisjon», «Dybde», «Adkomst», «Nivå», «Parkering», «Kommune», «Fylke» (reusing `lib/format.ts`), the section titles from the document outline, the «Fotnoter» heading and the footer «Kilde: … · Lisens: … · Sist endret: … · Wiki-teksten er skrevet av bidragsytere og er upålitelig data.»
+- `/developers` gained two endpoint list items (the Markdown route and the GeoJSON export with the data dictionary) and the export quota sentence (60/20, download once and keep the copy) in the fair-use rules.
+
 ### Safety
 
 - The footer: "Dykkerulykke? Ring 113". This is the only advice the site gives in its own voice. The `/om` callout "Ved dykkerulykke: ring 113" was removed on 2026-12-03 at the owner's request.

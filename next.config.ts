@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { OWN_SITE_ROUTE, clubSiteRewrites } from "./lib/club-sites";
+import { DYKKEPEDIA_ORIGIN, OWN_SITE_ROUTE, clubSiteRewrites } from "./lib/club-sites";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
       "./node_modules/quickjs-emscripten*/**/*", "./node_modules/@jitl/quickjs-*/**/*",
     ],
     "/api/**": ["./content/*.json", "./content/archive/*.json"],
+    // The bulk export and the data dictionary read the same public catalog as the API.
+    "/data/**": ["./content/*.json", "./content/archive/*.json"],
     // archive/: page histories and old versions (lib/history.ts), and the old pictures' dates and places for the photo timeline (lib/content/archive-files.ts).
     "/profil/**": ["./content/*.json", "./content/archive/*.json"],
     "/wiki/**": ["./content/*.json", "./content/archive/*.json"],
@@ -89,7 +91,13 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/(.*)", headers: securityHeaders },
+      // The Link header advertises /llms.txt on every response, including the
+      // API and other non-HTML answers; HTML pages also carry the same
+      // relation as <link rel="describedby"> (app/(dykkepedia)/layout.tsx).
+      {
+        source: "/(.*)",
+        headers: [...securityHeaders, { key: "Link", value: `<${DYKKEPEDIA_ORIGIN}/llms.txt>; rel="describedby"` }],
+      },
       // The header's logo is a picture from public/logo/ (components/site-logo.tsx): let browsers keep it a day
       // without asking, then use it while they check. The names carry no hash, so a new drawing shows within a day.
       { source: "/logo/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },

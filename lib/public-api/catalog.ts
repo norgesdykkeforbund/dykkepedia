@@ -11,7 +11,7 @@
 import { clubSiteOfPage, DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
 import { projectArticles, projectTitle } from "@/lib/content/archive";
 import { enrichEntry, getArticles, getEntries, getImportedDoc, getPage } from "@/lib/content/load";
-import type { EntryDetail, EntrySummary, PageKind, Tag } from "@/lib/content/types";
+import type { EntryDetail, EntrySummary, LevelInfo, PageKind, Tag } from "@/lib/content/types";
 import { buildFromDoc, type PageDoc } from "@/lib/doc/page-doc";
 import { haversineKm } from "@/lib/geo";
 import { mediaUrl } from "@/lib/media-url";
@@ -32,8 +32,12 @@ export type PublicPage = {
   /** Depth in metres; missing facts are null. */
   depth: { min: number | null; max: number | null; open: boolean } | null;
   access: { shore: boolean; boat: boolean } | null;
+  /** Certification levels the place is graded for, lowest first; null when unset. */
+  level: Pick<LevelInfo, "levels" | "min"> | null;
   tags: Tag[];
   wreck: EntryDetail["wreck"];
+  /** When the page was last changed (ISO 8601); null when unknown. */
+  updated: string | null;
 };
 
 export type PublicPageText = { slug: string; text: string };
@@ -54,7 +58,7 @@ export const spec = {
   paths: {
     "/pages": { get: {
       summary: "Public wiki pages including current edits. Optional query fields q (title substring), slug and kind (wreck, dive_site, club, shop, article).",
-      fields: "slug, title, kind, url, municipality, county, lat, lon, depth {min,max,open} in metres, access {shore,boat}, tags, wreck {vesselType,built,sunk,sunkYear,lengthM,beamM,draughtM,tonnage}. Missing facts are null.",
+      fields: "slug, title, kind, url, municipality, county, lat, lon, depth {min,max,open} in metres, access {shore,boat}, level {levels,min} certification levels, tags, wreck {vesselType,built,sunk,sunkYear,lengthM,beamM,draughtM,tonnage}, updated (ISO 8601). Missing facts are null.",
     } },
     "/text": { get: { summary: "Searchable page text. Optional query.slug. Returns {slug, text}. Join to /pages for source URL." } },
     "/photos": { get: { summary: "Archive pictures. Optional query.slug selects a linked page. Returns {url, slugs, taken, uploaded, credit}. taken is nullable camera local time, uploaded is UTC. Associations may be historical." } },
@@ -62,13 +66,14 @@ export const spec = {
   },
 };
 
-function record(slug: string, title: string, doc: PageDoc, entry: EntrySummary | null, wreck: EntryDetail["wreck"]): { page: PublicPage; text: PublicPageText } {
+function record(slug: string, title: string, doc: PageDoc, entry: EntrySummary | null, wreck: EntryDetail["wreck"], updatedAt: string | null): { page: PublicPage; text: PublicPageText } {
   return {
     page: {
       slug, title, url: new URL(readingHref(slug), DYKKEPEDIA_ORIGIN).href,
       kind: entry?.kind ?? "article", lat: entry?.lat ?? null, lon: entry?.lon ?? null,
       municipality: entry?.region.municipality ?? null, county: entry?.region.county ?? null,
-      depth: entry?.depth ?? null, access: entry?.access ?? null, tags: entry?.tags ?? [], wreck,
+      depth: entry?.depth ?? null, access: entry?.access ?? null, level: entry?.level ?? null,
+      tags: entry?.tags ?? [], wreck, updated: updatedAt,
     },
     text: { slug, text: pageText(doc).body },
   };
@@ -79,13 +84,15 @@ async function build(): Promise<PublicCatalog> {
   for (const row of [...getEntries(), ...getArticles(), ...projectArticles()]) {
     const doc = getImportedDoc(row.slug)?.doc;
     if (doc && !clubSiteOfPage(row.slug)) {
-      pages.set(row.slug, record(row.slug, row.title, doc, "region" in row ? row : null, getPage(row.slug)?.wreck ?? null));
+      pages.set(row.slug, record(row.slug, row.title, doc, "region" in row ? row : null, getPage(row.slug)?.wreck ?? null,
+        "updatedAt" in row ? row.updatedAt : null));
     }
   }
   for (const { slug, doc, entry, article } of await savedPagesSince(0)) {
     if (clubSiteOfPage(slug) || (!entry && !article)) continue;
     pages.set(slug, record(slug, entry?.title ?? projectTitle(slug, doc), doc,
-      entry && enrichEntry(entry), buildFromDoc(slug, doc, null).detail.wreck));
+      entry && enrichEntry(entry), buildFromDoc(slug, doc, null).detail.wreck,
+      entry?.updatedAt ?? article?.updatedAt ?? null));
   }
   const photos = Object.entries(getPictureFacts()).map(([path, file]) => ({
     url: new URL(mediaUrl(path)!, DYKKEPEDIA_ORIGIN).href,
@@ -160,4 +167,30 @@ export function nearbyPages(data: PublicCatalog, query: { lat: number; lon: numb
     .filter(page => page.distanceKm <= query.radiusKm)
     .sort((a, b) => a.distanceKm - b.distanceKm);
   return { items: hits.slice(0, query.limit), total: hits.length };
+}
+
+/* Bulk export ---------------------------------------------------------------- */
+
+/**
+ * Every public page with a position as a GeoJSON FeatureCollection (RFC 7946):
+ * a point in WGS 84 decimal degrees, [lon, lat], with the page's fields as
+ * properties (lat and lon live in the geometry, not repeated there). Pages
+ * without a position are left out; /api/v1/pages lists them too.
+ */
+export function geoJson(data: PublicCatalog) {
+  return {
+    type: "FeatureCollection",
+    features: data.pages.flatMap((page) => {
+      if (page.lat === null || page.lon === null) return [];
+      return [{
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [page.lon, page.lat] },
+        properties: {
+          slug: page.slug, title: page.title, kind: page.kind, url: page.url,
+          municipality: page.municipality, county: page.county, depth: page.depth,
+          access: page.access, level: page.level, tags: page.tags, wreck: page.wreck, updated: page.updated,
+        },
+      }];
+    }),
+  };
 }
