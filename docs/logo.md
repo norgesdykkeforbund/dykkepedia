@@ -83,3 +83,15 @@ The generator adds red vector lettering to the two on-dark beta SVGs.
 Use `<SiteLogo />` without the `beta` prop in the wiki layout to switch
 back to the original wordmark and compact mark. The separate federation
 wordmark appears only in the footer.
+
+## Facebook artwork
+
+Run `bun scripts/logo/facebook.ts` to export PNGs and self-contained SVGs
+to `dist/dykkepedia-facebook/`. The profile uses the compact mark with
+room for a circular crop. Keep the cover centred. The illustrated cover
+comes with and without the site's beta label. The alternative uses the
+wiki's depth contours. The wreck is fictional.
+
+The feed and story images include the site address as paths. The two
+transparent logos are for placement on light and dark backgrounds.
+These exports stay outside the website and Git.
