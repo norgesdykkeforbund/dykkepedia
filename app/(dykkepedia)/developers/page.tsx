@@ -56,7 +56,7 @@ export default function DevelopersPage() {
               <li><code>GET /api/v1/nearby</code> — steder innen <code>radiusKm</code> fra <code>lat</code>, <code>lon</code></li>
               <li><code>GET /api/v1/conditions/{"{slug}"}</code> — vær, hav, tidevann og historikk for et sted</li>
             </ul>
-            <p>Listene svarer med <code>{"{ items, total, limit, offset }"}</code>. Eksempler:</p>
+            <p><code>/pages</code> og <code>/photos</code> svarer med <code>{"{ items, total, limit, offset }"}</code>. <code>/nearby</code> svarer med <code>{"{ items, total }"}</code>. Eksempler:</p>
             <Code>{`curl -A "${agent}" \\
   "${origin}/api/v1/pages?kind=wreck&q=Spring"
 

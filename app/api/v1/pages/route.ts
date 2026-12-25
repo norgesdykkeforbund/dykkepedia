@@ -19,9 +19,11 @@ export async function GET(request: Request) {
     if ("error" in pagination) return publicError(400, pagination.error);
     const kind = kindOf(params);
     if ("error" in kind) return publicError(400, kind.error);
+    const q = params.get("q")?.trim() || undefined;
+    if (q && q.length > 100) return publicError(400, "q må være høyst 100 tegn.");
     const data = await publicData();
     const result = listPages(data, {
-      q: params.get("q")?.trim() || undefined,
+      q,
       slug: params.get("slug")?.trim() || undefined,
       kind: kind.value ?? undefined,
       ...pagination.value,

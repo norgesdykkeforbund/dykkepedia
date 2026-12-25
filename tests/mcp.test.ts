@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/mcp/route";
+import { GET as conditionsRoute } from "@/app/api/v1/conditions/[slug]/route";
 import { DYKKEPEDIA_ORIGIN } from "@/lib/club-sites";
 import { recallMcpClient, resetMcpClients } from "@/lib/public-api/identify";
 import { activeRequests, resetPublicApiState } from "@/lib/public-api/limits";
@@ -21,15 +22,23 @@ const FIXED_CONDITIONS = {
 };
 
 let releaseConditions: (() => void) | null = null;
+let conditionsCalls = 0;
 
 vi.mock("@/lib/public-api/conditions", () => ({
   conditionsForSlug: async (slug: string) => {
+    conditionsCalls += 1;
     if (slug === "Block") await new Promise<void>(resolve => { releaseConditions = resolve; });
     return slug === "Spring" ? FIXED_CONDITIONS : null;
   },
 }));
 
-const ENV_KEYS = ["PUBLIC_API_MCP_RPM_IDENTIFIED", "PUBLIC_API_MCP_RPM_ANONYMOUS", "PUBLIC_API_CONCURRENCY"] as const;
+const ENV_KEYS = [
+  "PUBLIC_API_MCP_RPM_IDENTIFIED",
+  "PUBLIC_API_MCP_RPM_ANONYMOUS",
+  "PUBLIC_API_CONDITIONS_RPM_IDENTIFIED",
+  "PUBLIC_API_CONDITIONS_RPM_ANONYMOUS",
+  "PUBLIC_API_CONCURRENCY",
+] as const;
 let savedEnv: Record<string, string | undefined> = {};
 
 beforeEach(() => {
@@ -38,6 +47,7 @@ beforeEach(() => {
   resetPublicApiState();
   resetMcpClients();
   releaseConditions = null;
+  conditionsCalls = 0;
 });
 
 afterEach(() => {
@@ -174,4 +184,39 @@ it("answers 503 with Retry-After when global capacity is saturated", async () =>
   releaseConditions!();
   expect((await blocking).status).toBe(200);
   expect(activeRequests()).toBe(0);
+});
+
+it("shares the stricter conditions quota with the HTTP API", async () => {
+  process.env.PUBLIC_API_CONDITIONS_RPM_ANONYMOUS = "1";
+  const headers = { "x-forwarded-for": "10.9.9.6", "user-agent": "curl/8.5.0" };
+  const http = await conditionsRoute(new Request("https://example.test/api/v1/conditions/Spring", { headers }), {
+    params: Promise.resolve({ slug: "Spring" }),
+  });
+  expect(http.status).toBe(200);
+  const limited = await call("tools/call", { name: "get_conditions", arguments: { slug: "Spring" } }, headers);
+  expect(limited.status).toBe(429);
+  expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0);
+  expect((await call("tools/list", {}, headers)).status).toBe(200);
+});
+
+it("rejects batches before identity, quota, or tool execution", async () => {
+  process.env.PUBLIC_API_CONDITIONS_RPM_ANONYMOUS = "1";
+  const headers = { "x-forwarded-for": "10.9.9.7", "user-agent": "curl/8.5.0" };
+  const response = await POST(new Request("https://example.test/mcp", {
+    method: "POST",
+    headers: { accept: "application/json, text/event-stream", "content-type": "application/json", ...headers },
+    body: JSON.stringify([
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: INITIALIZE },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_conditions", arguments: { slug: "Spring" } } },
+    ]),
+  }));
+  expect(response.status).toBe(400);
+  expect(recallMcpClient("10.9.9.7")).toBeNull();
+  expect(conditionsCalls).toBe(0);
+  expect(activeRequests()).toBe(0);
+  const http = await conditionsRoute(new Request("https://example.test/api/v1/conditions/Spring", { headers }), {
+    params: Promise.resolve({ slug: "Spring" }),
+  });
+  expect(http.status).toBe(200);
+  expect(conditionsCalls).toBe(1);
 });

@@ -196,7 +196,7 @@ describe("GET /api/v1/pages", () => {
     const last = await (await listPagesRoute(request(`https://example.test/api/v1/pages?limit=1&offset=${first.total}`))).json();
     expect(last.items).toEqual([]);
     expect(last.total).toBe(first.total);
-    for (const query of ["limit=0", "limit=101", "limit=abc", "offset=-1", "offset=1.5"]) {
+    for (const query of ["limit=0", "limit=101", "limit=abc", "offset=-1", "offset=1.5", `q=${"x".repeat(101)}`]) {
       expect((await listPagesRoute(request(`https://example.test/api/v1/pages?${query}`))).status).toBe(400);
     }
     expect((await listPagesRoute(request("https://example.test/api/v1/pages?kind=bogus"))).status).toBe(400);

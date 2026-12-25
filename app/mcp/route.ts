@@ -171,16 +171,33 @@ const handler = createMcpHandler(() => {
   return server;
 }, { maxRequestBodySize: 16_384 });
 
-/** Remember the clientInfo of an initialize request, keyed by address. */
-async function recordClientInfo(request: Request, address: string) {
+type McpMessage = {
+  method?: unknown;
+  params?: { clientInfo?: { name?: unknown; version?: unknown }; name?: unknown };
+};
+
+function messagesOf(body: unknown): McpMessage[] {
+  if (Array.isArray(body)) return body.filter((message): message is McpMessage => typeof message === "object" && message !== null);
+  return typeof body === "object" && body !== null ? [body as McpMessage] : [];
+}
+
+function isConditionsCall(body: unknown): boolean {
+  return messagesOf(body).some(message => message.method === "tools/call" && message.params?.name === "get_conditions");
+}
+
+/** Read the JSON body once for clientInfo and tool-specific quotas. */
+async function readRequest(request: Request, address: string): Promise<unknown> {
   try {
-    const body = (await request.clone().json()) as {
-      method?: unknown;
-      params?: { clientInfo?: { name?: unknown; version?: unknown } };
-    };
-    if (body?.method === "initialize") rememberMcpClient(address, body.params?.clientInfo);
+    const body: unknown = await request.clone().json();
+    if (!Array.isArray(body)) {
+      for (const message of messagesOf(body)) {
+        if (message.method === "initialize") rememberMcpClient(address, message.params?.clientInfo);
+      }
+    }
+    return body;
   } catch {
     // Not JSON or unreadable: the MCP handler answers that itself.
+    return null;
   }
 }
 
@@ -188,12 +205,20 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin !== null && origin !== DYKKEPEDIA_ORIGIN) return new Response(null, { status: 403 });
   const address = addressOf(request);
-  await recordClientInfo(request, address);
+  const body = await readRequest(request, address);
+  if (Array.isArray(body)) return new Response(null, { status: 400 });
   const identity: ClientIdentity = recallMcpClient(address) ?? identifyUserAgent(request.headers.get("user-agent"));
   const rate = checkRate(`mcp:${address}`, limitFor("mcp", identity));
   if (rate.limited) {
     recordRejection("mcp", identity);
     return new Response(null, { status: 429, headers: { "retry-after": String(rate.retryAfterSeconds) } });
+  }
+  if (isConditionsCall(body)) {
+    const conditionsRate = checkRate(`conditions:${address}`, limitFor("conditions", identity));
+    if (conditionsRate.limited) {
+      recordRejection("conditions", identity);
+      return new Response(null, { status: 429, headers: { "retry-after": String(conditionsRate.retryAfterSeconds) } });
+    }
   }
   try {
     return await withCapacity(async () => {
