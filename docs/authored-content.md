@@ -236,3 +236,5 @@ Last full review was 2026-12-03. Subsequent updates cover individual features.
 - History and old script links use «Denne versjonen finnes ikke i arkivet.» Unknown titles use «Siden finnes ikke.» and «Søk i Dykkepedia». Retired worklists use «Denne siden er utgått.» and «Kildekode og feilrapportering».
 - The file view uses «Bildearkiv», «Lastet opp av», «Vis originalfilen», «med mindre annet er angitt» and «Brukt med tillatelse fra». File descriptions without media use «Filen mangler i arkivet.» and «Filbeskrivelse fra». Gallery captions without the video use «Videoen mangler.»
 - Imported organisation tables use «Kontaktopplysninger» with the source year. The fact editor uses «Merknad om dybde» and «Merknad om adkomst». Closed places label their records «Tidligere gassfylling» and «Tidligere åpningstider».
+
+- Moderering → «Trafikk» shows signed-in administrators request totals by UTC day and section, the refresh time and a warning about bots and prefetching. «Personvern» describes the server log counts. See components/community/traffic.tsx and components/detail/about-view.tsx.

@@ -1,5 +1,9 @@
 # December 2026 roadmap
 
+## Moderator analytics · 2026-12-25
+
+- [ ] Activate GoAccess with the next approved accounts release and verify administrator-only traffic totals per [maintenance](maintenance.md#moderator-traffic-report). Reuse the existing path-only logs without visitor tracking.
+
 ## Production cutover · 2026-12-23
 
 - [x] Activated 85144f9 with accounts disabled on dykkepedia.com. Redirect www and the preview IP, retain authenticated IP exports. Verified TLS renewal configuration, indexing and read-only archive. Only two user pages changed since the import. Both remain in the archive.

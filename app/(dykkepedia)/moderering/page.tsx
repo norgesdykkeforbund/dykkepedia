@@ -1,3 +1,4 @@
+import { Traffic } from "@/components/community/traffic";
 import { accountsEnabled } from "@/lib/accounts/enabled";
 import { canModerate } from "@/lib/moderation";
 import { cookies, headers } from "next/headers";
@@ -16,7 +17,7 @@ export default async function ModerationPage() {
   }
   return (
     <main id="innhold" className="flex-1">
-      <Moderation />
+      <Moderation>{accountsEnabled && user?.admin ? <Traffic /> : null}</Moderation>
     </main>
   );
 }

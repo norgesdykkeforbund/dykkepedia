@@ -18,7 +18,7 @@ const when = new Intl.DateTimeFormat("nb-NO", { dateStyle: "medium", timeStyle: 
  * For the owner: the newest comments, each of which can be hidden or shown
  * again, and each check-in photo on its own. The key is kept for this tab only.
  */
-export function Moderation() {
+export function Moderation({ children }: { children?: ReactNode }) {
   const id = useId();
   const [token, setToken] = useState("");
   const [comments, setComments] = useState<ModeratedComment[] | null>(null);
@@ -73,6 +73,7 @@ export function Moderation() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6">
       <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Moderering</h1>
+      {children}
       {accountsEnabled && <ClaimReview />}
       {comments !== null ? <FeedbackModeration /> : null}
       {comments !== null ? <h2 className="mt-10 font-display text-2xl font-bold tracking-tight text-ink">Kommentarer</h2> : null}

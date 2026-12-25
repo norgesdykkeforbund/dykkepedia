@@ -45,6 +45,13 @@ if activate_release "$release" && ready; then
     systemctl daemon-reload
     systemctl enable --now dykkepedia-digest.timer
   fi
+  if [[ -f $release/traffic.sh && -x /usr/bin/goaccess ]]; then
+    id dykkepedia-traffic >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin dykkepedia-traffic
+    install -m 644 "$release/traffic.sh" /usr/local/lib/dykkepedia-traffic.sh
+    install -m 644 "$release"/dykkepedia-traffic.{service,timer} /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable --now dykkepedia-traffic.timer
+  fi
   echo "Running $sha on loopback. Verify HTTPS before opening traffic."
   exit 0
 fi

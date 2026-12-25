@@ -140,3 +140,17 @@ gh release download old-wiki-2026-12-05 -R studentenesundervannsklubb/dykkepedia
 
 See [MediaWiki sync](old-wiki-sync.md) before fetching changes or reconciling
 pages edited in both versions.
+
+## Moderator traffic report
+
+Install Debian's `goaccess` package before deploying an accounts build via
+`scripts/deploy.sh --droplet`. Activation detects /usr/bin/goaccess and enables
+dykkepedia-traffic.timer. Check `journalctl -u dykkepedia-traffic.service` and
+the update time under Moderering → Trafikk after the first run. Verify a member
+and a signed-out reader cannot see the report. No HTTP file alias is needed.
+
+Hourly, the isolated job reads the existing wiki log and its retained rotations
+(UTC host). It replaces /var/lib/dykkepedia-traffic/report.json atomically.
+Only fixed sections reach GoAccess. The required host is a constant, so use
+hits only. GET 200 counts include bots, prefetch and Next navigation requests.
+First and last days can be partial. The web app needs no log permissions.

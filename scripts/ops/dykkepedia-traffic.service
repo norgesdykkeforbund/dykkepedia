@@ -1,0 +1,17 @@
+[Unit]
+Description=Summarize public Dykkepedia requests
+[Service]
+Type=oneshot
+User=dykkepedia-traffic
+Group=dykkepedia
+SupplementaryGroups=adm
+StateDirectory=dykkepedia-traffic
+StateDirectoryMode=0750
+ExecStart=/bin/bash /usr/local/lib/dykkepedia-traffic.sh
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=/var/lib/dykkepedia /srv/dykkepedia -/etc/dykkepedia.env
+PrivateTmp=yes
+Nice=15
