@@ -37,7 +37,7 @@ export function EntryPreview({
 } & Omit<HTMLAttributes<HTMLElement>, "className">) {
   const warnings = entry.tags.filter((tag) => (WARNING_TAGS as readonly string[]).includes(tag));
   const href = `/wiki/${encodeURIComponent(entry.slug)}`;
-  const image = entry.image ? imageSource(entry.image, "liten") : null;
+  const image = !popularity && entry.image ? imageSource(entry.image, "liten") : null;
   const updated = formatDate(entry.updatedAt);
 
   return (

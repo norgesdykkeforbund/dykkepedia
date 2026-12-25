@@ -17,7 +17,8 @@ import Link, { HoverPrefetchLink } from "@/components/hover-prefetch-link";
 import { DetailedFilters, KindChips } from "@/components/filter-controls";
 import { KindBadge } from "@/components/ui";
 import { useUrlFilters } from "@/components/use-url-filters";
-import { MAP_FOCUS_EVENT, heatGradient, heatTicks, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
+import { heatGradient, heatTicks } from "./heat-scale";
+import { MAP_FOCUS_EVENT, type Bounds, type MapFocus, type MapView as View, readStoredView } from "@/components/map/layers";
 import { HeatmapPeriod } from "./heatmap-period";
 import { usePopularity } from "./use-popularity";
 import { MapBoundary } from "@/components/map/map-boundary";
@@ -252,20 +253,18 @@ export function MapView({ entries }: { entries: EntrySummary[] }) {
             {popularity.enabled && <div role="status" className="mt-2">
               {views ? <>
                 <a className="text-link underline" href={params.has("fra") ? `/moderering/trafikk?fra=${params.get("fra")}&til=${params.get("til")}` : "/moderering/trafikk"}>
-                  Sidevisninger · {popularity.period}
+                  {popularity.period}
                 </a>
                 {filtered.some(entry => views.get(entry.slug)) ?
                   <div className="mt-2">
-                    <p className="mb-1 font-medium">Vektede sidevisninger</p>
-                    <div className="mx-3 min-w-40">
+                    <div className="mx-3 min-w-40" role="img" aria-label="Relativ interesse fra 0 til 100 ved gjeldende zoom">
                       <div aria-hidden className="h-2.5 rounded-full border border-black/10" style={{ backgroundImage: heatGradient }} />
                       <div className="mt-1 flex justify-between tabular-nums">
-                        {heatTicks.map((n, i) => <span key={n} className="flex w-0 justify-center">
-                          {n}{i === heatTicks.length - 1 && "+"}
+                        {heatTicks.map(n => <span key={n} className="flex w-0 justify-center">
+                          {n}
                         </span>)}
                       </div>
                     </div>
-                    <p className="mt-1 max-w-52 text-muted-foreground">Steder i nærheten bidrar til fargen. Bidraget avtar med avstanden.</p>
                   </div>
                   : <p>Ingen visninger for utvalget.</p>}
               </> : popularity.failed ? "Kunne ikke hente sidevisninger." : "Henter sidevisninger …"}

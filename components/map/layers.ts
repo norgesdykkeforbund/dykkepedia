@@ -5,38 +5,6 @@
 import type { CmasLevel } from "@/lib/cmas";
 import type { EntryKind } from "@/lib/content/types";
 
-// Evenly spaced samples of Matplotlib's magma, from low to high density.
-const magma = [
-  "#000004", "#1d1147", "#51127c", "#832681", "#b73779",
-  "#e75263", "#fc8961", "#fec488", "#fcfdbf",
-] as const;
-
-// Use the same continuous ramp for the shader and the legend. Give the
-// low end extra color resolution so quieter sites are still distinguishable.
-export const heatTicks = [1, 10, 25, 50, 100] as const;
-const ceiling = heatTicks[4];
-export const heatGradient = `linear-gradient(to right, ${magma.join(", ")})`;
-
-// MapLibre's Gaussian peaks at 1 / sqrt(2π). Normalize its center so an
-// isolated site with 25 views yields 0.25 density. Nearby tails add smoothly.
-export const heatIntensity = Math.sqrt(2 * Math.PI) / ceiling;
-// Grow the blending radius most at regional zooms, then ease into a cap
-// so a single site cannot cover the whole map at dive-planning scale.
-export const heatRadius = ["interpolate", ["linear"], ["zoom"],
-  2, 18, 4, 26, 7, 44, 9, 76, 10, 108, 11, 144, 12, 170, 14, 192,
-] satisfies import("maplibre-gl").ExpressionSpecification;
-
-// Fade low densities gradually instead of outlining each site in black.
-const heatAlpha = ["18", "55", "88", "b8", "dc", "ef", "fa", "ff", "ff"];
-export const heatColors = ["interpolate", ["linear"], ["heatmap-density"],
-  0, "rgba(0,0,4,0)",
-  ...magma.flatMap((color, i) => {
-    const j = Math.floor(i / 2);
-    const value = i % 2 ? (heatTicks[j] + heatTicks[j + 1]) / 2 : heatTicks[j];
-    return [value / ceiling, color + heatAlpha[i]];
-  }),
-] satisfies import("maplibre-gl").ExpressionSpecification;
-
 const KARTVERKET = '© <a href="https://www.kartverket.no/">Kartverket</a>';
 
 /** The one base map: OpenStreetMap. Sea depth from Kartverket is drawn on top when zoomed in. */

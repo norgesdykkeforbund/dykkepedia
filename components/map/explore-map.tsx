@@ -3,7 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { EntrySummary } from "@/lib/content/types";
 import { EMPTY, createMap, labelLayer, markerImageId, pointsToGeoJSON, type GeoJSONSource, type MapLibreMap } from "@/components/map/gl";
-import { INK, USER_COLOR, heatColors, heatIntensity, heatRadius, storeView, type Bounds, type MapView } from "@/components/map/layers";
+import { heatColors, heatIntensity, heatRadius } from "./heat-scale";
+import { INK, USER_COLOR, storeView, type Bounds, type MapView } from "@/components/map/layers";
 import { AddHereMenu } from "@/components/map/add-here-menu";
 import { hoverHit } from "@/components/map/hover-hit";
 import { placeBeside } from "@/components/map/place-beside";
@@ -175,6 +176,10 @@ export function ExploreMap({ entries, views, heatmapCounty, selected, card, card
           live.current.onDismiss();
           return;
         }
+        if (map.getLayer("popularity")) {
+          map.easeTo({ center: event.lngLat, zoom: Math.min(map.getZoom() + 2, map.getMaxZoom()), duration: 400 });
+          return;
+        }
         const at = event.lngLat.wrap();
         menuTimer = window.setTimeout(() => setSpot({ lat: at.lat, lon: at.lng }), MENU_DELAY_MS);
         return;
@@ -231,28 +236,33 @@ export function ExploreMap({ entries, views, heatmapCounty, selected, card, card
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !views) return;
-    const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
+    const sites = [];
     for (const entry of entries) {
       const count = views.get(entry.slug);
       if (!count || entry.lat === null || entry.lon === null) continue;
-      features.push({
-        type: "Feature", geometry: { type: "Point", coordinates: [entry.lon, entry.lat] },
-        properties: { count },
-      });
+      sites.push({ lat: entry.lat, lon: entry.lon, count });
     }
+    const features = sites.map(({ lat, lon, count }): GeoJSON.Feature<GeoJSON.Point> => ({
+      type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { count },
+    }));
+    // Cluster badges count places, which is misleading beside the traffic scale.
+    map.setLayoutProperty("clusters", "visibility", "none");
+    for (const id of ["points", "labels"]) map.setLayerZoomRange(id, 8, 24);
     map.addSource("popularity", { type: "geojson", data: { type: "FeatureCollection", features } });
     map.addLayer({
       id: "popularity", source: "popularity", type: "heatmap",
       paint: {
         "heatmap-weight": ["get", "count"],
         "heatmap-radius": heatRadius,
-        "heatmap-intensity": heatIntensity,
+        "heatmap-intensity": heatIntensity(sites),
         "heatmap-opacity": 0.78,
         "heatmap-color": heatColors,
       },
     }, "labels");
     return () => {
       if (mapRef.current !== map) return;
+      map.setLayoutProperty("clusters", "visibility", "visible");
+      for (const id of ["points", "labels"]) map.setLayerZoomRange(id, 0, 24);
       map.removeLayer("popularity");
       map.removeSource("popularity");
     };
